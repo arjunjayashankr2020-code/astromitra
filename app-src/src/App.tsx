@@ -139,6 +139,29 @@ function ZodiacRing({ size = 288, className = "" }: { size?: number; className?:
   );
 }
 
+/* Premium splash on cold open only (~1.8s, tap to skip). Removed by a
+   timer in App; main.tsx has an independent failsafe that removes the
+   node after 4s, so it can never block or black-screen the app. */
+function SplashScreen({ onSkip }: { onSkip: () => void }) {
+  return (
+    <div id="am-splash" role="button" tabIndex={0} aria-label="AstroMitra — tap to skip"
+      onClick={onSkip} onKeyDown={(e) => { if (e.key === "Enter" || e.key === " ") onSkip(); }}
+      className="splash-screen fixed inset-0 z-[100] flex cursor-pointer flex-col items-center justify-center overflow-hidden px-6 text-center text-white">
+      <Starfield />
+      <ZodiacRing size={340} className="absolute top-1/2 left-1/2 -translate-x-1/2 -translate-y-[58%] opacity-60" />
+      <div className="splash-in relative z-10 flex flex-col items-center">
+        <LogoMark size={124} glow />
+        <p className="gold-text mt-6 font-display text-[42px] leading-none font-extrabold tracking-tight">AstroMitra</p>
+        <p className="font-serif-it mt-2.5 text-[18px] text-[#e8dcbb]">Your trusted friend in the stars</p>
+        <div className="gold-rule mt-6 w-28" aria-hidden />
+        <div className="mt-6 h-1 w-36 overflow-hidden rounded-full bg-white/15" role="progressbar" aria-label="Loading">
+          <div className="splash-bar h-full w-full rounded-full bg-gradient-to-r from-[#8a6a1c] via-[#e8c877] to-[#f6e9c4]" />
+        </div>
+      </div>
+    </div>
+  );
+}
+
 /* Featured demo astrologer: Vaishnav Panicker (Palakkad, Kerala) */
 function FeaturedAstrologer({ astro, lang, favorite, freeAvailable, subscription, onChat, onCall, onOpen, onFav }: CardProps) {
   return (
@@ -532,6 +555,13 @@ export function App() {
   const reviewMode = state?.reviewMode ?? false;
   const account: Account | null = reviewMode ? null : (sessionQ.data?.account ?? null);
   const [feedbackOpen, setFeedbackOpen] = useState(false);
+  // Premium splash: once per cold open (App mount), never on tab switches.
+  const [splash, setSplash] = useState(true);
+  useEffect(() => {
+    const reduced = typeof window !== "undefined" && window.matchMedia?.("(prefers-reduced-motion: reduce)").matches;
+    const id = window.setTimeout(() => setSplash(false), reduced ? 700 : 1800);
+    return () => window.clearTimeout(id);
+  }, []);
   const handleSignedIn = (newToken: string) => {
     saveToken(newToken);
     setToken(newToken);
@@ -657,6 +687,7 @@ export function App() {
 
   return (
     <div className="min-h-screen bg-[var(--bg)] text-[var(--text)]">
+      {splash && <SplashScreen onSkip={() => setSplash(false)} />}
       <SafeAreaTopScrim backgroundColor="var(--indigo-deep)" />
       {/* Android + PWA: install prompt, update popup on open, offline screen.
           Runs for owner and friend-review guests alike. */}

@@ -12,7 +12,7 @@ in the theme midnight `#0B1026`). If there is no network on open, a branded
 offline screen with a **Retry** button is shown instead of a blank page.
 
 - Package: `com.astromitra.app`
-- Version: `0.3.0-demo` (versionCode 3), minSdk 24 (Android 7+), target/compileSdk 34
+- Version: `0.9.2-demo` (versionCode 5), minSdk 24 (Android 7+), target/compileSdk 34
 - Permissions: **INTERNET only** (privacy-first). Cleartext HTTP is disabled.
 - Signing: Android **debug** key — installable directly for friend testing,
   not suitable for the Play Store.

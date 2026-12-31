@@ -656,8 +656,41 @@ def from_source(path, size, pad_ratio=0.0):
     return img.resize((size, size), Image.LANCZOS)
 
 
+
+def android_icons(src):
+    """Premium Android launcher icons from the exact logo: legacy mipmaps
+    (full-bleed logo), adaptive foreground (circular medallion on
+    transparent, inside the safe zone; background is @color/midnight in
+    mipmap-anydpi-v26/ic_launcher.xml) and drawable/logo.png (splash)."""
+    from PIL import ImageDraw as _Draw
+    repo = os.path.abspath(os.path.join(HERE, "..", ".."))
+    base = os.path.join(repo, "android", "app", "src", "main", "res")
+    sizes = {"mipmap-mdpi": 48, "mipmap-hdpi": 72, "mipmap-xhdpi": 96,
+             "mipmap-xxhdpi": 144, "mipmap-xxxhdpi": 192}
+    for folder, size in sizes.items():
+        os.makedirs(os.path.join(base, folder), exist_ok=True)
+        img = from_source(src, size) if src else drawn_logo(size)
+        img.save(os.path.join(base, folder, "ic_launcher.png"))
+        img.save(os.path.join(base, folder, "ic_launcher_round.png"))
+        print("wrote", folder, f"{size}x{size}")
+    os.makedirs(os.path.join(base, "drawable"), exist_ok=True)
+    logo = from_source(src, 512) if src else drawn_logo(512)
+    logo.save(os.path.join(base, "drawable", "logo.png"))
+    # Adaptive foreground: 432 canvas, medallion at 68% so launcher masks
+    # (circle/squircle) never clip the nakshatra ring.
+    fg = Image.new("RGBA", (432, 432), (0, 0, 0, 0))
+    inner = 294
+    medallion = (from_source(src, inner) if src else drawn_logo(inner)).convert("RGBA")
+    mask = Image.new("L", (inner, inner), 0)
+    _Draw.Draw(mask).ellipse([0, 0, inner, inner], fill=255)
+    fg.paste(medallion, ((432 - inner) // 2, (432 - inner) // 2), mask)
+    fg.save(os.path.join(base, "drawable", "ic_launcher_foreground.png"))
+    print("wrote drawable/ic_launcher_foreground.png 432x432 + logo.png 512x512")
+
 def main():
-    src = sys.argv[1] if len(sys.argv) > 1 else None
+    args = [a for a in sys.argv[1:] if a != "--android"]
+    want_android = "--android" in sys.argv[1:]
+    src = args[0] if args else None
     if src and not os.path.exists(src):
         print(f"source logo not found: {src} — using embedded logo")
         src = None
@@ -674,13 +707,17 @@ def main():
             print(f"embedded logo unusable ({e}) — drawing fallback logo")
             src = None
     os.makedirs(OUT, exist_ok=True)
-    jobs = [("icon-192.png", 192, 0.0),
+    jobs = [("favicon-32.png", 32, 0.0),
+            ("icon-180.png", 180, 0.0),
+            ("icon-192.png", 192, 0.0),
             ("icon-512.png", 512, 0.0),
             ("icon-512-maskable.png", 512, 0.12)]
     for name, size, pad in jobs:
         img = from_source(src, size, pad) if src else drawn_logo(size)
         img.save(os.path.join(OUT, name))
         print("wrote", os.path.join("pwa/icons", name), f"{size}x{size}")
+    if want_android:
+        android_icons(src)
     embedded = os.path.join(OUT, ".embedded-logo.webp")
     if os.path.exists(embedded):
         os.remove(embedded)

@@ -28,3 +28,7 @@ if ("serviceWorker" in navigator && /^https?:$/.test(window.location.protocol)) 
     });
   });
 }
+
+/* Splash failsafe: whatever happens in React, the splash node is gone
+   after 4s so the app can never be blocked behind it. */
+window.setTimeout(() => document.getElementById("am-splash")?.remove(), 4000);

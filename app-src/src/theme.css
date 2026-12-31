@@ -173,6 +173,20 @@ body {
   :focus-visible { outline: 2px solid var(--gold); outline-offset: 2px; }
 }
 
+/* Premium cold-open splash (v0.9.2): midnight, zodiac ring, gold halo.
+   Solid background-color under the gradient and content above decorative
+   layers, same hardening as .lux-panel — it can never paint black/blank,
+   and App removes it on a timer (plus a failsafe in main.tsx). */
+.splash-screen {
+  background-color: #081226;
+  background-image: radial-gradient(120% 90% at 50% 0%, #2a1c5e 0%, #120b30 52%, #081226 100%);
+  isolation: isolate;
+}
+@keyframes splash-in { from { opacity: 0; transform: translateY(14px) scale(.98); } to { opacity: 1; transform: translateY(0) scale(1); } }
+.splash-in { animation: splash-in .8s cubic-bezier(.22,.8,.3,1) backwards; }
+@keyframes splash-bar { from { transform: scaleX(0); } to { transform: scaleX(1); } }
+.splash-bar { transform-origin: left; animation: splash-bar 1.7s cubic-bezier(.22,.8,.3,1) backwards; }
+
 /* ---------- Astrology animation system (transform/opacity only) ---------- */
 @keyframes pulse-ring { 0% { transform: scale(1); opacity: .55; } 100% { transform: scale(1.65); opacity: 0; } }
 .pulse-ring { animation: pulse-ring 1.6s ease-out infinite; }
@@ -247,7 +261,7 @@ body {
 @media (prefers-reduced-motion: reduce) {
   .pulse-ring, .twinkle, .typing-dot, .spin-slow, .spin-slower, .spin-rev,
   .orbit, .orbit-fast, .orbit-rev, .float-slow, .float-slower, .moon-glow, .logo-glow,
-  .rise, .screen-in, .reveal, .pop-in, .card-flip, .bar-fill,
+  .rise, .screen-in, .reveal, .pop-in, .card-flip, .bar-fill, .splash-in, .splash-bar,
   .btn-gold, .badge-gold,
   .kundli-draw .kd-line, .kundli-draw .kd-planet { animation: none !important; }
   .kundli-draw .kd-line { stroke-dashoffset: 0; }

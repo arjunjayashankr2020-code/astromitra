@@ -24,7 +24,7 @@ export const langName = (code: string) =>
    APK install ever needed. TO SHIP AN UPDATE POPUP: bump `version` here
    and rewrite `whatsNew` in the same edit that ships the change. */
 export const APP_RELEASE = {
-  version: "0.9.1",
+  version: "0.9.2",
   whatsNew: {
     en: "The exact AstroMitra app — same UI, same flow, same features — now in the PWA and Android app, with automatic update popups and no reinstall needed.",
     hi: "वही AstroMitra ऐप — वही UI, वही फ्लो, वही फ़ीचर्स — अब PWA और Android ऐप में, ऑटोमैटिक अपडेट पॉपअप के साथ, दोबारा इंस्टॉल की ज़रूरत नहीं।",
