@@ -1,6 +1,6 @@
 'use strict';
-/* AstroMitra PWA v0.6.0 — UI matches the original AstroMitra app design
-   (midnight/gold luxury, rotating zodiac wheel, glassy cards).
+/* AstroMitra PWA v0.7.0 — native minimal redesign (tokens, bottom tab
+   bar, bottom sheets, light/dark). Same features, data and logic as v0.6.0.
    Flow: splash -> onboarding (first run) -> +91 login + demo OTP 123456
    -> home. DEMO ONLY where labelled: no SMS provider, no real
    astrologer, no real payment, no faked precise calculations.
@@ -33,6 +33,38 @@ function esc(str) {
 function icon(name, cls) {
   return '<svg class="ic' + (cls ? ' ' + cls : '') + '" aria-hidden="true"><use href="#i-' + name + '"/></svg>';
 }
+var THEME_KEY = 'astromitra.theme';
+function applyTheme(choice) {
+  if (choice === 'light' || choice === 'dark') {
+    document.documentElement.dataset.theme = choice;
+    store(THEME_KEY, choice);
+  } else {
+    delete document.documentElement.dataset.theme;
+    store(THEME_KEY, null);
+    choice = 'system';
+  }
+  document.querySelectorAll('[data-theme-choice]').forEach(function (b) {
+    var on = b.getAttribute('data-theme-choice') === choice;
+    b.classList.toggle('active', on);
+    b.setAttribute('aria-pressed', on);
+  });
+  var dark = choice === 'dark' ||
+    (choice === 'system' && window.matchMedia('(prefers-color-scheme: dark)').matches);
+  var meta = document.querySelector('meta[name="theme-color"]');
+  if (meta) meta.setAttribute('content', dark ? '#0e0f13' : '#fafaf8');
+}
+document.querySelectorAll('[data-theme-choice]').forEach(function (b) {
+  b.addEventListener('click', function () { applyTheme(b.getAttribute('data-theme-choice')); });
+});
+applyTheme(read(THEME_KEY) || 'system');
+var toastTimer = null;
+function toast(msg) {
+  var el = $('toast');
+  el.textContent = msg;
+  el.hidden = false;
+  clearTimeout(toastTimer);
+  toastTimer = setTimeout(function () { el.hidden = true; }, 2600);
+}
 
 /* ---------- celestial decoration (Space Starfield + ZodiacRing) ---------- */
 var SIGNS = [
@@ -43,43 +75,6 @@ var SIGNS = [
   { vedic: 'Dhanu', en: 'Sagittarius', symbol: '♐' }, { vedic: 'Makara', en: 'Capricorn', symbol: '♑' },
   { vedic: 'Kumbha', en: 'Aquarius', symbol: '♒' }, { vedic: 'Meena', en: 'Pisces', symbol: '♓' }
 ];
-function buildStars(el) {
-  var html = '';
-  for (var i = 0; i < 30; i++) {
-    var size = 1.5 + ((i * 7) % 3);
-    html += '<span class="star" style="left:' + ((i * 37 + 11) % 100) + '%;top:' +
-      ((i * 53 + 7) % 100) + '%;width:' + size + 'px;height:' + size +
-      'px;animation-delay:' + ((i % 9) * 0.32) + 's"></span>';
-  }
-  el.innerHTML = html;
-}
-function buildZodiac(el) {
-  var size = el.classList.contains('zodiac-hero') ? 320
-    : el.classList.contains('zodiac-featured') ? 300
-    : el.classList.contains('zodiac-mini') ? 196 : 288;
-  var r = size / 2, font = Math.max(11, size * 0.052);
-  var signs = SIGNS.map(function (sg, i) {
-    return '<span class="z-sign" style="font-size:' + font + 'px;transform:rotate(' +
-      (i * 30) + 'deg) translateY(-' + (r - size * 0.055) + 'px) translate(-50%,-50%)">' +
-      sg.symbol + '︎</span>';
-  }).join('');
-  var dots = '';
-  for (var i = 0; i < 27; i++) {
-    dots += '<span class="z-dot" style="transform:rotate(' + ((i * 360) / 27) +
-      'deg) translateY(-' + (r - size * 0.13) + 'px)"></span>';
-  }
-  el.innerHTML =
-    '<div class="z-ring">' + signs + '</div>' +
-    '<div class="z-nak" style="inset:' + (size * 0.13) + 'px">' + dots + '</div>' +
-    '<div class="z-orbit-ring" style="inset:' + (size * 0.24) + 'px"></div>' +
-    '<div class="z-orbit" style="inset:' + (size * 0.24) + 'px"><span class="z-planet"></span></div>' +
-    '<div class="z-orbit-rev" style="inset:' + (size * 0.13) + 'px"><span class="z-planet2"></span></div>' +
-    (el.classList.contains('zodiac-mini') || el.closest('.ring-wrap') ? '' :
-      '<span class="z-moon" style="font-size:' + (size * 0.13) + 'px">☾</span>');
-}
-document.querySelectorAll('[data-stars]').forEach(buildStars);
-document.querySelectorAll('[data-zodiac]').forEach(buildZodiac);
-
 /* ---------- i18n (EN/HI/ML shell; strings mirror the original app) ---------- */
 var I18N = {
   en: {
@@ -157,6 +152,11 @@ var I18N = {
     featMonthly: 'Monthly personal prediction', featPanchangAlerts: 'Panchang alerts',
     featStore10: '10% remedies store discount', featStore20: '20% remedies store discount',
     featDedicated: 'Dedicated monthly consultation', featRemedies: 'Exclusive remedies access',
+    appearance: 'Appearance', themeSystem: 'System', themeLight: 'Light', themeDark: 'Dark',
+    clearFilters: 'Clear filters', retry: 'Retry',
+    offlineMsg: 'You are offline. Some things may not update.',
+    backOnline: 'Back online', planActivated: '{plan} active (demo)',
+    favAdded: 'Saved to favourites', favRemoved: 'Removed from favourites',
     noResults: 'No astrologers match your filters yet.'
   },
   hi: {
@@ -234,6 +234,11 @@ var I18N = {
     featMonthly: 'मासिक व्यक्तिगत भविष्यवाणी', featPanchangAlerts: 'पंचांग अलर्ट',
     featStore10: 'उपाय स्टोर पर 10% छूट', featStore20: 'उपाय स्टोर पर 20% छूट',
     featDedicated: 'समर्पित मासिक परामर्श', featRemedies: 'विशेष उपाय पहुँच',
+    appearance: 'रूप', themeSystem: 'सिस्टम', themeLight: 'हल्का', themeDark: 'गहरा',
+    clearFilters: 'फ़िल्टर हटाएँ', retry: 'फिर कोशिश करें',
+    offlineMsg: 'आप ऑफ़लाइन हैं। कुछ चीज़ें अपडेट नहीं होंगी।',
+    backOnline: 'फिर ऑनलाइन', planActivated: '{plan} सक्रिय (डेमो)',
+    favAdded: 'पसंदीदा में जोड़ा', favRemoved: 'पसंदीदा से हटाया',
     noResults: 'आपके फ़िल्टर से कोई ज्योतिषी मेल नहीं खाता।'
   },
   ml: {
@@ -311,6 +316,11 @@ var I18N = {
     featMonthly: 'പ്രതിമാസ വ്യക്തിഗത പ്രവചനം', featPanchangAlerts: 'പഞ്ചാംഗ അലേർട്ടുകൾ',
     featStore10: 'പരിഹാര സ്റ്റോറിൽ 10% കിഴിവ്', featStore20: 'പരിഹാര സ്റ്റോറിൽ 20% കിഴിവ്',
     featDedicated: 'പ്രത്യേക പ്രതിമാസ കൺസൾട്ടേഷൻ', featRemedies: 'പ്രത്യേക പരിഹാര പ്രവേശനം',
+    appearance: 'രൂപം', themeSystem: 'സിസ്റ്റം', themeLight: 'ലൈറ്റ്', themeDark: 'ഡാർക്ക്',
+    clearFilters: 'ഫിൽട്ടറുകൾ മായ്ക്കുക', retry: 'വീണ്ടും ശ്രമിക്കുക',
+    offlineMsg: 'നിങ്ങൾ ഓഫ്‌ലൈനാണ്. ചിലത് അപ്ഡേറ്റ് ആകില്ല.',
+    backOnline: 'വീണ്ടും ഓൺലൈൻ', planActivated: '{plan} സജീവം (ഡെമോ)',
+    favAdded: 'പ്രിയപ്പെട്ടവയിൽ ചേർത്തു', favRemoved: 'പ്രിയപ്പെട്ടവയിൽ നിന്ന് നീക്കി',
     noResults: 'നിങ്ങളുടെ ഫിൽട്ടറുകളുമായി പൊരുത്തപ്പെടുന്ന ജ്യോതിഷികളില്ല.'
   }
 };
@@ -329,11 +339,8 @@ function applyLang() {
   document.querySelectorAll('[data-i18n-ph]').forEach(function (node) {
     node.placeholder = t(node.getAttribute('data-i18n-ph'));
   });
-  ['lang-select', 'lang-select-login', 'lang-select-home'].forEach(function (id) {
+  ['lang-select', 'lang-select-login', 'lang-select-profile'].forEach(function (id) {
     if ($(id)) $(id).value = lang;
-  });
-  document.querySelectorAll('.lang-chip').forEach(function (chip) {
-    chip.classList.toggle('active', chip.getAttribute('data-lang') === lang);
   });
   if ($('profile-lang')) $('profile-lang').textContent = LANG_NAMES[lang];
   updateOnboarding();
@@ -347,11 +354,8 @@ function setLang(next) {
   store(LANG_KEY, lang);
   applyLang();
 }
-['lang-select', 'lang-select-login', 'lang-select-home'].forEach(function (id) {
+['lang-select', 'lang-select-login', 'lang-select-profile'].forEach(function (id) {
   if ($(id)) $(id).addEventListener('change', function () { setLang(this.value); });
-});
-document.querySelectorAll('.lang-chip').forEach(function (chip) {
-  chip.addEventListener('click', function () { setLang(chip.getAttribute('data-lang')); });
 });
 
 /* ---------- screens / flow state ---------- */
@@ -389,7 +393,7 @@ function finishOnboarding() {
   }
 })();
 
-/* ---------- splash (1.8s, tap to skip; waits for update popup) ---------- */
+/* ---------- splash (1.2s, tap to skip; waits for update sheet) ---------- */
 var splashStarted = Date.now();
 var splashReady = false;
 var updateSettled = false;
@@ -402,7 +406,7 @@ function tryLeaveSplash() {
   }
   afterSplash();
 }
-setTimeout(function () { splashReady = true; tryLeaveSplash(); }, 1800);
+setTimeout(function () { splashReady = true; tryLeaveSplash(); }, 1200);
 $('screen-splash').addEventListener('click', function () {
   splashReady = true; tryLeaveSplash();
 });
@@ -462,6 +466,8 @@ $('login-form').addEventListener('submit', function (e) {
     return;
   }
   pendingPhone = phone;
+  $('send-otp').disabled = true;
+  setTimeout(function () { $('send-otp').disabled = false; }, 600);
   clearOtp();
   updateOtpSub();
   startResendTimer();
@@ -513,8 +519,12 @@ $('otp-form').addEventListener('submit', function (e) {
     $('otp-error').hidden = false;
     return;
   }
-  store(SESSION_KEY, JSON.stringify({ type: 'phone', phone: '+91' + pendingPhone, ts: Date.now() }));
-  goHome();
+  $('verify-otp').disabled = true;
+  setTimeout(function () {
+    $('verify-otp').disabled = false;
+    store(SESSION_KEY, JSON.stringify({ type: 'phone', phone: '+91' + pendingPhone, ts: Date.now() }));
+    goHome();
+  }, 500);
 });
 $('demo-otp-banner').addEventListener('click', function () {
   DEMO_OTP.split('').forEach(function (d, j) { otpBoxes[j].value = d; });
@@ -645,36 +655,35 @@ $('rashi-select').addEventListener('change', function () {
 
 function avatarHtml(a, cls) {
   return '<span class="avatar-wrap"><span class="avatar ' + cls +
-    '" style="background:linear-gradient(135deg,' + a.color + ',var(--ink))" aria-hidden="true">' +
+    '" style="background:' + a.color + '" aria-hidden="true">' +
     esc(a.initials) + '</span><span class="online-dot' + (a.online ? '' : ' off') +
     '" aria-hidden="true"></span></span>';
 }
-function astroCard(a, index) {
+function astroCard(a) {
   var fav = favourites().indexOf(a.name) !== -1;
-  return '<article class="astro-card rise" style="animation-delay:' +
-    (Math.min(index, 8) * 70) + 'ms"><div class="astro-main">' + avatarHtml(a, 'avatar-md') +
+  return '<article class="card"><div class="astro-main">' + avatarHtml(a, 'avatar-md') +
     '<div class="astro-meta"><div class="astro-name-row">' +
-    '<span class="astro-name">' + esc(a.name) + icon('verified') + '</span>' +
-    '<button type="button" class="icon-btn fav-btn fav-btn-sm" data-fav="' + esc(a.name) +
+    '<span class="astro-name">' + esc(a.name) + icon('verified', 'ic-sm accent') + '</span>' +
+    '<button type="button" class="icon-btn fav-btn" data-fav="' + esc(a.name) +
     '" aria-label="Favourite ' + esc(a.name) + '" aria-pressed="' + fav + '">' + icon('heart') + '</button></div>' +
-    '<p class="astro-sub">' + esc(a.expertise.join(', ')) + ' · ' + esc(a.city) + '</p>' +
+    '<p class="t-caption muted">' + esc(a.expertise.join(', ')) + ' · ' + esc(a.city) + '</p>' +
     (a.name === 'Vaishnav Panicker'
-      ? '<p style="margin:7px 0 0"><span class="badge-gold">' + icon('sparkle', 'ic-sm') + esc(t('featured')) + '</span></p>' : '') +
-    '<p class="astro-sub">' + a.langs.map(function (l) { return LANG_NATIVE[l]; }).join(', ') + '</p>' +
-    '<div class="astro-stats"><span class="rating-pill">' + icon('star') + a.rating.toFixed(2) + '</span>' +
-    '<span>' + a.exp + ' ' + esc(t('yearsExp')) + '</span><span aria-hidden="true">·</span>' +
-    '<span>' + fmtOrders(a.orders) + ' ' + esc(t('orders')) + '</span><span aria-hidden="true">·</span>' +
+      ? '<span class="featured-tag">' + esc(t('featured')) + '</span>' : '') +
+    '<p class="t-caption muted">' + a.langs.map(function (l) { return LANG_NATIVE[l]; }).join(', ') + '</p>' +
+    '<p class="astro-stats"><span class="rating">' + icon('star', 'ic-sm') + a.rating.toFixed(2) + '</span>' +
+    '<span>' + a.exp + ' ' + esc(t('yearsExp')) + '</span>' +
+    '<span>' + fmtOrders(a.orders) + ' ' + esc(t('orders')) + '</span>' +
     (a.online
-      ? '<span class="astro-online">' + esc(t('online')) + '</span>'
+      ? '<span class="online-text">' + esc(t('online')) + '</span>'
       : '<span>' + esc(t('wait')) + ' ~' + a.wait + ' ' + esc(t('minutes')) + '</span>') +
-    '</div></div></div>' +
-    '<div class="astro-foot"><div class="astro-price"><b>' + esc(t('inPlansFrom')) +
-    ' ₹299' + esc(t('perMonth')) + '</b><span>' + esc(t('includedMinutes')) +
-    ' · ₹' + a.price + esc(t('perMin')) + '</span></div>' +
-    '<button type="button" class="btn btn-outline btn-inline" data-chat="' + esc(a.name) + '"' +
-    (a.online ? '' : ' disabled style="opacity:.4"') + '>' + icon('chat') + esc(t('chat')) + '</button>' +
-    '<button type="button" class="btn btn-gold btn-inline" data-call="' + esc(a.name) + '"' +
-    (a.online ? '' : ' disabled style="opacity:.4"') + '>' + icon('phone') + esc(t('call')) + '</button>' +
+    '</p></div></div>' +
+    '<div class="astro-price"><b>' + esc(t('inPlansFrom')) + ' ₹299' + esc(t('perMonth')) + '</b>' +
+    '<span>' + esc(t('includedMinutes')) + ' · ₹' + a.price + esc(t('perMin')) + '</span></div>' +
+    '<div class="btn-row">' +
+    '<button type="button" class="btn btn-primary" data-chat="' + esc(a.name) + '"' +
+    (a.online ? '' : ' disabled') + '>' + icon('chat') + esc(t('chat')) + '</button>' +
+    '<button type="button" class="btn btn-secondary" data-call="' + esc(a.name) + '"' +
+    (a.online ? '' : ' disabled') + '>' + icon('phone') + esc(t('call')) + '</button>' +
     '</div></article>';
 }
 function topicChipsHtml() {
@@ -685,7 +694,6 @@ function topicChipsHtml() {
   }).join('');
 }
 function renderAstrologers() {
-  $('home-topics').innerHTML = topicChipsHtml();
   $('topic-chips').innerHTML = topicChipsHtml();
   var codes = ['all', 'en', 'hi', 'ml', 'ta', 'te', 'kn', 'bn', 'mr', 'gu', 'pa'];
   $('lang-chips').innerHTML = codes.map(function (code) {
@@ -706,53 +714,55 @@ function renderAstrologers() {
   });
   $('astro-list').innerHTML = list.length
     ? list.map(astroCard).join('')
-    : '<p class="no-results">' + esc(t('noResults')) + '</p>';
-  var top = ASTROLOGERS.filter(function (a) { return a.online && a.name !== 'Vaishnav Panicker'; })
-    .sort(function (x, y) { return y.orders - x.orders; }).slice(0, 4);
-  $('top-astro-list').innerHTML = top.map(astroCard).join('');
+    : '<div class="empty-state">' + icon('search') +
+      '<p class="t-body">' + esc(t('noResults')) + '</p>' +
+      '<button type="button" class="btn btn-secondary" id="clear-filters">' +
+      esc(t('clearFilters')) + '</button></div>';
+  var clearBtn = $('clear-filters');
+  if (clearBtn) clearBtn.addEventListener('click', function () {
+    astroFilter = 'all'; topicFilter = 'all'; astroQuery = '';
+    $('astro-search').value = '';
+    renderAstrologers();
+  });
   var live = ASTROLOGERS.filter(function (a) { return a.online; }).slice(0, 6);
-  $('live-row').innerHTML = live.map(function (a, i) {
-    return '<button type="button" class="live-card rise" style="animation-delay:' + (i * 80) +
-      'ms" data-chat="' + esc(a.name) + '" aria-label="' + esc(a.name) + '">' +
-      '<span class="live-top">' + avatarHtml(a, 'avatar-md') +
-      '<span class="live-badge"><span class="online-dot" aria-hidden="true"></span>' +
-      esc(t('liveNow')) + '</span></span>' +
-      '<span class="live-name">' + esc(a.name) + '</span>' +
-      '<span class="live-meta">' + esc(a.expertise.join(', ')) + '</span>' +
-      '<span class="live-meta">' + a.langs.map(function (l) { return LANG_NATIVE[l]; }).join(', ') + '</span>' +
-      '<span class="live-foot"><span class="live-price">' + esc(t('inPlansFrom')) +
-      ' ₹299' + esc(t('perMonth')) + '</span>' +
-      '<span class="live-rating">' + icon('star') + a.rating.toFixed(1) + '</span></span></button>';
+  $('live-row').innerHTML = live.map(function (a) {
+    return '<button type="button" class="list-item" data-chat="' + esc(a.name) +
+      '" aria-label="' + esc(t('chat')) + ' — ' + esc(a.name) + '">' +
+      avatarHtml(a, 'avatar-md') +
+      '<span class="list-item-text"><span class="astro-name">' + esc(a.name) + '</span>' +
+      '<span class="t-caption muted">' + esc(a.expertise.join(', ')) + ' · ' +
+      a.langs.map(function (l) { return LANG_NATIVE[l]; }).join(', ') + '</span>' +
+      '<span class="astro-stats"><span class="rating">' + icon('star', 'ic-sm') +
+      a.rating.toFixed(1) + '</span><span class="online-text">' + esc(t('liveNow')) +
+      '</span></span></span>' + icon('chevron', 'muted') + '</button>';
   }).join('');
-  $('stat-astros').textContent = ASTROLOGERS.length;
-  $('stat-online').textContent = ASTROLOGERS.filter(function (a) { return a.online; }).length;
 }
 $('astro-search').addEventListener('input', function () {
   astroQuery = this.value; renderAstrologers();
 });
-$('home-search').addEventListener('focus', function () { switchView('astrologers'); });
+$('home-search-btn').addEventListener('click', function () {
+  switchView('astrologers');
+  setTimeout(function () { $('astro-search').focus(); }, 250);
+});
 
-function planCard(p, index) {
-  return '<article class="plan-card rise' + (p.dark ? ' plan-dark' : '') +
-    '" style="animation-delay:' + (index * 80) + 'ms">' +
-    (p.popular ? '<span class="badge-gold plan-popular-badge">' + esc(t('popular')) + '</span>' : '') +
-    '<div class="plan-inner"><span class="plan-ic">' + icon(p.icon) + '</span>' +
-    '<h3 class="plan-name' + (p.dark ? ' gold-text' : '') + '">' + esc(p.name) + '</h3>' +
+function planCard(p) {
+  return '<article class="card plan-card' + (p.popular ? ' popular' : '') + '">' +
+    (p.popular ? '<span class="featured-tag">' + esc(t('popular')) + '</span>' : '') +
+    '<div class="plan-top"><span class="plan-ic">' + icon(p.icon) + '</span>' +
+    '<h3 class="t-heading">' + esc(p.name) + '</h3></div>' +
     '<p class="plan-price"><span class="amount">₹' + p.price.toLocaleString('en-IN') +
-    '</span><span class="per">' + esc(t('perMonth')) + '</span></p>' +
-    '<p class="plan-gst">' + esc(t('inclGst')) + '</p>' +
-    '<p class="plan-minutes">' + p.minutes + ' ' + esc(t('includedMinutes')) + '</p>' +
+    '</span><span class="muted">' + esc(t('perMonth')) + '</span></p>' +
+    '<p class="t-caption muted">' + p.minutes + ' ' + esc(t('includedMinutes')) +
+    ' · ' + esc(t('inclGst')) + '</p>' +
     '<ul class="plan-features">' + p.features.map(function (f) {
       return '<li>' + icon('check') + '<span>' + esc(t(f)) + '</span></li>';
     }).join('') + '</ul>' +
-    '<button type="button" class="btn plan-cta ' + (p.dark ? 'btn-gold' : 'btn-outline plan-cta-outline') +
-    '" data-plan="' + esc(p.name) + '|' + p.price + '|' + p.minutes + '">' +
-    esc(t('subscribe')) + '</button></div></article>';
+    '<button type="button" class="btn ' + (p.popular ? 'btn-primary' : 'btn-secondary') +
+    ' btn-block" data-plan="' + esc(p.name) + '|' + p.price + '|' + p.minutes + '">' +
+    esc(t('subscribe')) + '</button></article>';
 }
 function renderPlans() {
-  var html = PLANS.map(planCard).join('');
-  $('home-plans').innerHTML = html;
-  $('plans-stack').innerHTML = html;
+  $('plans-stack').innerHTML = PLANS.map(planCard).join('');
 }
 function getPlan() {
   try { return JSON.parse(read(PLAN_KEY) || 'null'); } catch (e) { return null; }
@@ -778,38 +788,50 @@ function renderHome() {
   var session = getSession();
   $('greeting').textContent = session && session.type === 'phone'
     ? t('greetPhone') : t('greetGuest');
-  $('greeting-sub').textContent = t('greetSub');
   var plan = getPlan();
-  if (plan) {
-    $('hero-title').textContent = plan.name;
-    $('hero-title').removeAttribute('data-i18n');
-    $('hero-sub').textContent = plan.minutes + ' ' + t('includedMinutes') + ' · ' + t('plans');
-    $('hero-sub').removeAttribute('data-i18n');
-    $('free-pill').hidden = true;
-  }
+  $('greeting-sub').textContent = plan
+    ? plan.name + ' · ' + plan.minutes + ' ' + t('includedMinutes') + ' · ' + t('plans')
+    : t('greetSub');
+  if (plan) $('free-pill').hidden = true;
   renderHoroscope();
   renderAstrologers();
   renderPlans();
   renderProfile();
 }
+var homeSkeletonShown = false;
 function goHome() {
   renderHome();
   show('home');
   switchView('home');
+  if (!homeSkeletonShown) {
+    homeSkeletonShown = true;
+    $('home-skeleton').hidden = false;
+    $('home-content').hidden = true;
+    setTimeout(function () {
+      $('home-skeleton').hidden = true;
+      $('home-content').hidden = false;
+    }, 450);
+  }
 }
+var VIEW_TITLES = { home: 'navHome', astrologers: 'astrologers', plans: 'plans', profile: 'profile' };
 function switchView(view) {
   ['home', 'astrologers', 'plans', 'profile'].forEach(function (v) {
     $('view-' + v).hidden = v !== view;
   });
-  document.querySelectorAll('.bottom-nav button').forEach(function (btn) {
+  document.querySelectorAll('.tab-bar button').forEach(function (btn) {
     var active = btn.getAttribute('data-view') === view;
     btn.classList.toggle('active', active);
     if (active) btn.setAttribute('aria-current', 'page');
     else btn.removeAttribute('aria-current');
   });
-  window.scrollTo(0, 0);
+  $('top-bar-title').textContent = view === 'home' ? 'AstroMitra' : t(VIEW_TITLES[view]);
+  var el = $('view-' + view);
+  el.classList.remove('view-enter');
+  void el.offsetWidth;
+  el.classList.add('view-enter');
+  $('app-scroll').scrollTop = 0;
 }
-document.querySelectorAll('.bottom-nav button').forEach(function (btn) {
+document.querySelectorAll('.tab-bar button').forEach(function (btn) {
   btn.addEventListener('click', function () { switchView(btn.getAttribute('data-view')); });
 });
 
@@ -819,12 +841,31 @@ function openSheet(title, bodyHtml, eyebrow) {
   $('sheet-eyebrow').textContent = eyebrow || 'AstroMitra';
   $('sheet-body').innerHTML = bodyHtml;
   $('sheet-overlay').hidden = false;
+  setTimeout(function () { $('sheet-close').focus(); }, 60);
 }
 function closeSheet() { $('sheet-overlay').hidden = true; }
 $('sheet-close').addEventListener('click', closeSheet);
 $('sheet-overlay').addEventListener('click', function (e) {
   if (e.target === this) closeSheet();
 });
+document.addEventListener('keydown', function (e) {
+  if (e.key !== 'Escape') return;
+  if (!$('sheet-overlay').hidden) closeSheet();
+  else if (!$('chat-overlay').hidden) $('chat-overlay').hidden = true;
+});
+(function sheetSwipe() {
+  var startY = null;
+  var panel = $('sheet-panel');
+  panel.addEventListener('touchstart', function (e) {
+    if (panel.scrollTop <= 0) startY = e.changedTouches[0].clientY;
+  }, { passive: true });
+  panel.addEventListener('touchend', function (e) {
+    if (startY === null) return;
+    var dy = e.changedTouches[0].clientY - startY;
+    startY = null;
+    if (dy > 80) closeSheet();
+  }, { passive: true });
+})();
 
 var ENGINE_NOTE = 'The full Lahiri-sidereal engine is coming to this PWA. ' +
   'Until then AstroMitra will not fake a calculation — no chart, dasha or ' +
@@ -835,21 +876,21 @@ function openTool(tool) {
     tarot: t('tarot'), numerology: t('numerology') };
   var fields = '';
   if (tool === 'kundli') {
-    fields = '<label class="field-label">Date of birth</label><input type="date" id="tool-dob">' +
-      '<label class="field-label">Time of birth</label><input type="time" id="tool-tob">' +
-      '<label class="field-label">Place of birth</label><input type="text" id="tool-place" placeholder="City, State">';
+    fields = '<label class="field-label" for="tool-dob">Date of birth</label><input class="input" type="date" id="tool-dob">' +
+      '<label class="field-label" for="tool-dob">Time of birth</label><input class="input" type="time" id="tool-tob">' +
+      '<label class="field-label" for="tool-dob">Place of birth</label><input class="input" type="text" id="tool-place" placeholder="City, State" autocomplete="address-level2">';
   } else if (tool === 'panchang' || tool === 'horoscope') {
-    fields = '<label class="field-label">Date</label><input type="date" id="tool-dob">';
+    fields = '<label class="field-label" for="tool-dob">Date</label><input class="input" type="date" id="tool-dob">';
   } else if (tool === 'matching') {
-    fields = '<label class="field-label">Partner 1 — date of birth</label><input type="date" id="tool-dob">' +
-      '<label class="field-label">Partner 2 — date of birth</label><input type="date" id="tool-dob2">';
+    fields = '<label class="field-label" for="tool-dob">Partner 1 — date of birth</label><input class="input" type="date" id="tool-dob">' +
+      '<label class="field-label" for="tool-dob">Partner 2 — date of birth</label><input class="input" type="date" id="tool-dob2">';
   } else if (tool === 'numerology') {
-    fields = '<label class="field-label">Date of birth</label><input type="date" id="tool-dob">';
+    fields = '<label class="field-label" for="tool-dob">Date of birth</label><input class="input" type="date" id="tool-dob">';
   }
   openSheet(titles[tool] || tool,
     '<p>' + ENGINE_NOTE + '</p>' + fields +
-    '<button class="btn btn-gold" type="button" id="tool-go">Continue (demo)</button>' +
-    '<p class="fineprint" id="tool-out"></p>', t('services'));
+    '<button class="btn btn-primary btn-block" type="button" id="tool-go">Continue (demo)</button>' +
+    '<p class="t-caption muted" id="tool-out"></p>', t('services'));
   $('tool-go').addEventListener('click', function () {
     var d = $('tool-dob') && $('tool-dob').value;
     var extra = '';
@@ -866,28 +907,32 @@ function openCheckout(planStr) {
   var parts = planStr.split('|');
   var name = parts[0], price = parts[1], minutes = parts[2];
   openSheet(name + ' — demo checkout',
-    '<p class="demo-note">' + icon('lock') + '<span>Demo checkout: no real payment is taken and no card/UPI details are asked for. Razorpay will be connected before launch.</span></p>' +
+    '<p class="note">' + icon('lock') + '<span>Demo checkout: no real payment is taken and no card/UPI details are asked for. Razorpay will be connected before launch.</span></p>' +
     '<div class="row-line"><span>' + esc(name) + ' (1 month)</span><strong>₹' + Number(price).toLocaleString('en-IN') + '</strong></div>' +
     '<div class="row-line"><span>' + esc(t('includedMinutes')) + '</span><strong>' + esc(minutes) + ' min</strong></div>' +
     '<div class="row-line"><span>Hidden charges</span><strong>₹0 — none</strong></div>' +
     '<div class="row-line row-line-last"><span>Total today (demo)</span><strong>₹0</strong></div>' +
-    '<p></p><button class="btn btn-gold" type="button" id="checkout-confirm">Confirm demo subscription</button>',
+    '<button class="btn btn-primary btn-block" type="button" id="checkout-confirm">Confirm demo subscription</button>',
     t('plans'));
   $('checkout-confirm').addEventListener('click', function () {
+    this.disabled = true;
+    setTimeout(function () {
     store(PLAN_KEY, JSON.stringify({ name: name, minutes: minutes, ts: Date.now() }));
     renderHome();
+    toast(t('planActivated').replace('{plan}', name));
     openSheet(name + ' active (demo)',
       '<p>Your demo ' + esc(name) + ' plan with ' + esc(minutes) +
       ' included minutes is active on this device. No real payment was taken.</p>' +
-      '<button class="btn btn-gold" type="button" id="sheet-done">Done</button>', t('plans'));
+      '<button class="btn btn-primary btn-block" type="button" id="sheet-done">Done</button>', t('plans'));
     $('sheet-done').addEventListener('click', closeSheet);
+    }, 600);
   });
 }
 function openCall(name) {
   openSheet(t('call') + ' — ' + name,
-    '<p class="demo-note">' + icon('lock') + '<span>Demo: voice calling is not connected yet, so no real call is placed and nothing is charged.</span></p>' +
+    '<p class="note">' + icon('lock') + '<span>Demo: voice calling is not connected yet, so no real call is placed and nothing is charged.</span></p>' +
     '<p>When calling launches, the per-minute price will be shown before the call starts — no hidden charges, ever.</p>' +
-    '<button class="btn btn-gold" type="button" id="call-to-chat">Start demo chat instead</button>');
+    '<button class="btn btn-primary btn-block" type="button" id="call-to-chat">Start demo chat instead</button>');
   $('call-to-chat').addEventListener('click', function () { closeSheet(); openChat(name); });
 }
 function openPrivacy() {
@@ -897,11 +942,11 @@ function openPrivacy() {
     '<div class="row-line"><span>' + esc(t('anonymousMode')) + '</span><strong>✓</strong></div>' +
     '<div class="row-line"><span>' + esc(t('inclGst')) + '</span><strong>✓</strong></div>' +
     '<div class="row-line row-line-last"><span>' + esc(t('deleteData')) + '</span><strong>✓</strong></div>' +
-    '<p></p><p class="fineprint">Demo: your session, language and demo plan are stored only on this device (localStorage). No app-scanning, no hidden charges, and prices are shown before you pay.</p>' +
-    '<button class="btn btn-gold" type="button" id="sheet-done">Done</button>', t('privacyTitle'));
+    '<p class="t-caption muted">Demo: your session, language and demo plan are stored only on this device (localStorage). No app-scanning, no hidden charges, and prices are shown before you pay.</p>' +
+    '<button class="btn btn-primary btn-block" type="button" id="sheet-done">Done</button>', t('privacyTitle'));
   $('sheet-done').addEventListener('click', closeSheet);
 }
-['privacy-btn', 'privacy-card', 'privacy-card-2', 'privacy-card-3'].forEach(function (id) {
+['privacy-btn', 'privacy-card-2', 'privacy-card-3'].forEach(function (id) {
   if ($(id)) $(id).addEventListener('click', openPrivacy);
 });
 
@@ -926,10 +971,7 @@ function openChat(name) {
   $('chat-title').textContent = name;
   var astro = ASTROLOGERS.filter(function (a) { return a.name === name; })[0];
   $('chat-avatar').textContent = astro ? astro.initials : name.charAt(0);
-  if (astro) {
-    $('chat-avatar').style.background =
-      'linear-gradient(135deg,' + astro.color + ',var(--ink))';
-  }
+  if (astro) $('chat-avatar').style.background = astro.color;
   $('chat-messages').innerHTML = '';
   $('chat-overlay').hidden = false;
   addBubble('Namaste, I am ' + name + '. ' + CHAT_REPLIES[0], 'them');
@@ -937,6 +979,23 @@ function openChat(name) {
   setTimeout(function () { $('chat-input').focus(); }, 250);
 }
 $('chat-back').addEventListener('click', function () { $('chat-overlay').hidden = true; });
+$('chat-call').addEventListener('click', function () {
+  openCall($('chat-title').textContent);
+});
+(function chatSwipeBack() {
+  var startX = null;
+  var el = $('chat-overlay');
+  el.addEventListener('touchstart', function (e) {
+    var x = e.changedTouches[0].clientX;
+    startX = x < 28 ? x : null;
+  }, { passive: true });
+  el.addEventListener('touchend', function (e) {
+    if (startX === null) return;
+    var dx = e.changedTouches[0].clientX - startX;
+    startX = null;
+    if (dx > 70) el.hidden = true;
+  }, { passive: true });
+})();
 $('chat-form').addEventListener('submit', function (e) {
   e.preventDefault();
   var text = $('chat-input').value.trim();
@@ -969,6 +1028,7 @@ document.addEventListener('click', function (e) {
     document.querySelectorAll('[data-fav="' + name + '"]').forEach(function (btn) {
       btn.setAttribute('aria-pressed', i === -1 ? 'true' : 'false');
     });
+    toast(t(i === -1 ? 'favAdded' : 'favRemoved'));
   } else if (el.hasAttribute('data-chat')) { if (!el.disabled) openChat(el.getAttribute('data-chat')); }
   else if (el.hasAttribute('data-call')) { if (!el.disabled) openCall(el.getAttribute('data-call')); }
   else if (el.hasAttribute('data-plan')) openCheckout(el.getAttribute('data-plan'));
@@ -977,7 +1037,6 @@ document.addEventListener('click', function (e) {
   else if (el.hasAttribute('data-topic')) {
     topicFilter = el.getAttribute('data-topic');
     renderAstrologers();
-    if (el.closest('#home-topics')) switchView('astrologers');
   }
 });
 
@@ -1078,9 +1137,14 @@ var isIOS = /iphone|ipad|ipod/i.test(navigator.userAgent);
 if (isIOS && !isStandalone) $('ios-hint').hidden = false;
 
 /* ---------- offline hint ---------- */
-function reflectOnline() { $('offline-hint').hidden = navigator.onLine; }
-window.addEventListener('online', reflectOnline);
+function reflectOnline() {
+  $('offline-hint').hidden = navigator.onLine;
+  $('offline-banner').hidden = navigator.onLine;
+}
+window.addEventListener('online', function () { reflectOnline(); toast(t('backOnline')); checkForUpdate(); });
 window.addEventListener('offline', reflectOnline);
+$('offline-retry').addEventListener('click', function () { reflectOnline(); checkForUpdate(); });
+reflectOnline();
 
 applyLang();
 checkForUpdate();
