@@ -1,4 +1,4 @@
 {
-  "version": "0.9.2",
-  "notes": "Premium splash screen on open and premium app icon (gold zodiac-A medallion), plus the black hero/review card fix. Content now always paints above decorative layers, gold text has a solid fallback, and panels have a solid midnight base — same luxury look, reliably visible. The exact AstroMitra app — same UI, same flow, same features — now in the PWA and Android app: home, astrologers, chat & call, Mitra Plans, horoscope, kundli, matching, panchang, tarot, numerology, remedies store, wallet, privacy, profile, astrologer + admin panels, 10 languages, installable with automatic update popups and no reinstall needed — exact AstroMitra app, same UI, flow and features."
+  "version": "0.9.3",
+  "notes": "Premium splash screen, premium app icon, restored hero card, and automatic updates that can never get stuck on old cached code."
 }

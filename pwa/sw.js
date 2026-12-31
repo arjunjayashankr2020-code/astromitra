@@ -17,7 +17,7 @@
    - Navigations: network-first, cache/offline page as fallback.
    - Data/actions/account responses: NEVER cached — always network-only,
      so personal data can never be served stale or leak between users. */
-const CACHE = "astromitra-v0.9.2";
+const CACHE = "astromitra-v0.9.3";
 
 const OFFLINE_HTML = `<!doctype html><html lang="en"><head><meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
@@ -36,10 +36,11 @@ reconnect to the internet and tap retry.</p>
 <button onclick="location.reload()">Retry</button></div></body></html>`;
 
 self.addEventListener("install", (event) => {
+  self.skipWaiting();
   event.waitUntil(
     caches.open(CACHE).then(async (cache) => {
       const scope = self.registration.scope;
-      const shell = [scope, scope + "index.html", scope + "app.js", scope + "app.css",
+      const shell = [scope, scope + "index.html", scope + "app.0.9.3.js", scope + "app.0.9.3.css",
         scope + "manifest.webmanifest", scope + "icons/icon-192.png",
         scope + "icons/icon-512.png", scope + "icons/icon-512-maskable.png"];
       await Promise.allSettled(shell.map((url) => cache.add(url)));
@@ -78,7 +79,7 @@ self.addEventListener("fetch", (event) => {
 
   if (request.mode === "navigate") {
     event.respondWith(
-      fetch(request)
+      fetch(request, { cache: "no-store" })
         .then((res) => {
           const copy = res.clone();
           caches.open(CACHE).then((cache) => cache.put(request, copy)).catch(() => {});
