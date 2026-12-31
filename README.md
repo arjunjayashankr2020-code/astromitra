@@ -14,7 +14,9 @@ Target: ₹1,300 crore annual revenue (~19.5 lakh paying subscribers). See [docs
 One app, two doors — both live in this repo:
 
 - **`pwa/`** — the installable PWA shell (midnight/gold, standalone,
-  offline-capable). See [pwa/README.md](pwa/README.md).
+  offline-capable): splash screen → onboarding (first run) → login with
+  mobile number (demo OTP, no SMS sent yet) or guest → home.
+  See [pwa/README.md](pwa/README.md).
 - **`android/`** — a tiny native WebView shell (INTERNET permission only)
   that loads **the same PWA**, so the Android app is identical to the PWA.
   See [android/README.md](android/README.md).
@@ -47,10 +49,9 @@ itself changes (start URL, icon, permissions).
 4. Then point the Android app at it: change the one `app_url` line in
    `android/app/src/main/res/values/strings.xml` to that Pages URL,
    rebuild, and send that APK once. After that, all updates are
-   popup-only. (Until then, `app_url` points at the published live demo
-   URL and the PWA shell's "Open AstroMitra" button navigates there —
-   the demo host may block iframe embedding, so the shell navigates
-   instead of embedding; see `pwa/README.md`.)
+   popup-only. (The shell's home step navigates to the published live
+   demo URL — the demo host may block iframe embedding, so the shell
+   navigates instead of embedding; see `pwa/README.md`.)
 
 > **Private-repo note:** GitHub Pages for a **private** repository requires
 > a paid plan (GitHub Pro/Team/Enterprise). On a free plan the options are:

@@ -18,27 +18,158 @@
 <body>
 <main class="shell">
   <div class="stars" aria-hidden="true"></div>
-  <img class="logo" src="icons/icon-512.png" alt="AstroMitra logo"
-       onerror="this.style.display='none';document.getElementById('logo-fallback').style.display='flex'">
-  <div id="logo-fallback" class="logo-fallback" aria-hidden="true">A</div>
-  <h1>AstroMitra</h1>
-  <p class="tagline">Your trusted friend in the stars</p>
-  <p class="sub">Privacy-first astrology in 10 Indian languages.<br>
-  No app-scanning. No hidden charges. Anonymous chat.</p>
+  <div class="stars stars-2" aria-hidden="true"></div>
 
-  <!-- The live app is hosted at the URL below. It is opened by navigation,
-       not an iframe: the host may send X-Frame-Options / frame-ancestors
-       headers that block embedding, which would leave a blank screen.
-       This shell is the installable PWA + update-popup layer; tapping
-       "Open AstroMitra" goes to the live app. See pwa/README.md. -->
-  <a id="open-app" class="btn btn-gold" href="https://muse.ai/p/h9UDyZAaxRaVtJG9#LKttlPJDfmDTy7eg9GR4zg">Open AstroMitra</a>
+  <!-- 1. Splash: luxury logo animation, ~1.8s, tap to skip -->
+  <section id="screen-splash" class="screen" aria-label="AstroMitra splash screen">
+    <div class="ring-wrap" aria-hidden="true">
+      <div class="zodiac-ring">
+        <span style="transform:rotate(0deg) translateY(-104px)">♈</span>
+        <span style="transform:rotate(30deg) translateY(-104px)">♉</span>
+        <span style="transform:rotate(60deg) translateY(-104px)">♊</span>
+        <span style="transform:rotate(90deg) translateY(-104px)">♋</span>
+        <span style="transform:rotate(120deg) translateY(-104px)">♌</span>
+        <span style="transform:rotate(150deg) translateY(-104px)">♍</span>
+        <span style="transform:rotate(180deg) translateY(-104px)">♎</span>
+        <span style="transform:rotate(210deg) translateY(-104px)">♏</span>
+        <span style="transform:rotate(240deg) translateY(-104px)">♐</span>
+        <span style="transform:rotate(270deg) translateY(-104px)">♑</span>
+        <span style="transform:rotate(300deg) translateY(-104px)">♒</span>
+        <span style="transform:rotate(330deg) translateY(-104px)">♓</span>
+      </div>
+      <img class="logo" src="icons/icon-512.png" alt="AstroMitra logo"
+           onerror="this.style.display='none';document.getElementById('logo-fallback').style.display='flex'">
+      <div id="logo-fallback" class="logo-fallback" aria-hidden="true">A</div>
+    </div>
+    <h1 class="shimmer">AstroMitra</h1>
+    <p class="tagline" data-i18n="tagline">Your trusted friend in the stars</p>
+    <div class="splash-bar" aria-hidden="true"><span></span></div>
+  </section>
 
-  <button id="install-btn" class="btn btn-ghost" hidden>Install app</button>
-  <p id="ios-hint" class="hint" hidden>To install on iPhone/iPad: tap
-    <strong>Share</strong>, then <strong>Add to Home Screen</strong>.</p>
-  <p id="offline-hint" class="hint" hidden>You appear to be offline. AstroMitra needs internet to open.</p>
+  <!-- 2. Onboarding: first run only, 3 swipeable slides -->
+  <section id="screen-onboarding" class="screen" hidden aria-label="Welcome to AstroMitra">
+    <div class="top-row">
+      <label class="lang-picker">
+        <span aria-hidden="true">🌐</span>
+        <select id="lang-select" aria-label="Language">
+          <option value="en">English</option>
+          <option value="hi">हिन्दी</option>
+          <option value="ml">മലയാളം</option>
+        </select>
+      </label>
+      <button id="onb-skip" class="link-btn" type="button" data-i18n="skip">Skip</button>
+    </div>
+    <div id="onb-viewport" class="onb-viewport">
+      <div id="onb-track" class="onb-track">
+        <article class="slide">
+          <div class="slide-icon" aria-hidden="true">✦</div>
+          <h2 data-i18n="s1t">Precise astrology, calculated — not guessed</h2>
+          <p data-i18n="s1b">A deterministic Lahiri-sidereal ephemeris engine: graha longitudes, lagna, dasha and panchang, computed exactly for your birth moment.</p>
+        </article>
+        <article class="slide">
+          <div class="slide-icon" aria-hidden="true">♡</div>
+          <h2 data-i18n="s2t">Privacy-first, always</h2>
+          <p data-i18n="s2b">No app-scanning. No hidden charges. Anonymous chat and full price transparency — you see every rupee before you pay.</p>
+        </article>
+        <article class="slide">
+          <div class="slide-icon" aria-hidden="true">☾</div>
+          <h2 data-i18n="s3t">One subscription, 10 Indian languages</h2>
+          <p data-i18n="s3b">Mitra Jyoti ₹299 · Mitra Nakshatra ₹699 · Mitra Rajayoga ₹1,299 per month — in English, Hindi, Malayalam and 7 more languages.</p>
+        </article>
+      </div>
+    </div>
+    <div id="onb-dots" class="dots" aria-hidden="true">
+      <span class="dot active"></span><span class="dot"></span><span class="dot"></span>
+    </div>
+    <button id="onb-next" class="btn btn-gold" type="button" data-i18n="next">Next</button>
+  </section>
 
-  <p class="version">Shell version <span id="shell-version">…</span></p>
+  <!-- 3a. Login with mobile number -->
+  <section id="screen-login" class="screen" hidden aria-label="Login with mobile number">
+    <div class="top-row">
+      <label class="lang-picker">
+        <span aria-hidden="true">🌐</span>
+        <select id="lang-select-login" aria-label="Language">
+          <option value="en">English</option>
+          <option value="hi">हिन्दी</option>
+          <option value="ml">മലയാളം</option>
+        </select>
+      </label>
+      <span></span>
+    </div>
+    <img class="logo logo-small" src="icons/icon-512.png" alt="" aria-hidden="true"
+         onerror="this.style.display='none'">
+    <h2 class="screen-title" data-i18n="loginTitle">Login with mobile number</h2>
+    <p class="sub" data-i18n="loginSub">Enter your 10-digit mobile number to continue.</p>
+    <form id="login-form" novalidate>
+      <label class="field-label" for="phone-input" data-i18n="phoneLabel">Mobile number</label>
+      <div class="phone-row">
+        <span class="prefix" aria-hidden="true">+91</span>
+        <input id="phone-input" type="tel" inputmode="numeric" autocomplete="tel-national"
+               maxlength="13" placeholder="98765 43210" aria-describedby="phone-error">
+      </div>
+      <p id="phone-error" class="error" role="alert" hidden></p>
+      <button id="send-otp" class="btn btn-gold" type="submit" data-i18n="sendOtp">Send OTP</button>
+    </form>
+    <p class="demo-note" data-i18n="demoNote">Demo mode: no SMS provider is connected yet, so no real SMS is sent. On the next screen, enter any 6 digits.</p>
+    <button id="guest-btn" class="btn btn-ghost" type="button" data-i18n="guest">Continue as guest</button>
+    <p class="terms" data-i18n="terms">By continuing, you agree to our Terms of Service and Privacy Policy.</p>
+    <p id="offline-hint" class="hint" hidden>You appear to be offline. AstroMitra needs internet to open.</p>
+    <div class="footer-links">
+      <button id="install-btn" class="link-btn" type="button" hidden data-i18n="install">Install AstroMitra app</button>
+      <span id="ios-hint" class="hint" hidden>To install on iPhone/iPad: tap <strong>Share</strong>, then <strong>Add to Home Screen</strong>.</span>
+      <button id="reset-btn" class="link-btn subtle" type="button" data-i18n="reset">Reset onboarding</button>
+    </div>
+    <p class="version">Shell version <span id="shell-version">…</span></p>
+  </section>
+
+  <!-- 3b. OTP -->
+  <section id="screen-otp" class="screen" hidden aria-label="Enter OTP">
+    <img class="logo logo-small" src="icons/icon-512.png" alt="" aria-hidden="true"
+         onerror="this.style.display='none'">
+    <h2 class="screen-title" data-i18n="otpTitle">Enter OTP</h2>
+    <p class="sub" id="otp-sub">Demo mode: no SMS was sent. Enter any 6 digits.</p>
+    <form id="otp-form" novalidate>
+      <div class="otp-row" id="otp-row">
+        <input class="otp-box" type="text" inputmode="numeric" autocomplete="one-time-code" maxlength="1" aria-label="OTP digit 1">
+        <input class="otp-box" type="text" inputmode="numeric" maxlength="1" aria-label="OTP digit 2">
+        <input class="otp-box" type="text" inputmode="numeric" maxlength="1" aria-label="OTP digit 3">
+        <input class="otp-box" type="text" inputmode="numeric" maxlength="1" aria-label="OTP digit 4">
+        <input class="otp-box" type="text" inputmode="numeric" maxlength="1" aria-label="OTP digit 5">
+        <input class="otp-box" type="text" inputmode="numeric" maxlength="1" aria-label="OTP digit 6">
+      </div>
+      <p id="otp-error" class="error" role="alert" hidden></p>
+      <button id="verify-otp" class="btn btn-gold" type="submit" data-i18n="verify">Verify &amp; continue</button>
+    </form>
+    <div class="footer-links">
+      <button id="resend-btn" class="link-btn" type="button" disabled></button>
+      <button id="change-number" class="link-btn subtle" type="button" data-i18n="changeNumber">Change number</button>
+    </div>
+  </section>
+
+  <!-- 4. Home: brief welcome, then navigate to the live app.
+       Navigation, not an iframe: the host may send X-Frame-Options /
+       frame-ancestors headers that block embedding. See pwa/README.md. -->
+  <section id="screen-home" class="screen" hidden aria-label="Opening AstroMitra home">
+    <div class="ring-wrap ring-small" aria-hidden="true">
+      <div class="zodiac-ring">
+        <span style="transform:rotate(0deg) translateY(-72px)">✦</span>
+        <span style="transform:rotate(60deg) translateY(-72px)">☾</span>
+        <span style="transform:rotate(120deg) translateY(-72px)">✦</span>
+        <span style="transform:rotate(180deg) translateY(-72px)">☉</span>
+        <span style="transform:rotate(240deg) translateY(-72px)">✦</span>
+        <span style="transform:rotate(300deg) translateY(-72px)">♡</span>
+      </div>
+      <img class="logo logo-home" src="icons/icon-512.png" alt="" onerror="this.style.display='none'">
+    </div>
+    <h2 class="screen-title" id="welcome-title">Welcome</h2>
+    <p class="sub" id="home-sub" data-i18n="opening">Opening your AstroMitra home…</p>
+    <p id="home-offline" class="hint" hidden>You appear to be offline. Reconnect, then tap Retry.</p>
+    <button id="home-retry" class="btn btn-gold" type="button" hidden>Retry</button>
+    <div class="footer-links">
+      <button id="logout-btn" class="link-btn subtle" type="button" data-i18n="logout">Logout</button>
+    </div>
+  </section>
 </main>
 
 <!-- Update popup: shown on open when version.json is newer than the

@@ -1,4 +1,4 @@
 {
-  "notes": "AstroMitra PWA is live on GitHub Pages. Android app + PWA together, update popup on open, no reinstall needed.",
-  "version": "0.3.1"
+  "notes": "New AstroMitra opening: luxury splash screen, 3-slide onboarding, then login with mobile number (demo OTP — no SMS sent yet) or continue as guest, straight to your home. No new APK needed.",
+  "version": "0.4.0"
 }
