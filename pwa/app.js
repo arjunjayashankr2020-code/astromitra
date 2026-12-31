@@ -45,19 +45,19 @@ var I18N = {
     loginTitle: 'Login with mobile number',
     loginSub: 'Enter your 10-digit mobile number to continue.',
     phoneLabel: 'Mobile number', sendOtp: 'Send OTP',
-    demoNote: 'Demo mode: no SMS provider is connected yet, so no real SMS is sent. On the next screen, enter any 6 digits.',
+    demoNote: 'Demo mode: no SMS provider is connected yet, so no real SMS is sent. Your demo OTP on the next screen is 123456.',
     guest: 'Continue as guest',
     terms: 'By continuing, you agree to our Terms of Service and Privacy Policy.',
     install: 'Install AstroMitra app', reset: 'Reset onboarding',
     otpTitle: 'Enter OTP',
-    otpSub: 'Demo mode: no SMS was sent to +91 {phone}. Enter any 6 digits (for example 123456).',
+    otpSub: 'Demo mode: no SMS was sent to +91 {phone}. Use the demo OTP below.',
     verify: 'Verify & continue', resend: 'Resend OTP (demo)',
     resendIn: 'Resend OTP in {s}s', changeNumber: 'Change number',
     welcome: 'Welcome', welcomeGuest: 'Welcome, guest',
     opening: 'Opening your AstroMitra home…', logout: 'Logout',
     continueHome: 'Continue to home',
     invalidPhone: 'Please enter a valid 10-digit Indian mobile number.',
-    invalidOtp: 'Please enter the 6-digit OTP.'
+    invalidOtp: 'Wrong OTP. The demo OTP is 123456.'
   },
   hi: {
     tagline: 'तारों में आपका विश्वसनीय मित्र', skip: 'छोड़ें', next: 'आगे',
@@ -71,19 +71,19 @@ var I18N = {
     loginTitle: 'मोबाइल नंबर से लॉगिन करें',
     loginSub: 'जारी रखने के लिए अपना 10 अंकों का मोबाइल नंबर डालें।',
     phoneLabel: 'मोबाइल नंबर', sendOtp: 'OTP भेजें',
-    demoNote: 'डेमो मोड: अभी कोई SMS प्रदाता जुड़ा नहीं है, इसलिए कोई असली SMS नहीं भेजा जाता। अगली स्क्रीन पर कोई भी 6 अंक डालें।',
+    demoNote: 'डेमो मोड: अभी कोई SMS प्रदाता जुड़ा नहीं है, इसलिए कोई असली SMS नहीं भेजा जाता। अगली स्क्रीन पर डेमो OTP 123456 है।',
     guest: 'अतिथि के रूप में जारी रखें',
     terms: 'जारी रखकर आप हमारी सेवा शर्तों और गोपनीयता नीति से सहमत होते हैं।',
     install: 'AstroMitra ऐप इंस्टॉल करें', reset: 'ऑनबोर्डिंग रीसेट करें',
     otpTitle: 'OTP डालें',
-    otpSub: 'डेमो मोड: +91 {phone} पर कोई SMS नहीं भेजा गया। कोई भी 6 अंक डालें (उदाहरण 123456)।',
+    otpSub: 'डेमो मोड: +91 {phone} पर कोई SMS नहीं भेजा गया। नीचे दिया डेमो OTP डालें।',
     verify: 'सत्यापित करें और आगे बढ़ें', resend: 'OTP फिर भेजें (डेमो)',
     resendIn: '{s} सेकंड में OTP फिर भेजें', changeNumber: 'नंबर बदलें',
     welcome: 'स्वागत है', welcomeGuest: 'स्वागत है, अतिथि',
     opening: 'आपका AstroMitra होम खुल रहा है…', logout: 'लॉगआउट',
     continueHome: 'होम पर जारी रखें',
     invalidPhone: 'कृपया सही 10 अंकों का भारतीय मोबाइल नंबर डालें।',
-    invalidOtp: 'कृपया 6 अंकों का OTP डालें।'
+    invalidOtp: 'गलत OTP। डेमो OTP 123456 है।'
   },
   ml: {
     tagline: 'നക്ഷത്രങ്ങളിലെ നിങ്ങളുടെ വിശ്വസ്ത സുഹൃത്ത്', skip: 'ഒഴിവാക്കുക', next: 'അടുത്തത്',
@@ -97,19 +97,19 @@ var I18N = {
     loginTitle: 'മൊബൈൽ നമ്പർ ഉപയോഗിച്ച് ലോഗിൻ ചെയ്യുക',
     loginSub: 'തുടരാൻ നിങ്ങളുടെ 10 അക്ക മൊബൈൽ നമ്പർ നൽകുക.',
     phoneLabel: 'മൊബൈൽ നമ്പർ', sendOtp: 'OTP അയയ്ക്കുക',
-    demoNote: 'ഡെമോ മോഡ്: ഇതുവരെ SMS ദാതാവ് ബന്ധിപ്പിച്ചിട്ടില്ല, അതിനാൽ യഥാർത്ഥ SMS അയയ്ക്കുന്നില്ല. അടുത്ത സ്ക്രീനിൽ ഏതെങ്കിലും 6 അക്കങ്ങൾ നൽകുക.',
+    demoNote: 'ഡെമോ മോഡ്: ഇതുവരെ SMS ദാതാവ് ബന്ധിപ്പിച്ചിട്ടില്ല, അതിനാൽ യഥാർത്ഥ SMS അയയ്ക്കുന്നില്ല. അടുത്ത സ്ക്രീനിലെ ഡെമോ OTP 123456 ആണ്.',
     guest: 'അതിഥിയായി തുടരുക',
     terms: 'തുടരുന്നതിലൂടെ നിങ്ങൾ ഞങ്ങളുടെ നിബന്ധനകളും സ്വകാര്യതാ നയവും അംഗീകരിക്കുന്നു.',
     install: 'AstroMitra ആപ്പ് ഇൻസ്റ്റാൾ ചെയ്യുക', reset: 'ഓൺബോർഡിംഗ് റീസെറ്റ് ചെയ്യുക',
     otpTitle: 'OTP നൽകുക',
-    otpSub: 'ഡെമോ മോഡ്: +91 {phone} എന്ന നമ്പറിലേക്ക് SMS അയച്ചിട്ടില്ല. ഏതെങ്കിലും 6 അക്കങ്ങൾ നൽകുക (ഉദാ. 123456).',
+    otpSub: 'ഡെമോ മോഡ്: +91 {phone} എന്ന നമ്പറിലേക്ക് SMS അയച്ചിട്ടില്ല. താഴെയുള്ള ഡെമോ OTP നൽകുക.',
     verify: 'സ്ഥിരീകരിച്ച് തുടരുക', resend: 'OTP വീണ്ടും അയയ്ക്കുക (ഡെമോ)',
     resendIn: '{s} സെക്കൻഡിൽ OTP വീണ്ടും അയയ്ക്കുക', changeNumber: 'നമ്പർ മാറ്റുക',
     welcome: 'സ്വാഗതം', welcomeGuest: 'സ്വാഗതം, അതിഥി',
     opening: 'നിങ്ങളുടെ AstroMitra ഹോം തുറക്കുന്നു…', logout: 'ലോഗൗട്ട്',
     continueHome: 'ഹോമിലേക്ക് തുടരുക',
     invalidPhone: 'സാധുവായ 10 അക്ക ഇന്ത്യൻ മൊബൈൽ നമ്പർ നൽകുക.',
-    invalidOtp: '6 അക്ക OTP നൽകുക.'
+    invalidOtp: 'തെറ്റായ OTP. ഡെമോ OTP 123456 ആണ്.'
   }
 };
 var lang = read(LANG_KEY);
@@ -267,7 +267,8 @@ $('reset-btn').addEventListener('click', function () {
   show('onboarding');
 });
 
-/* ---------- OTP (demo: any 6 digits; no SMS is sent) ---------- */
+/* ---------- OTP (demo OTP 123456 shown on screen; no SMS is sent) ---------- */
+var DEMO_OTP = '123456';
 var otpBoxes = Array.prototype.slice.call(document.querySelectorAll('.otp-box'));
 function clearOtp() {
   otpBoxes.forEach(function (b) { b.value = ''; });
@@ -302,14 +303,19 @@ otpBoxes.forEach(function (box, i) {
 });
 $('otp-form').addEventListener('submit', function (e) {
   e.preventDefault();
-  if (!/^\d{6}$/.test(otpValue())) {
+  if (otpValue() !== DEMO_OTP) {
     $('otp-error').textContent = t('invalidOtp');
     $('otp-error').hidden = false;
     return;
   }
-  // Demo verification: any 6 digits pass until a real OTP provider is wired.
+  // Demo verification: only the on-screen demo OTP passes until a real provider is wired.
   store(SESSION_KEY, JSON.stringify({ type: 'phone', phone: '+91' + pendingPhone, ts: Date.now() }));
   goHome(true);
+});
+$('demo-otp-banner').addEventListener('click', function () {
+  DEMO_OTP.split('').forEach(function (d, j) { otpBoxes[j].value = d; });
+  $('otp-error').hidden = true;
+  $('verify-otp').focus();
 });
 $('change-number').addEventListener('click', function () {
   stopResendTimer();

@@ -133,3 +133,7 @@ h1{font-size:42px;letter-spacing:.04em;margin:16px 0 4px;color:var(--gold-light)
   .zodiac-ring,.stars,.shimmer,.splash-bar span{animation:none}
   .splash-bar span{width:100%}
 }
+
+.demo-otp-banner{display:flex;flex-direction:column;gap:2px;align-items:center;width:100%;margin:14px 0 4px;padding:14px 16px;border:1px solid rgba(212,175,55,.65);border-radius:16px;background:linear-gradient(160deg,rgba(212,175,55,.18),rgba(212,175,55,.05));color:#f3e5b8;font:inherit;font-size:17px;cursor:pointer}
+.demo-otp-banner strong{font-size:30px;letter-spacing:8px;color:#ffd970}
+.demo-otp-banner span{font-size:13px;opacity:.85}

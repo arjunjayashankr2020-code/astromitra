@@ -1,4 +1,4 @@
 {
-  "notes": "New AstroMitra opening: luxury splash screen, 3-slide onboarding, then login with mobile number (demo OTP — no SMS sent yet) or continue as guest, straight to your home. No new APK needed.",
-  "version": "0.4.0"
+  "notes": "Demo OTP added: login now shows demo OTP 123456 on screen (tap to autofill) until real SMS is connected.",
+  "version": "0.4.1"
 }
