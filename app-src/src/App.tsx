@@ -96,7 +96,7 @@ const STARS = Array.from({ length: 30 }, (_, i) => ({
 }));
 function Starfield() {
   return (
-    <span className="pointer-events-none absolute inset-0 overflow-hidden" aria-hidden>
+    <span className="pointer-events-none absolute inset-0 z-0 overflow-hidden" aria-hidden>
       {STARS.map((st, i) => (
         <span key={i} className="twinkle absolute rounded-full bg-[#f0d48a]"
           style={{ left: st.left, top: st.top, width: st.size, height: st.size, animationDelay: st.delay }} />
@@ -110,7 +110,7 @@ function Starfield() {
 function ZodiacRing({ size = 288, className = "" }: { size?: number; className?: string }) {
   const r = size / 2;
   return (
-    <div className={`pointer-events-none shrink-0 ${className}`} style={{ width: size, height: size }} aria-hidden>
+    <div className={`pointer-events-none z-0 shrink-0 ${className}`} style={{ width: size, height: size }} aria-hidden>
       <div className="spin-slow absolute inset-0 rounded-full border border-[#c9a227]/40">
         {SIGNS.map((sg, i) => (
           <span key={sg.id} className="absolute top-1/2 left-1/2 text-[#e8c877]/85"
@@ -821,7 +821,7 @@ export function App() {
               <span className="float-slow absolute top-6 left-[46%] hidden text-lg text-[#e8c877]/60 sm:block" aria-hidden>☉</span>
               <span className="float-slower absolute bottom-8 left-[58%] hidden text-base text-[#cbbfe8]/50 sm:block" aria-hidden>♀</span>
               <ZodiacRing size={320} className="absolute -top-24 -right-24 opacity-55 sm:-top-14 sm:-right-12 sm:opacity-90" />
-              <div className="relative max-w-xl">
+              <div className="relative z-10 max-w-xl">
                 <div className="flex items-center gap-3.5">
                   <LogoMark size={58} glow />
                   <div className="leading-tight">

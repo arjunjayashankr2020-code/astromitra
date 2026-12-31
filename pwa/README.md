@@ -3,7 +3,7 @@
 This is **the exact AstroMitra app** (same UI, same flow, same features
 as the AstroMitra Space app), built to a static bundle GitHub Pages can
 serve — and the **same app the Android APK loads**, so PWA and Android
-are identical. v0.9.0.
+are identical. v0.9.1.
 
 ## Flow (exactly as the app)
 
