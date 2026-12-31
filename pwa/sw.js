@@ -2,7 +2,7 @@
 /* AstroMitra service worker.
    Bump CACHE_NAME together with version.json on every release — that is
    what makes "Update now" fetch fresh shell files instead of stale ones. */
-var CACHE_NAME = 'astromitra-shell-v0.3.0';
+var CACHE_NAME = 'astromitra-shell-v0.3.1';
 var SHELL = [
   './',
   'index.html',

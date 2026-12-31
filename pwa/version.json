@@ -1,1 +1,4 @@
-{"notes":"AstroMitra now lives in GitHub: Android app + installable PWA together, with instant updates — no reinstall needed.","version":"0.3.0"}
+{
+  "notes": "AstroMitra PWA is live on GitHub Pages. Android app + PWA together, update popup on open, no reinstall needed.",
+  "version": "0.3.1"
+}
