@@ -2,10 +2,17 @@
 <resources>
     <string name="app_name">AstroMitra</string>
     <!-- ============================================================
-         THE ONE LINE TO CHANGE when the published share link is ready:
-         Replace the URL below with a new https:// URL if it ever changes,
-         then rebuild (see README.md). Keep it https:// only.
-         This is the published AstroMitra share link (fragment included).
+         THE ONE LINE TO CHANGE: the start URL.
+         The Android app is IDENTICAL to the PWA: it loads the PWA shell,
+         and the update popup comes from that PWA layer (pwa/version.json),
+         never from native code. Web/PWA updates therefore arrive with
+         NO new APK install.
+         TODAY this points at the published live demo URL, because GitHub
+         Pages is not enabled yet. ONCE Pages is live, change this ONE
+         line to the Pages URL, e.g.
+             https://arjunjayashankr2020-code.github.io/astromitra/
+         and rebuild/send ONE new APK; after that, updates are popup-only.
+         Keep it https:// only.
          ============================================================ -->
     <string name="app_url">https://muse.ai/p/h9UDyZAaxRaVtJG9#LKttlPJDfmDTy7eg9GR4zg</string>
 </resources>

@@ -1,0 +1,60 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>AstroMitra</title>
+<meta name="description" content="AstroMitra — pan-India, multilingual, privacy-first astrology. No app-scanning, no hidden charges.">
+<meta name="theme-color" content="#0B1026">
+<link rel="manifest" href="manifest.webmanifest">
+<link rel="icon" href="icons/icon-192.png" type="image/png">
+<link rel="apple-touch-icon" href="icons/icon-192.png">
+<meta name="mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
+<meta name="apple-mobile-web-app-title" content="AstroMitra">
+<link rel="stylesheet" href="styles.css">
+</head>
+<body>
+<main class="shell">
+  <div class="stars" aria-hidden="true"></div>
+  <img class="logo" src="icons/icon-512.png" alt="AstroMitra logo"
+       onerror="this.style.display='none';document.getElementById('logo-fallback').style.display='flex'">
+  <div id="logo-fallback" class="logo-fallback" aria-hidden="true">A</div>
+  <h1>AstroMitra</h1>
+  <p class="tagline">Your trusted friend in the stars</p>
+  <p class="sub">Privacy-first astrology in 10 Indian languages.<br>
+  No app-scanning. No hidden charges. Anonymous chat.</p>
+
+  <!-- The live app is hosted at the URL below. It is opened by navigation,
+       not an iframe: the host may send X-Frame-Options / frame-ancestors
+       headers that block embedding, which would leave a blank screen.
+       This shell is the installable PWA + update-popup layer; tapping
+       "Open AstroMitra" goes to the live app. See pwa/README.md. -->
+  <a id="open-app" class="btn btn-gold" href="https://muse.ai/p/h9UDyZAaxRaVtJG9#LKttlPJDfmDTy7eg9GR4zg">Open AstroMitra</a>
+
+  <button id="install-btn" class="btn btn-ghost" hidden>Install app</button>
+  <p id="ios-hint" class="hint" hidden>To install on iPhone/iPad: tap
+    <strong>Share</strong>, then <strong>Add to Home Screen</strong>.</p>
+  <p id="offline-hint" class="hint" hidden>You appear to be offline. AstroMitra needs internet to open.</p>
+
+  <p class="version">Shell version <span id="shell-version">…</span></p>
+</main>
+
+<!-- Update popup: shown on open when version.json is newer than the
+     version this device last saw. Logic in app.js. -->
+<div id="update-overlay" class="overlay" hidden role="dialog" aria-modal="true" aria-labelledby="update-title">
+  <div class="popup">
+    <div class="popup-star" aria-hidden="true">✦</div>
+    <h2 id="update-title">New version available</h2>
+    <p id="update-version" class="popup-version"></p>
+    <p id="update-notes" class="popup-notes"></p>
+    <p class="popup-note">Updates apply instantly — no need to install a new APK.</p>
+    <button id="update-now" class="btn btn-gold">Update now</button>
+    <button id="update-later" class="btn btn-ghost">Later</button>
+  </div>
+</div>
+
+<script src="app.js"></script>
+</body>
+</html>
