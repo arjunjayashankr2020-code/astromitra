@@ -13,14 +13,17 @@ Target: ₹1,300 crore annual revenue (~19.5 lakh paying subscribers). See [docs
 
 One app, two doors — both live in this repo:
 
-- **`pwa/`** — the installable PWA shell (midnight/gold, standalone,
-  offline-capable): splash screen → onboarding (first run) → login with
-  mobile number (demo OTP, no SMS sent yet) or guest → the full
-  AstroMitra home **inside the PWA** (daily horoscope teaser,
-  astrologers with demo chat, Mitra Plans with demo checkout,
-  Kundli/Panchang/Matching entry cards, profile) — no external
-  redirect after login.
-  See [pwa/README.md](pwa/README.md).
+- **`pwa/`** — the installable PWA: **the exact AstroMitra app**
+  (same UI, same flow, same features — home, astrologers, chat & call,
+  Mitra Plans, horoscope, kundli, matching, panchang, tarot,
+  numerology, remedies store, wallet, privacy, profile, astrologer +
+  admin panels, 10 languages), built from `app-src/` to a static
+  bundle. Opens straight to Home; login is the optional +91 OTP sheet
+  (sandbox demo code labelled in-app). Friend-review guest view:
+  `?review=1`. See [pwa/README.md](pwa/README.md).
+- **`app-src/`** — the app source (React client + server actions
+  running on-device against localStorage). `cd app-src && bun install
+  && bun run build` rebuilds `pwa/`.
 - **`android/`** — a tiny native WebView shell (INTERNET permission only)
   that loads **the same PWA**, so the Android app is identical to the PWA.
   See [android/README.md](android/README.md).
@@ -31,19 +34,19 @@ One app, two doors — both live in this repo:
 
 ### Update popup — updates without installing a new APK
 
-On every open, the shell fetches `pwa/version.json` (never cached) and
-compares it with the version the device last saw. If a newer version was
-published, a luxury popup appears: **"New version available — Update now /
-Later"**. *Update now* clears the service-worker caches, activates the new
-service worker and reloads — the user is updated instantly. First open
-never shows the popup; *Later* asks again next open. Because the Android
-app loads the same PWA layer, APK users get the identical popup and never
-reinstall for a web update. A new APK is only needed if the Android shell
-itself changes (start URL, icon, permissions).
+On every open, the app fetches `pwa/version.json` (never cached) and
+compares it with its bundled version. If a newer version was published,
+the luxury popup appears: **"New version available — Update now /
+Later"**. *Update now* reloads to the latest build — the user is
+updated instantly; *Later* asks again next session. Because the
+Android app loads the same PWA, APK users get the identical popup and
+never reinstall for a web update. A new APK is only needed if the
+Android shell itself changes (start URL, icon, permissions).
 
-**To release an update:** edit the app, bump `version`/`notes` in
-`pwa/version.json`, bump `CACHE_NAME` in `pwa/sw.js` to match, push to
-`main`. That's it.
+**To release an update:** edit `app-src/`, bump `APP_RELEASE.version`
+in `app-src/server/catalog.ts`, rebuild (`cd app-src && bun run
+build`), bump `version`/`notes` in `pwa/version.json` and `CACHE` in
+`pwa/sw.js` to match, push to `main`. That's it.
 
 ### One-time setup: enable GitHub Pages
 

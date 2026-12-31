@@ -1,92 +1,84 @@
-# AstroMitra PWA
+# AstroMitra PWA — the exact AstroMitra app
 
-The installable web app shell — the **same app** the Android APK loads.
-Ultra-luxury premium **splash screen → 3-slide onboarding (first run) →
-login with mobile number → in-PWA home**, install prompt (small link on the login
-screen), offline shell, and the **update popup**: when a new version is published, users see
-"New version available → Update now / Later" the next time they open the
-app, and the update applies instantly. **No new APK, no reinstall.**
+This is **the exact AstroMitra app** (same UI, same flow, same features
+as the AstroMitra Space app), built to a static bundle GitHub Pages can
+serve — and the **same app the Android APK loads**, so PWA and Android
+are identical. v0.9.0.
+
+## Flow (exactly as the app)
+
+Opens straight to **Home** (no splash/onboarding gate): header with
+language picker (10 languages), Mitra Plans, privacy and Log in;
+User / Astrologer / Admin role switcher with Demo-mode badge; hero,
+free-first-chat banner, services (Free Kundli, Kundli Matching, Daily
+Horoscope, Panchang, Tarot, Numerology, Remedies), Mitra Plans
+₹299/₹699/₹1,299, featured Vaishnav Panicker (Palakkad, Kerala) and
+the 18-astrologer marketplace. Bottom nav: Home / Chat / Plans /
+Horoscope / Kundli / Shop. Wallet, Privacy and Profile (Me) from the
+header/profile. Chat & call go through the price-confirmation sheet
+(GST-inclusive, plan minutes / free minutes / wallet), then the chat
+or call screen, then rating. Plans checkout is the sandbox UPI-first
+flow with GST invoice. Login is the optional +91 phone-OTP sheet
+(sandbox demo code shown in-app, labelled — no SMS provider yet).
+Astrologer and Admin panels work from the role switcher.
+
+Friend-review guest view (demo banner, review checklist, feedback
+form, no panels/login — like a shared-link guest): open with
+`?review=1`. Feedback submitted there is readable in Admin → Friend
+feedback on the same device.
 
 ## How it works (honest architecture)
 
-- `index.html` + `styles.css` + `app.js` — branded shell, no frameworks.
-- **Flow:** splash (~0.45s returning / 0.9s first run, tap to skip; rotating zodiac wheel + nakshatra ring) → onboarding on first run only
-  (`localStorage astromitra.onboarded`; precise Lahiri astrology,
-  privacy-first, subscription; English/Hindi/Malayalam now, more Indian
-  languages coming soon) → login with a +91 mobile number and a 6-digit OTP, or
-  "Continue as guest" → home. Returning users go splash → home (or login
-  if logged out). Logout/reset live in the Profile tab; `?logout=1`,
-  `?reset=1` (logout + onboarding again) and `?onboarding=1` also work.
-- **OTP is demo/sandbox:** no SMS provider is connected yet, so the UI
-  says plainly that no SMS is sent and shows the demo OTP 123456 (tap to autofill). Session
-  is stored in `localStorage astromitra.session`. Wire a real provider
-  (MSG91/Twilio/Firebase + DLT) before production launch.
-- **Home lives inside this PWA** (v0.8.0 ultra-luxury premium UI on the
-  v0.7.0 native structure: deep midnight navy `#060312/#0B1026`, warm
-  ivory text, gold-foil gradients `#d9b45c/#f0d48a`, glassy cards with
-  gold hairlines and inner gold frames on featured/popular panels,
-  Playfair Display headings + Manrope body, rotating zodiac wheel +
-  nakshatra ring + twinkling stars + orbiting planets on splash/home
-  hero, gold-shimmer primary buttons, service medallions, staggered
-  entrances; dark luxury primary with a matching ivory light-luxury
-  mode via system preference + Profile toggle; body contrast >=4.5:1,
-  >=48px targets, reduced-motion support): compact top bar (screen title, one
-  privacy action), bottom tab bar (Home / Astrologers / Plans / Profile),
-  bottom sheets for checkout/call/services/privacy/terms/update, toast,
-  empty and offline states, Back-button (history) handling, focus trap +
-  focus return in sheets/chat, Terms/Privacy sheets with real
-  delete-my-data, logout clears plan/favourites/rashi/chat, favourites
-  filter, persistent per-astrologer demo chat with typing indicator. Home = greeting, search, daily
-  horoscope teaser + rashi select, featured Vaishnav Panicker
-  (Palakkad, Kerala) demo chat + call sheet, Kundli/Matching/Horoscope/
-  Panchang/Tarot/Numerology service list (honest demo sheets — the full
-  Lahiri engine is coming to the PWA; no calculation is faked), live
-  astrologers list. Astrologers tab: 18 demo profiles, search +
-  topic/language filters, ratings, online badges, transparent pricing.
-  Mitra Plans ₹299/₹699/₹1,299 with demo checkout (no real payment).
-  Chat is an in-PWA demo chat with general replies; Call opens a demo
-  sheet — no real call. Profile shows masked phone, demo plan, language,
-  appearance, install, reset onboarding, logout, version. There is
-  **no external redirect after login** and no external demo link anywhere.
-- `manifest.webmanifest` — installable (standalone, theme `#060312`).
-- `sw.js` — service worker: caches the shell for offline launch,
-  network-first navigations, `version.json` is never cached.
+- Source lives in [`../app-src/`](../app-src/): the app's real React
+  client (`app-src/src/`) and its real server actions
+  (`app-src/server/` — catalog, Lahiri-sidereal astrology engine,
+  auth, panels) running **on-device** against a localStorage-backed
+  data layer (`app-src/src/local/`). GitHub Pages has no server, so
+  profile, kundlis, chats, plan, wallet and panel data persist on
+  this device instead of a server. Everything else — screens, flow,
+  calculations, prices, demo data — is the same code.
+- `index.html` + `app.js` (~1.0 MB) + `app.css` — the built bundle.
+  Do not hand-edit; rebuild from `app-src/`.
+- AI-written prose (chat replies, greetings, tarot, reading text) has
+  no AI server behind Pages: horoscope/kundli/matching use the app's
+  built-in deterministic fallbacks from the precisely computed chart
+  facts; chat/greeting/tarot use deterministic on-device replies.
+- `manifest.webmanifest` — installable (standalone, theme `#081226`).
+  The app also injects its manifest/metas at runtime, as in the Space.
+- `sw.js` — the app's service worker: offline shell, network-first
+  navigations, `version.json` never cached.
 - `version.json` — `{version, notes}`, the update signal.
-- `tools/make-icons.py` — generates `icons/icon-192.png`, `icon-512.png`,
-  `icon-512-maskable.png`. PNGs are binaries and are not stored in this
-  repo snapshot; CI generates them before deploying (drawn gold-A logo),
-  or run locally with the real logo:
-  `python3 pwa/tools/make-icons.py path/to/logo.webp`
+- `tools/make-icons.py` — generates the exact-logo PWA icons (logo
+  embedded in the script; PNGs are not stored in this snapshot, CI
+  generates them before deploying).
 
 ## Update popup, end to end
 
-1. On **every open**, `app.js` fetches `version.json` with `no-store`
-   (never from cache) and compares it with the version stored in
-   `localStorage` (`astromitra.seenVersion`).
-2. First ever open: the version is recorded silently — **no popup**.
-3. Same version: nothing happens.
-4. Newer version: bottom sheet shows the version + release notes.
-   - **Update now** — records the new version, clears service-worker
-     caches, tells the waiting service worker to `SKIP_WAITING`, reloads.
-     The user is on the new version immediately.
-   - **Later** — dismissed for this session only; asked again next open.
+On every open (and on foreground return) the app fetches
+`version.json` (no-store) and compares it with its bundled version.
+If newer, the luxury **"New version available — Update now / Later"**
+popup appears; Update now reloads to the latest build, Later asks
+again next session. After an update lands, a one-time "What's new"
+popup confirms it. Installed PWA and Android APK users update the
+same way — **no reinstall, no new APK**.
 
 ## Releasing an update (no APK needed)
 
-1. Edit the shell/app files.
-2. Bump `version` + `notes` in `pwa/version.json`.
-3. Bump `CACHE_NAME` in `pwa/sw.js` to match (e.g. `astromitra-shell-v0.8.0`).
-4. Push to `main`. GitHub Actions redeploys the PWA to GitHub Pages.
-5. Every installed PWA **and** every Android APK user gets the popup on
-   next open. Nobody reinstalls anything.
+1. Edit `app-src/`, bump `APP_RELEASE.version` in
+   `app-src/server/catalog.ts`, rebuild: `cd app-src && bun install &&
+   bun run build`.
+2. Bump `version` + `notes` in `pwa/version.json` to match, and the
+   `CACHE` name in `pwa/sw.js`.
+3. Push to `main`. GitHub Actions redeploys `pwa/` to GitHub Pages
+   and rebuilds the APK artifact.
 
-A new APK is only needed if the Android *shell* itself changes (start URL,
-icon, permissions) — see `../android/README.md`.
+A new APK is only needed if the Android *shell* itself changes
+(start URL, icon, permissions) — see `../android/README.md`.
 
 ## Run locally
 
 ```bash
-python3 pwa/tools/make-icons.py            # or pass the logo path
+python3 pwa/tools/make-icons.py
 python3 -m http.server 8000 --directory pwa
 # open http://localhost:8000  (service workers need localhost or HTTPS)
 ```

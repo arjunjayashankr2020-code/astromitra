@@ -1,4 +1,4 @@
 {
-  "version": "0.8.0",
-  "notes": "Ultra-luxury premium UI: deep midnight navy, gold-foil accents, glass cards, elegant serif headings and a rotating zodiac wheel — with the same native app structure. Plus QA fixes: Terms & Privacy pages with real delete-my-data, logout clears your data, Back button handling, focus fixes, stricter phone/OTP checks, favourites filter, persistent demo chat and more. Demo data unchanged."
+  "version": "0.9.0",
+  "notes": "The exact AstroMitra app \u2014 same UI, same flow, same features \u2014 now in the PWA and Android app: home, astrologers, chat & call, Mitra Plans, horoscope, kundli, matching, panchang, tarot, numerology, remedies store, wallet, privacy, profile, astrologer + admin panels, 10 languages, installable with automatic update popups and no reinstall needed."
 }
