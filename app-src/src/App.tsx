@@ -1450,13 +1450,23 @@ function ChatView({ session, lang, greeting, onEnd, showToast }: {
   const elapsed = useElapsed(session.startedAt);
   const burn = useBurn(session, elapsed, onEnd);
   const scrollRef = useRef<HTMLDivElement>(null);
-  useEffect(() => { scrollRef.current?.scrollTo({ top: scrollRef.current.scrollHeight, behavior: "smooth" }); }, [messages]);
+  useEffect(() => { scrollRef.current?.scrollTo({ top: scrollRef.current.scrollHeight, behavior: "smooth" }); }, [messages, astroTyping]);
 
+  const [astroTyping, setAstroTyping] = useState(false);
   const sendMut = useMutation({
     mutationFn: (text: string) => api.sendMessage({ sessionId: session.id, text, language: lang }),
-    onSuccess: (res) => {
-      if (res.ok) setMessages((m) => [...m, { role: "astro", text: res.reply }]);
-      else showToast(t(lang, "errorRetry"));
+    onSuccess: async (res) => {
+      if (!res.ok) { showToast(t(lang, "errorRetry")); return; }
+      /* Human rhythm: the astrologer "types", then replies in short
+         chat bubbles one by one instead of one instant block. */
+      const bubbles = res.reply.split(/\n\s*\n/).map((b) => b.trim()).filter(Boolean);
+      for (const bubble of bubbles.length ? bubbles : [res.reply]) {
+        setAstroTyping(true);
+        await new Promise((r) => setTimeout(r, Math.min(2600, 650 + bubble.length * 14)));
+        setAstroTyping(false);
+        setMessages((m) => [...m, { role: "astro", text: bubble }]);
+        await new Promise((r) => setTimeout(r, 280));
+      }
     },
     onError: () => showToast(t(lang, "errorRetry")),
   });
@@ -1504,7 +1514,7 @@ function ChatView({ session, lang, greeting, onEnd, showToast }: {
         <div className="space-y-3">
           {messages.map((m, i) => (
             <div key={i} className={`rise flex ${m.role === "user" ? "justify-end" : "justify-start"}`}>
-              <p className={`max-w-[85%] rounded-3xl px-4 py-2.5 text-[15px] leading-relaxed shadow-sm ${
+              <p className={`max-w-[85%] rounded-3xl px-4 py-2.5 text-[15px] leading-relaxed whitespace-pre-line shadow-sm ${
                 m.role === "user"
                   ? "rounded-br-md bg-[var(--accent)] text-white"
                   : "rounded-bl-md border border-[var(--border)] bg-[var(--surface)]"
@@ -1513,7 +1523,7 @@ function ChatView({ session, lang, greeting, onEnd, showToast }: {
               </p>
             </div>
           ))}
-          {sendMut.isPending && (
+          {(sendMut.isPending || astroTyping) && (
             <div className="flex justify-start" aria-label={t(lang, "astrologerTyping")}>
               <p className="flex items-center gap-1.5 rounded-3xl rounded-bl-md border border-[var(--border)] bg-[var(--surface)] px-4 py-3">
                 {[0, 1, 2].map((i) => (

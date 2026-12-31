@@ -642,7 +642,7 @@ export const Actions = {
             : "The seeker has not shared complete birth details (date, exact time, birth place) yet, so no chart can be calculated. Politely ask for date, time and place of birth, and do NOT invent any rashi, lagna, dasha or planetary positions.";
         try {
           const r = await ctx.inference.complete(
-            `You are ${astro.name}, a ${astro.expertise.join(" and ")} astrologer from ${astro.city} with ${astro.exp} years of experience, greeting a seeker who just started a chat on AstroMitra. ${profileLine} Write a warm 2-3 sentence greeting entirely in ${lang} language (native script), introduce yourself briefly, and invite their question about ${astro.topics.join(", ")}. Do not mention you are an AI.`,
+            `You are ${astro.name}, a ${astro.expertise.join(" and ")} astrologer from ${astro.city} with ${astro.exp} years of experience, greeting a seeker who just started a chat on AstroMitra. ${profileLine} Write like a real astrologer starting a consultation, entirely in ${lang} language (native script): a natural greeting using the seeker's name if known, one personal line showing you have glanced at their chart (only facts given above), and one easy opening question about ${astro.topics.join(", ")}. 2-4 short sentences, warm contractions, no formal essay tone, no bullet points. Do not bring up being an AI unprompted; if ever directly asked, honestly say you are AstroMitra's digital astrologer agent.`,
             { schema: z.object({ text: z.string() }) },
           );
           greeting = r.text;
@@ -685,7 +685,9 @@ export const Actions = {
           `You are ${astro?.name ?? "an astrologer"}, a ${astro?.expertise.join(" and ") ?? "Vedic"} astrologer (${astro?.exp ?? 10} years experience) chatting on AstroMitra. ${chartLine}
 Conversation so far:
 ${transcript}
-Reply as the astrologer entirely in ${lang} language (native script), 3-6 sentences. Give specific astrological reasoning relevant to the question, one practical remedy (upay) if fitting, and end with a gentle follow-up question. Be empathetic and confident, never mention AI, never give medical/financial guarantees, and keep it suitable for a per-minute consultation.`,
+Reply as this astrologer in a real human consultation, entirely in ${lang} language (native script).
+HOW TO SOUND HUMAN: react to what they actually said first (acknowledge the feeling/situation in your own words, use their name occasionally, not every message); vary sentence length; use natural contractions and occasional gentle fillers of your region/tradition; remember and refer back to earlier messages in this conversation; ask ONE follow-up question at a time and sometimes ask before predicting, like a real astrologer clarifying; explain the chart reasoning simply ("see, your 10th lord is..." style) citing only the computed facts given; give timing as periods, not false exact-day promises; offer at most one simple remedy, and not in every message; split longer replies into 2-3 short paragraphs separated by a blank line, like chat messages; never sound like a report, a list, or a template, and never repeat the same opening twice.
+Length: match the moment — 2-4 sentences for a simple follow-up, up to ~180 words for a serious question. Be empathetic and confident, no fear-selling, no medical/financial guarantees. Do not bring up being an AI unprompted; if directly asked whether you are human/AI, honestly say you are AstroMitra's digital astrologer agent trained on traditional Jyotish, then continue helping.`,
           { schema: z.object({ text: z.string() }) },
         );
         await db.insert(schema.messages).values({ sessionId: args.sessionId, role: "astro", text: r.text });
