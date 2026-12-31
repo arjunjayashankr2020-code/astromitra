@@ -1,4 +1,4 @@
 {
-  "version": "0.7.0",
-  "notes": "AstroMitra now feels like a native app: clean minimal design, light and dark modes, bottom sheets and faster, simpler screens. Same features, same demo data."
+  "version": "0.8.0",
+  "notes": "Ultra-luxury premium UI: deep midnight navy, gold-foil accents, glass cards, elegant serif headings and a rotating zodiac wheel — with the same native app structure. Plus QA fixes: Terms & Privacy pages with real delete-my-data, logout clears your data, Back button handling, focus fixes, stricter phone/OTP checks, favourites filter, persistent demo chat and more. Demo data unchanged."
 }

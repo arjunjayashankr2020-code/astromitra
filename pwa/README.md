@@ -1,7 +1,7 @@
 # AstroMitra PWA
 
 The installable web app shell — the **same app** the Android APK loads.
-Native minimal **splash screen → 3-slide onboarding (first run) →
+Ultra-luxury premium **splash screen → 3-slide onboarding (first run) →
 login with mobile number → in-PWA home**, install prompt (small link on the login
 screen), offline shell, and the **update popup**: when a new version is published, users see
 "New version available → Update now / Later" the next time they open the
@@ -10,10 +10,10 @@ app, and the update applies instantly. **No new APK, no reinstall.**
 ## How it works (honest architecture)
 
 - `index.html` + `styles.css` + `app.js` — branded shell, no frameworks.
-- **Flow:** splash (~1.2s, tap to skip) → onboarding on first run only
+- **Flow:** splash (~0.45s returning / 0.9s first run, tap to skip; rotating zodiac wheel + nakshatra ring) → onboarding on first run only
   (`localStorage astromitra.onboarded`; precise Lahiri astrology,
-  privacy-first, subscription + 10 languages; English/Hindi/Malayalam
-  selector) → login with a +91 mobile number and a 6-digit OTP, or
+  privacy-first, subscription; English/Hindi/Malayalam now, more Indian
+  languages coming soon) → login with a +91 mobile number and a 6-digit OTP, or
   "Continue as guest" → home. Returning users go splash → home (or login
   if logged out). Logout/reset live in the Profile tab; `?logout=1`,
   `?reset=1` (logout + onboarding again) and `?onboarding=1` also work.
@@ -21,14 +21,22 @@ app, and the update applies instantly. **No new APK, no reinstall.**
   says plainly that no SMS is sent and shows the demo OTP 123456 (tap to autofill). Session
   is stored in `localStorage astromitra.session`. Wire a real provider
   (MSG91/Twilio/Firebase + DLT) before production launch.
-- **Home lives inside this PWA** (v0.7.0 native minimal redesign: design
-  tokens — spacing 4/8/12/16/24/32, type 28/20/16/13, radius 12/16, one
-  font Manrope 400/600/700, brand gold as the single accent on neutral
-  surfaces, matching light/dark via system preference + Profile toggle;
-  no gradients, glass or glows): compact top bar (screen title, one
+- **Home lives inside this PWA** (v0.8.0 ultra-luxury premium UI on the
+  v0.7.0 native structure: deep midnight navy `#060312/#0B1026`, warm
+  ivory text, gold-foil gradients `#d9b45c/#f0d48a`, glassy cards with
+  gold hairlines and inner gold frames on featured/popular panels,
+  Playfair Display headings + Manrope body, rotating zodiac wheel +
+  nakshatra ring + twinkling stars + orbiting planets on splash/home
+  hero, gold-shimmer primary buttons, service medallions, staggered
+  entrances; dark luxury primary with a matching ivory light-luxury
+  mode via system preference + Profile toggle; body contrast >=4.5:1,
+  >=48px targets, reduced-motion support): compact top bar (screen title, one
   privacy action), bottom tab bar (Home / Astrologers / Plans / Profile),
-  bottom sheets for checkout/call/services/privacy/update, toast,
-  skeleton, empty and offline states. Home = greeting, search, daily
+  bottom sheets for checkout/call/services/privacy/terms/update, toast,
+  empty and offline states, Back-button (history) handling, focus trap +
+  focus return in sheets/chat, Terms/Privacy sheets with real
+  delete-my-data, logout clears plan/favourites/rashi/chat, favourites
+  filter, persistent per-astrologer demo chat with typing indicator. Home = greeting, search, daily
   horoscope teaser + rashi select, featured Vaishnav Panicker
   (Palakkad, Kerala) demo chat + call sheet, Kundli/Matching/Horoscope/
   Panchang/Tarot/Numerology service list (honest demo sheets — the full
@@ -40,7 +48,7 @@ app, and the update applies instantly. **No new APK, no reinstall.**
   sheet — no real call. Profile shows masked phone, demo plan, language,
   appearance, install, reset onboarding, logout, version. There is
   **no external redirect after login** and no external demo link anywhere.
-- `manifest.webmanifest` — installable (standalone, theme `#0e0f13`).
+- `manifest.webmanifest` — installable (standalone, theme `#060312`).
 - `sw.js` — service worker: caches the shell for offline launch,
   network-first navigations, `version.json` is never cached.
 - `version.json` — `{version, notes}`, the update signal.
@@ -67,7 +75,7 @@ app, and the update applies instantly. **No new APK, no reinstall.**
 
 1. Edit the shell/app files.
 2. Bump `version` + `notes` in `pwa/version.json`.
-3. Bump `CACHE_NAME` in `pwa/sw.js` to match (e.g. `astromitra-shell-v0.7.0`).
+3. Bump `CACHE_NAME` in `pwa/sw.js` to match (e.g. `astromitra-shell-v0.8.0`).
 4. Push to `main`. GitHub Actions redeploys the PWA to GitHub Pages.
 5. Every installed PWA **and** every Android APK user gets the popup on
    next open. Nobody reinstalls anything.

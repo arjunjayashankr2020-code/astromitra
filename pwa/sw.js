@@ -2,7 +2,7 @@
 /* AstroMitra service worker.
    Bump CACHE_NAME together with version.json on every release — that is
    what makes "Update now" fetch fresh shell files instead of stale ones. */
-var CACHE_NAME = 'astromitra-shell-v0.7.0';
+var CACHE_NAME = 'astromitra-shell-v0.8.0';
 var SHELL = [
   './',
   'index.html',
@@ -10,7 +10,8 @@ var SHELL = [
   'app.js',
   'manifest.webmanifest',
   'icons/icon-192.png',
-  'icons/icon-512.png'
+  'icons/icon-512.png',
+  'icons/icon-512-maskable.png'
 ];
 
 self.addEventListener('install', function (event) {
@@ -44,7 +45,23 @@ self.addEventListener('fetch', function (event) {
   var req = event.request;
   if (req.method !== 'GET') return;
   var url = new URL(req.url);
-  if (url.origin !== self.location.origin) return; // cross-origin: network as-is
+  // Google Fonts: stale-while-revalidate runtime cache (QA-24/QA-25)
+  if (url.origin === 'https://fonts.googleapis.com' ||
+      url.origin === 'https://fonts.gstatic.com') {
+    event.respondWith(
+      caches.open(CACHE_NAME).then(function (cache) {
+        return cache.match(req).then(function (hit) {
+          var network = fetch(req).then(function (res) {
+            if (res && (res.ok || res.type === 'opaque')) cache.put(req, res.clone());
+            return res;
+          }).catch(function () { return hit; });
+          return hit || network;
+        });
+      })
+    );
+    return;
+  }
+  if (url.origin !== self.location.origin) return; // other cross-origin: network as-is
 
   // version.json must NEVER come from cache — it is the update signal.
   if (url.pathname.endsWith('/version.json') || url.pathname.endsWith('version.json')) {
