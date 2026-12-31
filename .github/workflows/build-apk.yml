@@ -1,0 +1,108 @@
+name: AstroMitra — Deploy PWA + Build APK
+
+# Android + PWA together in GitHub:
+#  - deploy-pwa: publishes pwa/ to GitHub Pages on every push to main.
+#    Requires Pages enabled once: repo Settings -> Pages -> Source:
+#    "GitHub Actions". NOTE: for a PRIVATE repo, GitHub Pages requires a
+#    paid plan (GitHub Pro/Team/Enterprise); on a free plan, make the repo
+#    public or host the PWA elsewhere.
+#  - build-apk: builds the Android demo APK and uploads it as an artifact
+#    (Actions tab -> this run -> Artifacts -> AstroMitra-demo-apk).
+# The APK loads the same PWA shell, so web updates reach APK users via the
+# in-app update popup — no new APK install needed for web/PWA updates.
+
+on:
+  push:
+    branches: [main]
+    paths:
+      - "android/**"
+      - "pwa/**"
+      - ".github/workflows/build-apk.yml"
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+jobs:
+  deploy-pwa:
+    runs-on: ubuntu-latest
+    permissions:
+      contents: read
+      pages: write
+      id-token: write
+    environment:
+      name: github-pages
+      url: ${{ steps.deployment.outputs.page_url }}
+    steps:
+      - uses: actions/checkout@v4
+
+      - name: Generate PWA icons (binary assets are not in this repo)
+        run: |
+          pip install --quiet pillow
+          python3 pwa/tools/make-icons.py
+
+      - name: Configure GitHub Pages
+        uses: actions/configure-pages@v5
+
+      - name: Upload PWA artifact
+        uses: actions/upload-pages-artifact@v3
+        with:
+          path: pwa
+
+      - name: Deploy to GitHub Pages
+        id: deployment
+        uses: actions/deploy-pages@v4
+
+  build-apk:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+
+      - name: Set up JDK 17
+        uses: actions/setup-java@v4
+        with:
+          distribution: temurin
+          java-version: "17"
+
+      - name: Generate launcher icons (binary assets are not in this repo)
+        run: |
+          pip install --quiet pillow
+          python3 - <<'PY'
+          from PIL import Image, ImageDraw, ImageFont
+          import os
+          base = "android/app/src/main/res"
+          sizes = {"mipmap-mdpi":48,"mipmap-hdpi":72,"mipmap-xhdpi":96,
+                   "mipmap-xxhdpi":144,"mipmap-xxxhdpi":192}
+          def make(size):
+              img = Image.new("RGB",(size,size),(11,16,38))
+              d = ImageDraw.Draw(img)
+              m = size*0.08
+              d.ellipse([m,m,size-m,size-m], outline=(212,175,55), width=max(2,size//48))
+              try:
+                  font = ImageFont.truetype("/usr/share/fonts/truetype/dejavu/DejaVuSerif-Bold.ttf", int(size*0.52))
+              except Exception:
+                  font = ImageFont.load_default()
+              d.text((size/2,size*0.54),"A",font=font,fill=(212,175,55),anchor="mm")
+              d.ellipse([size/2-3,size*0.16-3,size/2+3,size*0.16+3],fill=(255,230,160))
+              return img
+          for folder,size in sizes.items():
+              os.makedirs(f"{base}/{folder}",exist_ok=True)
+              make(size).save(f"{base}/{folder}/ic_launcher.png")
+              make(size).save(f"{base}/{folder}/ic_launcher_round.png")
+          os.makedirs(f"{base}/drawable",exist_ok=True)
+          make(432).save(f"{base}/drawable/ic_launcher_foreground.png")
+          make(512).save(f"{base}/drawable/logo.png")
+          print("icons generated")
+          PY
+
+      - name: Build debug APK
+        working-directory: android
+        run: |
+          gradle wrapper --gradle-version 8.7 || true
+          ./gradlew assembleDebug --no-daemon
+
+      - name: Upload APK
+        uses: actions/upload-artifact@v4
+        with:
+          name: AstroMitra-demo-apk
+          path: android/app/build/outputs/apk/debug/app-debug.apk
