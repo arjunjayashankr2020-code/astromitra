@@ -35,6 +35,7 @@ export const APP_VERSION = APP_RELEASE.version;
 const LAST_SEEN_KEY = "astromitra-last-seen-version";
 const INSTALL_DISMISSED_KEY = "astromitra-install-dismissed-at";
 const UPDATE_LATER_KEY = "astromitra-update-later-version";
+const UPDATE_ATTEMPTED_KEY = "astromitra-update-attempted-version";
 const INSTALL_NAG_DAYS = 14;
 
 /* Captured at module load, before any action call creates the guest key:
@@ -408,7 +409,12 @@ export async function checkForUpdates(lang: LangCode, manual = false): Promise<v
     const release = await api.appRelease({ language: lang });
     if (state.offline) setState({ offline: false });
     if (compareVersions(release.version, APP_VERSION) > 0) {
-      if (manual || sessionLaterVersion() !== release.version) {
+      let attempted: string | null = null;
+        try { attempted = sessionStorage.getItem(UPDATE_ATTEMPTED_KEY); } catch { /* private mode */ }
+        /* Anti-loop guard: if Update now was already tapped for this
+           version and the running bundle is still older (version-marker
+           mismatch), never trap the user behind the popup again. */
+        if (manual || (sessionLaterVersion() !== release.version && attempted !== release.version)) {
         setState({ update: { kind: "available", version: release.version, whatsNew: release.whatsNew } });
       }
       if (manual) setState({ checking: false });
@@ -422,6 +428,7 @@ export async function checkForUpdates(lang: LangCode, manual = false): Promise<v
 }
 
 function applyUpdate() {
+  try { sessionStorage.setItem(UPDATE_ATTEMPTED_KEY, state.update?.version ?? APP_VERSION); } catch { /* private mode */ }
   if (isAndroidWebView()) {
     /* Cache-busting replace inside the APK WebView so the latest build
        loads immediately — same APK, no reinstall. Hash (share key) kept. */

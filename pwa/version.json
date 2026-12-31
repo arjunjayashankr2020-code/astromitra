@@ -1,4 +1,4 @@
 {
-  "version": "0.9.3",
-  "notes": "Premium splash screen, premium app icon, restored hero card, and automatic updates that can never get stuck on old cached code."
+  "version": "0.9.4",
+  "notes": "Fixed the stuck update popup \u2014 AstroMitra now opens straight away, with the premium splash screen, premium app icon and restored hero card."
 }
