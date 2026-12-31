@@ -1450,9 +1450,8 @@ function ChatView({ session, lang, greeting, onEnd, showToast }: {
   const elapsed = useElapsed(session.startedAt);
   const burn = useBurn(session, elapsed, onEnd);
   const scrollRef = useRef<HTMLDivElement>(null);
-  useEffect(() => { scrollRef.current?.scrollTo({ top: scrollRef.current.scrollHeight, behavior: "smooth" }); }, [messages, astroTyping]);
-
   const [astroTyping, setAstroTyping] = useState(false);
+  useEffect(() => { scrollRef.current?.scrollTo({ top: scrollRef.current.scrollHeight, behavior: "smooth" }); }, [messages, astroTyping]);
   const sendMut = useMutation({
     mutationFn: (text: string) => api.sendMessage({ sessionId: session.id, text, language: lang }),
     onSuccess: async (res) => {
