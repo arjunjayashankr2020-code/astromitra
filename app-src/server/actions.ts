@@ -11,6 +11,7 @@ import {
 import {
   ashtakoota, ayanamsaMean, ayanamsaTrue, computeChart, formatDMS,
   localToUtc, mangalDosha, panchangFor, transitsAt, utcOffsetLabel,
+  RASHI_NAMES, SIGN_ELEMENT, SIGN_LORDS,
   type Chart,
 } from "./astro";
 
@@ -67,6 +68,186 @@ function chartFacts(chart: Chart): string {
         (dasha.currentAntar ? `, ${dasha.currentAntar.lord} Antardasha ${dasha.currentAntar.start} to ${dasha.currentAntar.end}.` : ".")
       : `Vimshottari birth dasha lord ${dasha.birthLord}.`,
   ].join("\n");
+}
+
+
+/* Long-form Janam Kundli reading in the consultation style of India's
+   leading traditional astrologers: chart foundation first, then graha
+   strength, life areas house by house, dasha timing, and only then
+   remedies — original wording, grounded ONLY in the computed chart.
+   Used as the deterministic on-device reading (PWA) and as the fallback
+   if AI inference is unavailable in the Space. */
+const SIGN_TRAITS = [
+  "direct, pioneering and quick to act", "steady, patient and value-driven",
+  "curious, communicative and mentally agile", "intuitive, protective and home-centred",
+  "dignified, expressive and leadership-oriented", "analytical, precise and service-minded",
+  "diplomatic, aesthetic and partnership-oriented", "intense, private and transformative",
+  "principled, philosophical and far-sighted", "disciplined, ambitious and endurance-driven",
+  "humanitarian, original and network-minded", "compassionate, imaginative and spiritually inclined",
+];
+const GRAHA_MEANS: Record<string, string> = {
+  Sun: "soul, authority, father and self-confidence",
+  Moon: "mind, mother, emotions and public comfort",
+  Mars: "energy, courage, land, siblings and drive",
+  Mercury: "intellect, speech, business and learning",
+  Jupiter: "wisdom, dharma, teachers, children and expansion",
+  Venus: "love, marriage, comforts, art and vehicles",
+  Saturn: "karma, discipline, labour, longevity and delay that teaches",
+  Rahu: "ambition, foreign links, technology and unconventional desire",
+  Ketu: "detachment, spirituality, research and past-life skill",
+};
+const HOUSE_MEANS = [
+  "self, body and overall direction", "wealth, family, speech and food",
+  "courage, siblings, skills and short journeys", "home, mother, property and inner peace",
+  "children, intellect, romance and past merit (purva punya)",
+  "work routine, debts, competition and health habits",
+  "marriage, partnership and public dealings", "longevity, sudden change, inheritance and the hidden",
+  "fortune, dharma, father, guru and long journeys", "career, status, authority and karma in the world",
+  "gains, income, elder siblings and fulfilled desires",
+  "expenses, foreign lands, isolation and liberation (moksha)",
+];
+const GRAHA_REMEDY: Record<string, string> = {
+  Sun: "offer water (arghya) to the rising Sun on Sundays and respect father/elders",
+  Moon: "keep a steady sleep routine, honour your mother, and donate white food items on Mondays",
+  Mars: "recite Hanuman Chalisa on Tuesdays, control anger before acting, and serve younger siblings",
+  Mercury: "donate green vegetables or books on Wednesdays and keep accounts/speech clean and truthful",
+  Jupiter: "respect teachers, study a sacred text on Thursdays, and donate yellow food items",
+  Venus: "keep your surroundings clean and beautiful, respect women, and donate white sweets on Fridays",
+  Saturn: "serve elders and workers, donate food on Saturdays, and never shortcut honest labour",
+  Rahu: "keep promises, avoid intoxicants and shortcuts, and donate to the needy on Saturdays",
+  Ketu: "meditate daily, feed stray dogs, and give time to spiritual practice without display",
+};
+
+export function detailedKundliReading(name: string, chart: Chart): string {
+  const byGraha = (g: string) => chart.grahas.find((x) => x.graha === g)!;
+  const houseSignIdx = (house: number) => (chart.lagna.signIndex + house - 1) % 12;
+  const houseLord = (house: number) => SIGN_LORDS[houseSignIdx(house)] ?? "Sun";
+  const planetsIn = (house: number) => chart.grahas.filter((g) => g.house === house);
+  const place = (g: string) => {
+    const x = byGraha(g);
+    return `${x.sanskrit} (${x.graha}) in ${x.sign} (${x.signEnglish}) ${formatDMS(x.degreeInSign)}, ` +
+      `${x.nakshatra} pada ${x.pada}, in house ${x.house} from Lagna` +
+      `${x.dignity !== "—" ? `, ${x.dignity.toLowerCase()}` : ""}` +
+      `${x.combust ? ", combust (close to Surya)" : ""}` +
+      `${x.retrograde && g !== "Rahu" && g !== "Ketu" ? ", retrograde (vakri)" : ""}` +
+      `, Navamsa ${x.navamsaSign}`;
+  };
+  const lordLine = (house: number) => {
+    const lord = houseLord(house);
+    const x = byGraha(lord);
+    const occupants = planetsIn(house).map((g) => g.sanskrit).join(", ");
+    return `House ${house} (${HOUSE_MEANS[house - 1]}) falls in ${RASHI_NAMES[houseSignIdx(house)]}, ` +
+      `ruled by ${x.sanskrit} (${lord}), placed in house ${x.house} in ${x.sign}` +
+      `${x.dignity !== "—" ? ` (${x.dignity.toLowerCase()})` : ""}` +
+      `${occupants ? `; grahas sitting in this house: ${occupants}` : "; no graha sits in this house, so its lord carries the result"}.`;
+  };
+  const strong = chart.grahas.filter((g) => ["Exalted", "Own sign", "Moolatrikona"].includes(g.dignity));
+  const weak = chart.grahas.filter((g) => g.dignity === "Debilitated" || g.combust);
+  const kendraTrikona = chart.grahas.filter((g) => [1, 4, 5, 7, 9, 10].includes(g.house));
+  const mangal = mangalDosha(chart);
+  const dasha = chart.dasha;
+  const dashaLordHouses = dasha.currentMaha
+    ? [1,2,3,4,5,6,7,8,9,10,11,12].filter((h) => houseLord(h) === dasha.currentMaha!.lord)
+    : [];
+  const nextAntar = dasha.currentAntar
+    ? dasha.antardashasOfCurrent.find((a) => a.start > dasha.currentAntar!.start)
+    : undefined;
+  const remedyGraha = dasha.currentAntar?.lord ?? dasha.currentMaha?.lord ?? "Saturn";
+
+  const sections: string[] = [];
+  sections.push(
+    `Namaste ${name}. This is a proper Janam Kundli reading, done the traditional way: first the foundation of the chart, ` +
+    `then the strength of the grahas, then each area of life house by house, then the running dasha for timing, and remedies at the end. ` +
+    `Every position below is calculated sidereally with Lahiri ayanamsa ${formatDMS(chart.ayanamsa)} — nothing is guessed. ` +
+    `Remember, a kundli shows tendencies and timing, not a fixed verdict; your own effort (agami karma) always has the final word.`,
+  );
+  sections.push(
+    `1) Lagna — the foundation. Your Lagna is ${chart.lagna.sign} (${SIGN_ELEMENT[chart.lagna.signIndex]} sign) at ${formatDMS(chart.lagna.degreeInSign)}, ` +
+    `${chart.lagna.nakshatra} nakshatra pada ${chart.lagna.pada}, with Navamsa Lagna ${chart.lagnaNavamsaSign}. ` +
+    `This makes your basic nature ${SIGN_TRAITS[chart.lagna.signIndex]}. ` +
+    `The Lagna lord is ${place(houseLord(1))} — in classical Jyotish, where the Lagna lord sits is where life repeatedly pulls your attention, ` +
+    `and its condition shows how smoothly you meet the world. ${lordLine(1)}`,
+  );
+  sections.push(
+    `2) Chandra, rashi and birth nakshatra — the mind. ${place("Moon")}. ` +
+    `Your rashi is ${chart.moon.sign} and your birth nakshatra is ${chart.moon.nakshatra} pada ${chart.moon.pada}, ` +
+    `whose lord ${dasha.birthLord} started your Vimshottari dasha at birth (balance ${dasha.balanceYearsAtBirth.toFixed(2)} years). ` +
+    `Chandra shows how you feel, decide and recover: placed in house ${chart.moon.house}, your emotional comfort is tied to ${HOUSE_MEANS[chart.moon.house - 1]}. ` +
+    `In Kerala tradition especially, the Moon and nakshatra are read first for the person's inner nature and for matching (porutham), before any prediction is made.`,
+  );
+  sections.push(
+    `3) Strength of the grahas. ` +
+    (strong.length
+      ? `Your strong grahas are ${strong.map((g) => `${g.sanskrit} in ${g.sign} (${g.dignity.toLowerCase()}, house ${g.house})`).join("; ")} — ` +
+        `these are the pillars of the chart, and their dashas and transits usually give clearer, more dependable results. `
+      : `No graha is exalted or in its own sign, so results depend more on house placement and dasha timing than on raw planetary strength — effort and timing matter more than luck in such a chart. `) +
+    (weak.length
+      ? `Grahas needing care are ${weak.map((g) => `${g.sanskrit} in ${g.sign} (house ${g.house}${g.dignity === "Debilitated" ? ", debilitated" : ""}${g.combust ? ", combust" : ""})`).join("; ")} — ` +
+        `tradition reads these as areas where results come with delay, humility or extra effort, not as doom; a debilitated graha often improves greatly in its later dasha years. `
+      : `No graha is debilitated or combust, which keeps the chart comparatively clean. `) +
+    `Grahas in kendra/trikona houses (1, 4, 5, 7, 9, 10) — ${kendraTrikona.map((g) => `${g.sanskrit} in house ${g.house}`).join(", ") || "none"} — ` +
+    `are traditionally the most result-giving, because kendras give action and trikonas give fortune. ` +
+    `For reference, all nine grahas: ${chart.grahas.map((g) => place(g.graha)).join("; ")}.`,
+  );
+  sections.push(
+    `4) Career, status and dharma. ${lordLine(10)} ${lordLine(9)} ` +
+    `Surya (authority and recognition) is ${place("Sun")}, and Shani (discipline and long-term karma) is ${place("Saturn")}. ` +
+    `Read together, the 10th house and its lord show the field where you can build a name, the 9th shows fortune and guidance, ` +
+    `and Shani shows where patience is non-negotiable. Career rises in this chart are traditionally timed by the dasha of the 10th lord, ` +
+    `the 9th lord, Surya or Shani — check the dasha section below for when those periods run.`,
+  );
+  sections.push(
+    `5) Wealth and gains. ${lordLine(2)} ${lordLine(11)} ` +
+    `Guru (expansion and savings wisdom) is ${place("Jupiter")}, and Shukra (comforts and assets) is ${place("Venus")}. ` +
+    `The 2nd house shows accumulated wealth and family support, the 11th shows income and fulfilment of desires; ` +
+    `when their lords connect with kendra/trikona houses, earnings grow steadily rather than by speculation. ` +
+    `No kundli guarantees money — this shows where earning comes naturally and where leakage (house 12) must be watched.`,
+  );
+  sections.push(
+    `6) Marriage, home and relationships. ${lordLine(7)} ${lordLine(4)} ` +
+    `Shukra, the karaka of marriage, is ${place("Venus")}, and in Navamsa (D9, the marriage and dharma chart) your Lagna is ${chart.lagnaNavamsaSign} ` +
+    `with Shukra in ${byGraha("Venus").navamsaSign}. ` +
+    (mangal.fromLagna
+      ? `Mangal dosha: Mangal sits in house ${mangal.marsHouseFromLagna} from Lagna (house ${mangal.marsHouseFromMoon} from Moon), which classical texts flag for marriage matching` +
+        `${mangal.cancelled ? `, but note the cancellation — ${mangal.cancelled}` : ""}. This is a matching consideration, not a curse, and full-chart matching (including porutham in Kerala practice) decides. `
+      : `Mangal dosha: Mangal is in house ${mangal.marsHouseFromLagna} from Lagna and house ${mangal.marsHouseFromMoon} from Moon — no Mangal dosha from Lagna in this chart. `) +
+    `The 7th lord's placement shows the nature of partnership you attract, and the 4th shows home, mother and property comforts.`,
+  );
+  sections.push(
+    `7) Health and daily routine (traditional indications only). ${lordLine(6)} ` +
+    `Mangal (energy and inflammation) is ${place("Mars")}. Tradition links the Lagna lord's strength to vitality and the 6th house to routine, ` +
+    `debts and competition. Keep regular sleep, food and exercise, especially during Shani/Mangal periods. ` +
+    `This is not medical advice — for any health concern, a doctor comes first, always.`,
+  );
+  sections.push(
+    dasha.currentMaha
+      ? `8) Current dasha — the timing. You are running ${dasha.currentMaha.lord} Mahadasha (${dasha.currentMaha.start} to ${dasha.currentMaha.end})` +
+        `${dasha.currentAntar ? ` with ${dasha.currentAntar.lord} Antardasha (${dasha.currentAntar.start} to ${dasha.currentAntar.end})` : ""}. ` +
+        `${place(dasha.currentMaha.lord)}. ` +
+        (dashaLordHouses.length
+          ? `As lord of house${dashaLordHouses.length === 1 ? "" : "s"} ${dashaLordHouses.join(" and ")} from your Lagna, this period traditionally brings ${HOUSE_MEANS[(dashaLordHouses[0] ?? 1) - 1]} to the foreground, coloured by ${GRAHA_MEANS[dasha.currentMaha.lord]}. `
+          : `${dasha.currentMaha.lord} rules no rashi in Parashari Jyotish, so its dasha gives results mainly through the house it occupies (house ${byGraha(dasha.currentMaha.lord).house}: ${HOUSE_MEANS[byGraha(dasha.currentMaha.lord).house - 1]}) and through its sign lord ${SIGN_LORDS[byGraha(dasha.currentMaha.lord).signIndex]}, coloured by ${GRAHA_MEANS[dasha.currentMaha.lord]}. `) +
+        (dasha.currentAntar ? `The ${dasha.currentAntar.lord} sub-period adds themes of ${GRAHA_MEANS[dasha.currentAntar.lord]}. ` : "") +
+        (nextAntar ? `Next, ${nextAntar.lord} Antardasha runs ${nextAntar.start} to ${nextAntar.end}, shifting focus towards ${GRAHA_MEANS[nextAntar.lord]}. ` : "") +
+        `Good astrologers never judge a dasha alone: the dasha lord's house, dignity and the houses it rules — all given above — decide whether the period feels like growth, testing, or both.`
+      : `8) Dasha timing. Your birth dasha lord is ${dasha.birthLord} from ${dasha.birthNakshatra} nakshatra; see the dasha table with this kundli for the full Vimshottari sequence and dates.`,
+  );
+  sections.push(
+    `9) Remedies — simple and satvik, as good tradition prefers. For the running period, honour ${remedyGraha}: ${GRAHA_REMEDY[remedyGraha]}. ` +
+    (weak.length
+      ? `For ${weak[0]!.sanskrit}, which needs care in this chart: ${GRAHA_REMEDY[weak[0]!.graha]}. `
+      : "") +
+    `Avoid fear-based remedies and expensive gemstones sold in haste; a gemstone should only be worn after a full-chart consultation, ` +
+    `because strengthening the wrong graha can disturb the balance. Mantra, charity (daan), service (seva) and disciplined routine are the remedies classical texts praise most.`,
+  );
+  sections.push(
+    `Summary. ${name}, your chart's backbone is ${chart.lagna.sign} Lagna with ${chart.moon.sign} Moon in ${chart.moon.nakshatra} nakshatra` +
+    `${strong.length ? `, strengthened by ${strong.map((g) => g.sanskrit).join(", ")}` : ""}. ` +
+    `Lean into the strong grahas and the houses they rule, be patient with the areas marked for care, and time big decisions with the dasha periods above rather than against them. ` +
+    `Positions and dates here are precisely calculated; interpretations follow traditional Jyotish (Parashari, with Kerala practice where noted) and are guidance, not guarantees. ` +
+    `If your birth time is uncertain by more than a few minutes, tell your astrologer — Lagna and dasha balance can shift, and an honest reading must say so.`,
+  );
+  return sections.join("\n\n");
 }
 
 type ProfileRow = Awaited<ReturnType<typeof getProfile>>;
@@ -773,16 +954,12 @@ Reply as the astrologer entirely in ${lang} language (native script), 3-6 senten
       let reading = "";
       try {
         const r = await ctx.inference.complete(
-          `Write a Janam Kundli reading entirely in ${lang} language (native script), 5-7 sentences, for ${args.name}. Use ONLY these precisely calculated chart facts — do not invent any other positions or dates:\n${chartFacts(chart)}\nCover personality (Lagna and Moon), career strengths (10th house and its lord as listed), relationships (7th house as listed), the current dasha phase with its dates, and one remedy. Warm and specific.`,
+          `Write a proper, detailed Janam Kundli reading entirely in ${lang} language (native script), for ${args.name}, in the consultation style of India's leading traditional astrologers: respectful opening, then numbered sections — 1 Lagna foundation, 2 Moon/rashi/nakshatra, 3 graha strength (exalted/own/debilitated/combust as listed), 4 career and dharma (10th/9th houses), 5 wealth (2nd/11th), 6 marriage and home (7th/4th, Navamsa, Mangal dosha), 7 health routine (no medical claims), 8 current Vimshottari dasha timing with exact dates, 9 simple satvik remedies (no fear-selling, no gemstone prescription), and a summary. Aim for 700-1000 words. Use ONLY these precisely calculated chart facts — do not invent any other positions, yogas or dates:\n${chartFacts(chart)}\nExplain WHY each conclusion follows from the placement, distinguish tradition from certainty, and end by noting birth-time accuracy matters. Warm, specific and realistic.`,
           { schema: z.object({ text: z.string() }) },
         );
         reading = r.text;
       } catch {
-        reading = `${args.name}: Lagna ${chart.lagna.sign}, Moon in ${chart.moon.sign} (${chart.moon.nakshatra} pada ${chart.moon.pada}). ` +
-          (chart.dasha.currentMaha
-            ? `Current period: ${chart.dasha.currentMaha.lord} Mahadasha (${chart.dasha.currentMaha.start} to ${chart.dasha.currentMaha.end})` +
-              (chart.dasha.currentAntar ? `, ${chart.dasha.currentAntar.lord} Antardasha till ${chart.dasha.currentAntar.end}.` : ".")
-            : "");
+        reading = detailedKundliReading(args.name, chart);
       }
       const db = ctx.db<typeof schema>();
       const [row] = await db.insert(schema.kundlis).values({

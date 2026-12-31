@@ -2077,7 +2077,7 @@ function ServicesView({ lang, service, setService, state, showToast }: {
                 {k.mangal.fromLagna ? "Mangal dosha present" : "no Mangal dosha from Lagna"}
                 {k.mangal.cancelled ? `; ${k.mangal.cancelled}` : ""}
               </p>
-              {k.reading && <p className="mt-3 leading-relaxed">{k.reading}</p>}
+              {k.reading && <p className="mt-3 leading-relaxed whitespace-pre-line">{k.reading}</p>}
               <button type="button" onClick={() => setService("method")} aria-label={t(lang, "calculationMethod")}
                 className="mt-3 text-sm font-semibold text-[var(--gold-deep)]">
                 {t(lang, "calculationMethod")} →
@@ -2099,7 +2099,7 @@ function ServicesView({ lang, service, setService, state, showToast }: {
                       </button>
                     </div>
                     <p className="text-sm text-[var(--dim)]">{t(lang, "lagna")}: {saved.lagna} · {t(lang, "rashi")}: {saved.rashi} · {t(lang, "nakshatra")}: {saved.nakshatra}</p>
-                    {saved.reading && <p className="mt-1.5 text-sm leading-relaxed">{saved.reading}</p>}
+                    {saved.reading && <p className="mt-1.5 text-sm leading-relaxed whitespace-pre-line">{saved.reading}</p>}
                   </li>
                 ))}
               </ul>
