@@ -15,7 +15,11 @@ One app, two doors — both live in this repo:
 
 - **`pwa/`** — the installable PWA shell (midnight/gold, standalone,
   offline-capable): splash screen → onboarding (first run) → login with
-  mobile number (demo OTP, no SMS sent yet) or guest → home.
+  mobile number (demo OTP, no SMS sent yet) or guest → the full
+  AstroMitra home **inside the PWA** (daily horoscope teaser,
+  astrologers with demo chat, Mitra Plans with demo checkout,
+  Kundli/Panchang/Matching entry cards, profile) — no external
+  redirect after login.
   See [pwa/README.md](pwa/README.md).
 - **`android/`** — a tiny native WebView shell (INTERNET permission only)
   that loads **the same PWA**, so the Android app is identical to the PWA.
@@ -46,17 +50,14 @@ itself changes (start URL, icon, permissions).
 1. Repo **Settings → Pages → Build and deployment → Source: GitHub Actions**.
 2. Push to `main` (or run the workflow manually from the Actions tab).
 3. The PWA goes live at `https://arjunjayashankr2020-code.github.io/astromitra/`.
-4. Then point the Android app at it: change the one `app_url` line in
-   `android/app/src/main/res/values/strings.xml` to that Pages URL,
-   rebuild, and send that APK once. After that, all updates are
-   popup-only. (The shell's home step navigates to the published live
-   demo URL — the demo host may block iframe embedding, so the shell
-   navigates instead of embedding; see `pwa/README.md`.)
+4. The Android app already points at it: the one `app_url` line in
+   `android/app/src/main/res/values/strings.xml` is that Pages URL.
+   After login the home page opens inside the PWA itself — there is
+   no external demo link anywhere in the app.
 
 > **Private-repo note:** GitHub Pages for a **private** repository requires
-> a paid plan (GitHub Pro/Team/Enterprise). On a free plan the options are:
-> make this repo public, upgrade to Pro, or keep hosting the PWA via the
-> published demo link and use this repo for source + APK builds only.
+> a paid plan (GitHub Pro/Team/Enterprise). This repo is public by the
+> owner's choice, so Pages works on the free plan.
 
 ### Sharing the APK
 

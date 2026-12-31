@@ -6,15 +6,17 @@
      connected yet, so the UI says so plainly and any 6 digits are accepted.
      Never claim a real SMS was sent. Session: localStorage astromitra.session.
      "Continue as guest" is always available.
-   - Home: navigates to the live AstroMitra app (not an iframe — the host may
-     send frame-blocking headers). Returning users: splash -> home.
-     Logout is on the brief welcome screen; ?logout=1 / ?reset=1 /
+   - Home: the full AstroMitra home lives INSIDE this PWA (daily teaser,
+     astrologers, Mitra Plans, Kundli/Panchang/Matching entry cards,
+     profile) — no external redirect after login. Returning users:
+     splash -> home. Logout/reset are in Profile; ?logout=1 / ?reset=1 /
      ?onboarding=1 also work (reset = logout + show onboarding again).
+     Astrologer chat, checkout and tools are clearly labelled demo until
+     real astrologers, payments and the full engine are connected.
    - Update popup on every open (version.json, no-cache) + install prompt +
      service worker, as before. The Android WebView loads this same PWA, so
      the APK gets this whole flow with no new APK / reinstall. */
 
-var HOME_URL = 'https://muse.ai/p/h9UDyZAaxRaVtJG9#LKttlPJDfmDTy7eg9GR4zg';
 var SEEN_KEY = 'astromitra.seenVersion';
 var DISMISSED_KEY = 'astromitra.updateDismissedFor';
 var ONBOARDED_KEY = 'astromitra.onboarded';
@@ -112,6 +114,61 @@ var I18N = {
     invalidOtp: 'തെറ്റായ OTP. ഡെമോ OTP 123456 ആണ്.'
   }
 };
+/* Home-app strings (EN/HI/ML shell; deeper content follows the same keys) */
+var HOME_I18N = {
+  en: { dailyTitle:'Daily horoscope teaser', rashiLabel:'Your rashi (moon sign)',
+    horoscopeNote:'General daily guidance for everyone with this rashi — not a personal kundli reading.',
+    featured:'Featured astrologer', online:'Online', offline:'Offline', vedic:'Vedic astrology',
+    chat:'Chat', call:'Call', demoAstroNote:'Demo profile — chat here is a demo, no real astrologer is connected yet.',
+    toolsTitle:'Kundli, Panchang & Matching', kundli:'Kundli', kundliSub:'Birth chart',
+    panchang:'Panchang', panchangSub:'Daily almanac', matching:'Matching', matchingSub:'Compatibility',
+    privacyTitle:'Privacy promise', privacyBody:'No app-scanning · No hidden charges · Anonymous chat · Price shown before you pay',
+    astrologers:'Astrologers', astroSub:'Demo profiles with transparent per-minute pricing. No real astrologer is connected yet.',
+    plans:'Mitra Plans', plansSub:'One subscription, clear minutes, no hidden charges. Demo checkout — no real payment is taken.',
+    includedMinutes:'included minutes', subscribe:'Subscribe (demo)', popular:'Most popular',
+    profile:'Profile', versionLabel:'App version', navHome:'Home', back:'Back', send:'Send',
+    demoChatNote:'Demo chat — no real astrologer is connected yet.',
+    greetGuest:'Welcome, guest', greetPhone:'Welcome back', greetSub:'Your stars, your language, your privacy — all in one place.',
+    guestSession:'Signed in as guest (demo)', phoneSession:'Signed in with {phone} (demo OTP)',
+    noPlan:'No Mitra Plan yet — see the Plans tab.', planActive:'Demo plan active: {plan} ({min} included minutes). No real payment was taken.',
+    all:'All', perMin:'/min', yearsExp:'yrs experience' },
+  hi: { dailyTitle:'दैनिक राशिफल झलक', rashiLabel:'आपकी राशि (चन्द्र राशि)',
+    horoscopeNote:'इस राशि के सभी लोगों के लिए सामान्य दैनिक मार्गदर्शन — यह व्यक्तिगत कुंडली नहीं है।',
+    featured:'विशेष ज्योतिषी', online:'ऑनलाइन', offline:'ऑफ़लाइन', vedic:'वैदिक ज्योतिष',
+    chat:'चैट', call:'कॉल', demoAstroNote:'डेमो प्रोफ़ाइल — यहाँ चैट डेमो है, अभी कोई असली ज्योतिषी जुड़ा नहीं है।',
+    toolsTitle:'कुंडली, पंचांग और मिलान', kundli:'कुंडली', kundliSub:'जन्म कुंडली',
+    panchang:'पंचांग', panchangSub:'दैनिक पंचांग', matching:'मिलान', matchingSub:'अनुकूलता',
+    privacyTitle:'गोपनीयता का वादा', privacyBody:'कोई ऐप-स्कैनिंग नहीं · कोई छिपा शुल्क नहीं · गुमनाम चैट · भुगतान से पहले कीमत स्पष्ट',
+    astrologers:'ज्योतिषी', astroSub:'पारदर्शी प्रति-मिनट कीमत के साथ डेमो प्रोफ़ाइल। अभी कोई असली ज्योतिषी जुड़ा नहीं है।',
+    plans:'मित्र प्लान', plansSub:'एक सदस्यता, स्पष्ट मिनट, कोई छिपा शुल्क नहीं। डेमो चेकआउट — कोई असली भुगतान नहीं लिया जाता।',
+    includedMinutes:'शामिल मिनट', subscribe:'सदस्यता लें (डेमो)', popular:'सबसे लोकप्रिय',
+    profile:'प्रोफ़ाइल', versionLabel:'ऐप संस्करण', navHome:'होम', back:'वापस', send:'भेजें',
+    demoChatNote:'डेमो चैट — अभी कोई असली ज्योतिषी जुड़ा नहीं है।',
+    greetGuest:'स्वागत है, अतिथि', greetPhone:'फिर से स्वागत है', greetSub:'आपके तारे, आपकी भाषा, आपकी गोपनीयता — सब एक जगह।',
+    guestSession:'अतिथि के रूप में साइन इन (डेमो)', phoneSession:'{phone} से साइन इन (डेमो OTP)',
+    noPlan:'अभी कोई मित्र प्लान नहीं — प्लान टैब देखें।', planActive:'डेमो प्लान सक्रिय: {plan} ({min} शामिल मिनट)। कोई असली भुगतान नहीं लिया गया।',
+    all:'सभी', perMin:'/मिनट', yearsExp:'वर्ष अनुभव' },
+  ml: { dailyTitle:'ദൈനംദിന രാശിഫലം', rashiLabel:'നിങ്ങളുടെ രാശി (ചന്ദ്ര രാശി)',
+    horoscopeNote:'ഈ രാശിയിലുള്ള എല്ലാവർക്കുമുള്ള പൊതുവായ ദൈനംദിന മാർഗ്ഗനിർദ്ദേശം — വ്യക്തിഗത കുണ്ഡലി അല്ല.',
+    featured:'പ്രത്യേക ജ്യോതിഷി', online:'ഓൺലൈൻ', offline:'ഓഫ്‌ലൈൻ', vedic:'വൈദിക ജ്യോതിഷം',
+    chat:'ചാറ്റ്', call:'കോൾ', demoAstroNote:'ഡെമോ പ്രൊഫൈൽ — ഇവിടത്തെ ചാറ്റ് ഡെമോയാണ്, യഥാർത്ഥ ജ്യോതിഷി ഇതുവരെ ബന്ധിപ്പിച്ചിട്ടില്ല.',
+    toolsTitle:'കുണ്ഡലി, പഞ്ചാംഗം, പൊരുത്തം', kundli:'കുണ്ഡലി', kundliSub:'ജനന ചാർട്ട്',
+    panchang:'പഞ്ചാംഗം', panchangSub:'ദൈനംദിന പഞ്ചാംഗം', matching:'പൊരുത്തം', matchingSub:'ചേർച്ച',
+    privacyTitle:'സ്വകാര്യതാ വാഗ്ദാനം', privacyBody:'ആപ്പ് സ്കാനിംഗ് ഇല്ല · മറഞ്ഞ ചാർജുകൾ ഇല്ല · അജ്ഞാത ചാറ്റ് · പണം നൽകും മുമ്പ് വില വ്യക്തം',
+    astrologers:'ജ്യോതിഷികൾ', astroSub:'സുതാര്യമായ മിനിറ്റ് വിലയുള്ള ഡെമോ പ്രൊഫൈലുകൾ. യഥാർത്ഥ ജ്യോതിഷി ഇതുവരെ ബന്ധിപ്പിച്ചിട്ടില്ല.',
+    plans:'മിത്ര പ്ലാനുകൾ', plansSub:'ഒരു സബ്സ്ക്രിപ്ഷൻ, വ്യക്തമായ മിനിറ്റുകൾ, മറഞ്ഞ ചാർജുകളില്ല. ഡെമോ ചെക്ക്ഔട്ട് — യഥാർത്ഥ പേയ്‌മെന്റ് എടുക്കുന്നില്ല.',
+    includedMinutes:'ഉൾപ്പെട്ട മിനിറ്റുകൾ', subscribe:'സബ്സ്ക്രൈബ് (ഡെമോ)', popular:'ഏറ്റവും ജനപ്രിയം',
+    profile:'പ്രൊഫൈൽ', versionLabel:'ആപ്പ് പതിപ്പ്', navHome:'ഹോം', back:'തിരികെ', send:'അയയ്ക്കുക',
+    demoChatNote:'ഡെമോ ചാറ്റ് — യഥാർത്ഥ ജ്യോതിഷി ഇതുവരെ ബന്ധിപ്പിച്ചിട്ടില്ല.',
+    greetGuest:'സ്വാഗതം, അതിഥി', greetPhone:'വീണ്ടും സ്വാഗതം', greetSub:'നിങ്ങളുടെ നക്ഷത്രങ്ങൾ, ഭാഷ, സ്വകാര്യത — എല്ലാം ഒരിടത്ത്.',
+    guestSession:'അതിഥിയായി സൈൻ ഇൻ (ഡെമോ)', phoneSession:'{phone} ഉപയോഗിച്ച് സൈൻ ഇൻ (ഡെമോ OTP)',
+    noPlan:'മിത്ര പ്ലാൻ ഇതുവരെയില്ല — പ്ലാൻ ടാബ് കാണുക.', planActive:'ഡെമോ പ്ലാൻ സജീവം: {plan} ({min} മിനിറ്റ്). യഥാർത്ഥ പേയ്‌മെന്റ് എടുത്തിട്ടില്ല.',
+    all:'എല്ലാം', perMin:'/മിനിറ്റ്', yearsExp:'വർഷം പരിചയം' }
+};
+Object.keys(HOME_I18N).forEach(function (code) {
+  Object.keys(HOME_I18N[code]).forEach(function (k) { I18N[code][k] = HOME_I18N[code][k]; });
+});
+
 var lang = read(LANG_KEY);
 if (!I18N[lang]) lang = 'en';
 function t(key) { return (I18N[lang] && I18N[lang][key]) || I18N.en[key] || key; }
@@ -126,10 +183,11 @@ function applyLang() {
   }
   $('lang-select').value = lang;
   $('lang-select-login').value = lang;
+  if ($('lang-select-home')) $('lang-select-home').value = lang;
   updateOnboarding();
   updateOtpSub();
   updateResendLabel();
-  updateWelcome();
+  renderHome();
 }
 function setLang(next) {
   if (!I18N[next]) return;
@@ -139,6 +197,7 @@ function setLang(next) {
 }
 $('lang-select').addEventListener('change', function () { setLang(this.value); });
 $('lang-select-login').addEventListener('change', function () { setLang(this.value); });
+$('lang-select-home').addEventListener('change', function () { setLang(this.value); });
 
 /* ---------- screens / flow state ---------- */
 var SCREENS = ['splash', 'onboarding', 'login', 'otp', 'home'];
@@ -148,6 +207,8 @@ var forceOnboarding = false;
 function show(name) {
   currentScreen = name;
   SCREENS.forEach(function (s) { $('screen-' + s).hidden = s !== name; });
+  document.body.classList.toggle('app-mode', name === 'home');
+  if (name === 'home') window.scrollTo(0, 0);
   if (name === 'login') { reflectOnline(); setTimeout(function () { $('phone-input').focus(); }, 350); }
   if (name === 'otp') setTimeout(function () { otpBoxes[0].focus(); }, 350);
 }
@@ -156,13 +217,13 @@ function getSession() {
 }
 function afterSplash() {
   if (forceOnboarding || !read(ONBOARDED_KEY)) { show('onboarding'); return; }
-  if (getSession()) { goHome(true); return; }
+  if (getSession()) { goHome(); return; }
   show('login');
 }
 function finishOnboarding() {
   store(ONBOARDED_KEY, '1');
   forceOnboarding = false;
-  if (getSession()) goHome(true); else show('login');
+  if (getSession()) goHome(); else show('login');
 }
 
 /* Query helpers: ?logout=1, ?reset=1 (logout + onboarding), ?onboarding=1 */
@@ -257,7 +318,7 @@ $('login-form').addEventListener('submit', function (e) {
 });
 $('guest-btn').addEventListener('click', function () {
   store(SESSION_KEY, JSON.stringify({ type: 'guest', ts: Date.now() }));
-  goHome(true);
+  goHome();
 });
 $('reset-btn').addEventListener('click', function () {
   store(SESSION_KEY, null);
@@ -310,7 +371,7 @@ $('otp-form').addEventListener('submit', function (e) {
   }
   // Demo verification: only the on-screen demo OTP passes until a real provider is wired.
   store(SESSION_KEY, JSON.stringify({ type: 'phone', phone: '+91' + pendingPhone, ts: Date.now() }));
-  goHome(true);
+  goHome();
 });
 $('demo-otp-banner').addEventListener('click', function () {
   DEMO_OTP.split('').forEach(function (d, j) { otpBoxes[j].value = d; });
@@ -354,48 +415,265 @@ $('resend-btn').addEventListener('click', function () {
   otpBoxes[0].focus();
 });
 
-/* ---------- home (welcome, then navigate to the live app) ---------- */
-var homeTimer = null;
-function updateWelcome() {
+/* ---------- home app (inside the PWA — no external redirect) ---------- */
+var PLAN_KEY = 'astromitra.demoPlan';
+var RASHI_KEY = 'astromitra.rashi';
+var RASHIS = ['Mesha (Aries)','Vrishabha (Taurus)','Mithuna (Gemini)','Karka (Cancer)',
+  'Simha (Leo)','Kanya (Virgo)','Tula (Libra)','Vrishchika (Scorpio)','Dhanu (Sagittarius)',
+  'Makara (Capricorn)','Kumbha (Aquarius)','Meena (Pisces)'];
+var TEASERS = [
+  'A steady day to finish one pending task before starting anything new. Keep conversations simple and kind.',
+  'Money matters favour patience today — review before you commit, and avoid lending on impulse.',
+  'Family time brings clarity. A short walk or quiet prayer can settle a restless mind.',
+  'Work rewards preparation: list your top three priorities and protect time for the first one.',
+  'A good day for learning something small and useful. Listen more than you speak in group settings.',
+  'Health routines matter more than intensity today — regular meals, water and sleep go a long way.',
+  'An old contact may resurface with useful news. Verify details before acting on them.'
+];
+var ASTROLOGERS = [
+  { name:'Vaishnav Panicker', place:'Palakkad, Kerala', langs:['Malayalam','Hindi','English'], rating:'4.9', price:30, online:true, exp:12, spec:'Vedic astrology' },
+  { name:'Demo Astrologer — Ananya', place:'Bengaluru, Karnataka', langs:['Kannada','English','Hindi'], rating:'4.8', price:25, online:true, exp:9, spec:'Career & education' },
+  { name:'Demo Astrologer — Rohit', place:'Jaipur, Rajasthan', langs:['Hindi','English'], rating:'4.7', price:20, online:true, exp:8, spec:'Vastu & remedies' },
+  { name:'Demo Astrologer — Meera', place:'Chennai, Tamil Nadu', langs:['Tamil','English'], rating:'4.9', price:28, online:false, exp:14, spec:'Marriage matching' },
+  { name:'Demo Astrologer — Srinivas', place:'Hyderabad, Telangana', langs:['Telugu','Hindi','English'], rating:'4.6', price:22, online:true, exp:10, spec:'Panchang & muhurta' },
+  { name:'Demo Astrologer — Priya', place:'Kolkata, West Bengal', langs:['Bengali','Hindi','English'], rating:'4.8', price:24, online:false, exp:11, spec:'Numerology' }
+];
+var astroFilter = 'All';
+
+function esc(str) {
+  return String(str).replace(/[&<>"']/g, function (c) {
+    return { '&':'&amp;', '<':'&lt;', '>':'&gt;', '"':'&quot;', "'":'&#39;' }[c];
+  });
+}
+function dayOfYear(d) {
+  return Math.floor((d - new Date(d.getFullYear(), 0, 0)) / 86400000);
+}
+function renderHoroscope() {
+  var sel = $('rashi-select');
+  if (!sel.options.length) {
+    RASHIS.forEach(function (r, i) {
+      var o = document.createElement('option'); o.value = i; o.textContent = r; sel.appendChild(o);
+    });
+    sel.value = read(RASHI_KEY) || '0';
+  }
+  var now = new Date();
+  $('horoscope-date').textContent = now.toLocaleDateString(
+    lang === 'hi' ? 'hi-IN' : lang === 'ml' ? 'ml-IN' : 'en-IN',
+    { weekday:'long', day:'numeric', month:'long', year:'numeric' });
+  var idx = (dayOfYear(now) + parseInt(sel.value, 10)) % TEASERS.length;
+  $('horoscope-text').textContent = RASHIS[sel.value] + ' — ' + TEASERS[idx];
+}
+$('rashi-select').addEventListener('change', function () {
+  store(RASHI_KEY, this.value); renderHoroscope();
+});
+
+function renderAstrologers() {
+  var langs = ['All'];
+  ASTROLOGERS.forEach(function (a) { a.langs.forEach(function (l) {
+    if (langs.indexOf(l) === -1) langs.push(l);
+  }); });
+  $('lang-chips').innerHTML = langs.map(function (l) {
+    return '<button type="button" class="chip' + (l === astroFilter ? ' active' : '') +
+      '" data-filter="' + esc(l) + '">' + esc(l === 'All' ? t('all') : l) + '</button>';
+  }).join('');
+  var list = ASTROLOGERS.filter(function (a) {
+    return astroFilter === 'All' || a.langs.indexOf(astroFilter) !== -1;
+  });
+  $('astro-list').innerHTML = list.map(function (a) {
+    return '<article class="card"><div class="astro-row">' +
+      '<div class="avatar" aria-hidden="true">' + esc(a.name.replace('Demo Astrologer — ','').charAt(0)) + '</div>' +
+      '<div class="astro-meta"><h3>' + esc(a.name) + ' ' +
+      (a.online ? '<span class="online-badge">● ' + t('online') + '</span>'
+                : '<span class="offline-badge">● ' + t('offline') + '</span>') + '</h3>' +
+      '<p>' + esc(a.place) + ' · ' + esc(a.langs.join(' · ')) + '</p>' +
+      '<p>★ ' + a.rating + ' · ' + esc(a.spec) + ' · ' + a.exp + ' ' + t('yearsExp') +
+      ' · <strong>₹' + a.price + t('perMin') + '</strong></p></div></div>' +
+      '<div class="btn-row"><button class="btn btn-gold btn-half" type="button" data-chat="' +
+      esc(a.name) + '">' + t('chat') + '</button>' +
+      '<button class="btn btn-ghost btn-half" type="button" data-call="' + esc(a.name) + '">' +
+      t('call') + '</button></div></article>';
+  }).join('') || '<p class="sub">' + t('astrologers') + ': —</p>';
+}
+
+function renderProfile() {
   var session = getSession();
-  $('welcome-title').textContent =
-    session && session.type === 'guest' ? t('welcomeGuest') : t('welcome');
+  $('profile-session').textContent = session && session.type === 'phone'
+    ? t('phoneSession').replace('{phone}', session.phone) : t('guestSession');
+  var plan = null;
+  try { plan = JSON.parse(read(PLAN_KEY) || 'null'); } catch (e) {}
+  $('profile-plan').textContent = plan
+    ? t('planActive').replace('{plan}', plan.name).replace('{min}', plan.minutes)
+    : t('noPlan');
 }
-function goHome(auto) {
+function renderHome() {
+  if (!$('greeting')) return;
+  var session = getSession();
+  $('greeting').textContent = session && session.type === 'phone'
+    ? t('greetPhone') + ' · ' + session.phone : t('greetGuest');
+  $('greeting-sub').textContent = t('greetSub');
+  renderHoroscope();
+  renderAstrologers();
+  renderProfile();
+}
+function goHome() {
+  renderHome();
   show('home');
-  updateWelcome();
-  $('home-sub').textContent = t('opening');
-  $('home-offline').hidden = navigator.onLine;
-  $('home-retry').hidden = true;
-  if (homeTimer) clearTimeout(homeTimer);
-  if (!auto) { // came back from the live app: let the user choose
-    $('home-retry').textContent = t('continueHome');
-    $('home-retry').hidden = false;
-    return;
-  }
-  homeTimer = setTimeout(navigateHome, 1100);
+  switchView('home');
 }
-function navigateHome() {
-  if (currentScreen !== 'home') return;
-  if (!$('update-overlay').hidden) { homeTimer = setTimeout(navigateHome, 400); return; }
-  if (!navigator.onLine) {
-    $('home-offline').hidden = false;
-    $('home-retry').textContent = 'Retry';
-    $('home-retry').hidden = false;
-    return;
+function switchView(view) {
+  ['home','astrologers','plans','profile'].forEach(function (v) {
+    $('view-' + v).hidden = v !== view;
+  });
+  var nav = document.querySelectorAll('.bottom-nav button');
+  for (var i = 0; i < nav.length; i++) {
+    nav[i].classList.toggle('active', nav[i].getAttribute('data-view') === view);
   }
-  location.href = HOME_URL;
+  window.scrollTo(0, 0);
 }
-$('home-retry').addEventListener('click', navigateHome);
+document.querySelectorAll('.bottom-nav button').forEach(function (btn) {
+  btn.addEventListener('click', function () { switchView(btn.getAttribute('data-view')); });
+});
+
+/* ----- demo sheet (checkout / tools / call) ----- */
+function openSheet(title, bodyHtml) {
+  $('sheet-title').textContent = title;
+  $('sheet-body').innerHTML = bodyHtml;
+  $('sheet-overlay').hidden = false;
+}
+function closeSheet() { $('sheet-overlay').hidden = true; }
+$('sheet-close').addEventListener('click', closeSheet);
+$('sheet-overlay').addEventListener('click', function (e) {
+  if (e.target === this) closeSheet();
+});
+
+var ENGINE_NOTE = 'The full Lahiri-sidereal engine is coming to this PWA. ' +
+  'Until then AstroMitra will not fake a calculation — no chart, dasha or ' +
+  'panchang value is invented here. Your details stay on this device only.';
+function openTool(tool) {
+  if (tool === 'kundli') {
+    openSheet(t('kundli'),
+      '<p>' + ENGINE_NOTE + '</p>' +
+      '<label class="field-label">Date of birth</label><input type="date" id="tool-dob">' +
+      '<label class="field-label">Time of birth</label><input type="time" id="tool-tob">' +
+      '<label class="field-label">Place of birth</label><input type="text" id="tool-place" placeholder="City, State">' +
+      '<button class="btn btn-gold" type="button" id="tool-go">Generate kundli (demo)</button>' +
+      '<p class="fineprint" id="tool-out"></p>');
+  } else if (tool === 'panchang') {
+    openSheet(t('panchang'),
+      '<p>' + ENGINE_NOTE + '</p>' +
+      '<label class="field-label">Date</label><input type="date" id="tool-dob">' +
+      '<button class="btn btn-gold" type="button" id="tool-go">Show panchang (demo)</button>' +
+      '<p class="fineprint" id="tool-out"></p>');
+  } else {
+    openSheet(t('matching'),
+      '<p>' + ENGINE_NOTE + '</p>' +
+      '<label class="field-label">Partner 1 — date of birth</label><input type="date" id="tool-dob">' +
+      '<label class="field-label">Partner 2 — date of birth</label><input type="date" id="tool-dob2">' +
+      '<button class="btn btn-gold" type="button" id="tool-go">Check matching (demo)</button>' +
+      '<p class="fineprint" id="tool-out"></p>');
+  }
+  $('tool-go').addEventListener('click', function () {
+    var d = $('tool-dob') && $('tool-dob').value;
+    var extra = '';
+    if (tool === 'panchang' && d) {
+      extra = ' Selected date: ' + new Date(d + 'T00:00:00').toLocaleDateString('en-IN',
+        { weekday:'long', day:'numeric', month:'long', year:'numeric' }) +
+        ' (calendar date only — tithi/nakshatra are not calculated in this demo).';
+    }
+    $('tool-out').textContent =
+      'Demo: the precise engine is not connected in the PWA yet, so no result is shown rather than a guessed one.' + extra;
+  });
+}
+function openCheckout(planStr) {
+  var parts = planStr.split('|');
+  var name = parts[0], price = parts[1], minutes = parts[2];
+  openSheet(name + ' — demo checkout',
+    '<p class="demo-note">Demo checkout: no real payment is taken and no card/UPI details are asked for. Razorpay will be connected before launch.</p>' +
+    '<div class="row-line"><span>' + esc(name) + ' (1 month)</span><strong>₹' + Number(price).toLocaleString('en-IN') + '</strong></div>' +
+    '<div class="row-line"><span>Included minutes</span><strong>' + esc(minutes) + ' min</strong></div>' +
+    '<div class="row-line"><span>Hidden charges</span><strong>₹0 — none</strong></div>' +
+    '<div class="row-line"><span>Total today (demo)</span><strong>₹0</strong></div>' +
+    '<p></p><button class="btn btn-gold" type="button" id="checkout-confirm">Confirm demo subscription</button>');
+  $('checkout-confirm').addEventListener('click', function () {
+    store(PLAN_KEY, JSON.stringify({ name: name, minutes: minutes, ts: Date.now() }));
+    renderProfile();
+    openSheet(name + ' active (demo)',
+      '<p>Your demo ' + esc(name) + ' plan with ' + esc(minutes) +
+      ' included minutes is active on this device. No real payment was taken.</p>' +
+      '<button class="btn btn-gold" type="button" id="sheet-done">Done</button>');
+    $('sheet-done').addEventListener('click', closeSheet);
+  });
+}
+function openCall(name) {
+  openSheet(t('call') + ' — ' + name,
+    '<p class="demo-note">Demo: voice calling is not connected yet, so no real call is placed and nothing is charged.</p>' +
+    '<p>When calling launches, the per-minute price will be shown before the call starts — no hidden charges, ever.</p>' +
+    '<button class="btn btn-gold" type="button" id="call-to-chat">Start demo chat instead</button>');
+  $('call-to-chat').addEventListener('click', function () { closeSheet(); openChat(name); });
+}
+
+/* ----- demo chat (general replies only, clearly labelled) ----- */
+var chatName = '';
+var chatTurn = 0;
+var CHAT_REPLIES = [
+  'Namaste. This is a demo chat, so I can only share general guidance — a real astrologer will give a personal reading once connected.',
+  'In general, steady effort and patience serve most charts well. For anything precise, your exact birth date, time and place are needed.',
+  'I cannot calculate a kundli or dasha in this demo, and AstroMitra will not guess one. The precise Lahiri engine is coming to this app.',
+  'A gentle general suggestion: keep your routine regular, avoid major money commitments when rushed, and review details twice.',
+  'Thank you for trying the demo. When live astrologers join, your chat stays anonymous and the per-minute price is shown upfront.'
+];
+function addBubble(text, who) {
+  var div = document.createElement('div');
+  div.className = 'bubble ' + who;
+  div.textContent = text;
+  $('chat-messages').appendChild(div);
+  $('chat-messages').scrollTop = $('chat-messages').scrollHeight;
+}
+function openChat(name) {
+  chatName = name; chatTurn = 0;
+  $('chat-title').textContent = name;
+  $('chat-messages').innerHTML = '';
+  $('chat-overlay').hidden = false;
+  addBubble('Namaste, I am ' + name + '. ' + CHAT_REPLIES[0], 'them');
+  chatTurn = 1;
+  setTimeout(function () { $('chat-input').focus(); }, 250);
+}
+$('chat-back').addEventListener('click', function () { $('chat-overlay').hidden = true; });
+$('chat-form').addEventListener('submit', function (e) {
+  e.preventDefault();
+  var text = $('chat-input').value.trim();
+  if (!text) return;
+  $('chat-input').value = '';
+  addBubble(text, 'me');
+  setTimeout(function () {
+    addBubble(CHAT_REPLIES[Math.min(chatTurn, CHAT_REPLIES.length - 1)], 'them');
+    chatTurn += 1;
+  }, 650);
+});
+
+/* delegated clicks: chat / call / plans / tools / filter chips */
+document.addEventListener('click', function (e) {
+  var el = e.target.closest ? e.target.closest('[data-chat],[data-call],[data-plan],[data-tool],[data-filter]') : null;
+  if (!el) return;
+  if (el.hasAttribute('data-chat')) openChat(el.getAttribute('data-chat'));
+  else if (el.hasAttribute('data-call')) openCall(el.getAttribute('data-call'));
+  else if (el.hasAttribute('data-plan')) openCheckout(el.getAttribute('data-plan'));
+  else if (el.hasAttribute('data-tool')) openTool(el.getAttribute('data-tool'));
+  else if (el.hasAttribute('data-filter')) { astroFilter = el.getAttribute('data-filter'); renderAstrologers(); }
+});
+
 $('logout-btn').addEventListener('click', function () {
-  if (homeTimer) clearTimeout(homeTimer);
   store(SESSION_KEY, null);
   show('login');
 });
-window.addEventListener('pageshow', function (e) {
-  checkForUpdate();
-  if (e.persisted && currentScreen === 'home') goHome(false); // back button: no trap
+$('profile-reset').addEventListener('click', function () {
+  store(SESSION_KEY, null);
+  store(ONBOARDED_KEY, null);
+  slideIndex = 0;
+  updateOnboarding();
+  show('onboarding');
 });
+window.addEventListener('pageshow', function () { checkForUpdate(); });
 
 /* ---------- service worker ---------- */
 if ('serviceWorker' in navigator) {
@@ -411,6 +689,7 @@ function checkForUpdate() {
     .then(function (info) {
       if (!info || !info.version) return;
       if ($('shell-version')) $('shell-version').textContent = info.version;
+      if ($('profile-version')) $('profile-version').textContent = info.version;
       var seen = read(SEEN_KEY);
       if (!seen) { store(SEEN_KEY, info.version); return; } // first open: no popup
       if (info.version === seen) return;
@@ -458,6 +737,7 @@ window.addEventListener('beforeinstallprompt', function (e) {
   e.preventDefault();
   deferredInstall = e;
   $('install-btn').hidden = false;
+  if ($('profile-install')) $('profile-install').hidden = false;
 });
 $('install-btn').addEventListener('click', function () {
   if (!deferredInstall) return;
@@ -467,7 +747,19 @@ $('install-btn').addEventListener('click', function () {
     $('install-btn').hidden = true;
   });
 });
-window.addEventListener('appinstalled', function () { $('install-btn').hidden = true; });
+if ($('profile-install')) $('profile-install').addEventListener('click', function () {
+  if (!deferredInstall) return;
+  deferredInstall.prompt();
+  deferredInstall.userChoice.then(function () {
+    deferredInstall = null;
+    $('install-btn').hidden = true;
+    $('profile-install').hidden = true;
+  });
+});
+window.addEventListener('appinstalled', function () {
+  $('install-btn').hidden = true;
+  if ($('profile-install')) $('profile-install').hidden = true;
+});
 var isStandalone = window.matchMedia('(display-mode: standalone)').matches ||
                    window.navigator.standalone === true;
 var isIOS = /iphone|ipad|ipod/i.test(navigator.userAgent);

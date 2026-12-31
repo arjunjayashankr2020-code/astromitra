@@ -2,7 +2,7 @@
 /* AstroMitra service worker.
    Bump CACHE_NAME together with version.json on every release — that is
    what makes "Update now" fetch fresh shell files instead of stale ones. */
-var CACHE_NAME = 'astromitra-shell-v0.4.1';
+var CACHE_NAME = 'astromitra-shell-v0.5.0';
 var SHELL = [
   './',
   'index.html',
@@ -44,7 +44,7 @@ self.addEventListener('fetch', function (event) {
   var req = event.request;
   if (req.method !== 'GET') return;
   var url = new URL(req.url);
-  if (url.origin !== self.location.origin) return; // live app etc.: network as-is
+  if (url.origin !== self.location.origin) return; // cross-origin: network as-is
 
   // version.json must NEVER come from cache — it is the update signal.
   if (url.pathname.endsWith('/version.json') || url.pathname.endsWith('version.json')) {

@@ -1,7 +1,7 @@
 # AstroMitra — Android demo APK
 
 A tiny native Android shell (single Activity, Java, no AndroidX, no third-party
-libraries) that behaves **exactly like the PWA**: it loads the same live hosted
+libraries) that behaves **exactly like the PWA**: it loads the same live PWA
 AstroMitra web app full-screen in a WebView, so the Android app and the
 browser/PWA version are the same app. It shows a midnight-navy splash with the
 gold zodiac-A logo, then the web app (JavaScript + DOM storage + cookies —
@@ -23,16 +23,13 @@ The start URL is a single constant in
 `app/src/main/res/values/strings.xml`:
 
 ```xml
-<string name="app_url">https://muse.ai/p/h9UDyZAaxRaVtJG9#LKttlPJDfmDTy7eg9GR4zg</string>
+<string name="app_url">https://arjunjayashankr2020-code.github.io/astromitra/</string>
 ```
 
-That is the owner's published live demo link, fragment included, exactly as
-given. **Once GitHub Pages is enabled** (see the root `README.md`), change
-that one line to the Pages URL —
-`https://arjunjayashankr2020-code.github.io/astromitra/` — so the APK loads
-the PWA shell from `pwa/` in this repo, rebuild, and send that APK once.
-From then on the Android app and the installed PWA are literally the same
-shell, and every update arrives via the PWA update popup with no reinstall.
+That is the live PWA on GitHub Pages. The Android app and the installed
+PWA are literally the same shell — splash → onboarding → login → the
+in-PWA AstroMitra home (no external redirect after login) — and every
+update arrives via the PWA update popup with no reinstall.
 
 ## Updates: automatic via the live link, no reinstall, no native popup
 

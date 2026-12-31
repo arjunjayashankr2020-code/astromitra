@@ -1,4 +1,4 @@
 {
-  "notes": "Demo OTP added: login now shows demo OTP 123456 on screen (tap to autofill) until real SMS is connected.",
-  "version": "0.4.1"
+  "version": "0.5.0",
+  "notes": "Your AstroMitra home is now inside the app — daily horoscope, astrologers, Mitra Plans and profile after login. The external demo link has been removed."
 }

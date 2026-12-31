@@ -148,28 +148,94 @@
     </div>
   </section>
 
-  <!-- 4. Home: brief welcome, then navigate to the live app.
-       Navigation, not an iframe: the host may send X-Frame-Options /
-       frame-ancestors headers that block embedding. See pwa/README.md. -->
-  <section id="screen-home" class="screen" hidden aria-label="Opening AstroMitra home">
-    <div class="ring-wrap ring-small" aria-hidden="true">
-      <div class="zodiac-ring">
-        <span style="transform:rotate(0deg) translateY(-72px)">✦</span>
-        <span style="transform:rotate(60deg) translateY(-72px)">☾</span>
-        <span style="transform:rotate(120deg) translateY(-72px)">✦</span>
-        <span style="transform:rotate(180deg) translateY(-72px)">☉</span>
-        <span style="transform:rotate(240deg) translateY(-72px)">✦</span>
-        <span style="transform:rotate(300deg) translateY(-72px)">♡</span>
+  <!-- 4. Home: the full AstroMitra home lives INSIDE this PWA.
+       No external redirect after login. Returning users: splash -> here. -->
+  <section id="screen-home" class="screen app-screen" hidden aria-label="AstroMitra home">
+    <header class="app-header">
+      <div class="brand"><img class="brand-logo" src="icons/icon-512.png" alt="" onerror="this.style.display='none'"><div><strong>AstroMitra</strong><small data-i18n="tagline">Your trusted friend in the stars</small></div></div>
+      <label class="lang-picker"><span aria-hidden="true">🌐</span>
+        <select id="lang-select-home" aria-label="Language">
+          <option value="en">EN</option><option value="hi">हिन्दी</option><option value="ml">മലയാളം</option>
+        </select></label>
+    </header>
+
+    <div id="view-home" class="app-view">
+      <h2 class="greeting" id="greeting">Welcome</h2>
+      <p class="sub app-sub" id="greeting-sub"></p>
+
+      <article class="card horoscope-card">
+        <div class="card-head"><span aria-hidden="true">☉</span><h3 data-i18n="dailyTitle">Daily horoscope teaser</h3></div>
+        <p class="card-date" id="horoscope-date"></p>
+        <label class="field-label" for="rashi-select" data-i18n="rashiLabel">Your rashi (moon sign)</label>
+        <select id="rashi-select" class="app-select"></select>
+        <p id="horoscope-text" class="card-text"></p>
+        <p class="fineprint" data-i18n="horoscopeNote">General daily guidance for everyone with this rashi — not a personal kundli reading.</p>
+      </article>
+
+      <article class="card featured-card">
+        <p class="eyebrow" data-i18n="featured">Featured astrologer</p>
+        <div class="astro-row">
+          <div class="avatar" aria-hidden="true">V</div>
+          <div class="astro-meta">
+            <h3>Vaishnav Panicker <span class="online-badge">● <span data-i18n="online">Online</span></span></h3>
+            <p>Palakkad, Kerala · Malayalam · Hindi · English</p>
+            <p>★ 4.9 · <span data-i18n="vedic">Vedic astrology</span> · ₹30/min</p>
+          </div>
+        </div>
+        <div class="btn-row">
+          <button class="btn btn-gold btn-half" type="button" data-chat="Vaishnav Panicker" data-i18n="chat">Chat</button>
+          <button class="btn btn-ghost btn-half" type="button" data-call="Vaishnav Panicker" data-i18n="call">Call</button>
+        </div>
+        <p class="fineprint" data-i18n="demoAstroNote">Demo profile — chat here is a demo, no real astrologer is connected yet.</p>
+      </article>
+
+      <h3 class="section-title" data-i18n="toolsTitle">Kundli, Panchang &amp; Matching</h3>
+      <div class="tool-grid">
+        <button class="tool-card" type="button" data-tool="kundli"><span aria-hidden="true">✦</span><strong data-i18n="kundli">Kundli</strong><small data-i18n="kundliSub">Birth chart</small></button>
+        <button class="tool-card" type="button" data-tool="panchang"><span aria-hidden="true">☾</span><strong data-i18n="panchang">Panchang</strong><small data-i18n="panchangSub">Daily almanac</small></button>
+        <button class="tool-card" type="button" data-tool="matching"><span aria-hidden="true">♡</span><strong data-i18n="matching">Matching</strong><small data-i18n="matchingSub">Compatibility</small></button>
       </div>
-      <img class="logo logo-home" src="icons/icon-512.png" alt="" onerror="this.style.display='none'">
+
+      <div class="privacy-strip">
+        <strong data-i18n="privacyTitle">Privacy promise</strong>
+        <span data-i18n="privacyBody">No app-scanning · No hidden charges · Anonymous chat · Price shown before you pay</span>
+      </div>
     </div>
-    <h2 class="screen-title" id="welcome-title">Welcome</h2>
-    <p class="sub" id="home-sub" data-i18n="opening">Opening your AstroMitra home…</p>
-    <p id="home-offline" class="hint" hidden>You appear to be offline. Reconnect, then tap Retry.</p>
-    <button id="home-retry" class="btn btn-gold" type="button" hidden>Retry</button>
-    <div class="footer-links">
-      <button id="logout-btn" class="link-btn subtle" type="button" data-i18n="logout">Logout</button>
+
+    <div id="view-astrologers" class="app-view" hidden>
+      <h2 class="greeting" data-i18n="astrologers">Astrologers</h2>
+      <p class="sub app-sub" data-i18n="astroSub">Demo profiles with transparent per-minute pricing. No real astrologer is connected yet.</p>
+      <div id="lang-chips" class="chips" role="group" aria-label="Filter by language"></div>
+      <div id="astro-list"></div>
     </div>
+
+    <div id="view-plans" class="app-view" hidden>
+      <h2 class="greeting" data-i18n="plans">Mitra Plans</h2>
+      <p class="sub app-sub" data-i18n="plansSub">One subscription, clear minutes, no hidden charges. Demo checkout — no real payment is taken.</p>
+      <article class="card plan-card"><h3>Mitra Jyoti</h3><p class="price">₹299<small>/month</small></p><p class="card-text">30 <span data-i18n="includedMinutes">included minutes</span> · Chat &amp; call</p><button class="btn btn-gold" type="button" data-plan="Mitra Jyoti|299|30" data-i18n="subscribe">Subscribe (demo)</button></article>
+      <article class="card plan-card plan-popular"><p class="eyebrow" data-i18n="popular">Most popular</p><h3>Mitra Nakshatra</h3><p class="price">₹699<small>/month</small></p><p class="card-text">120 <span data-i18n="includedMinutes">included minutes</span> · Chat &amp; call · Priority queue</p><button class="btn btn-gold" type="button" data-plan="Mitra Nakshatra|699|120" data-i18n="subscribe">Subscribe (demo)</button></article>
+      <article class="card plan-card"><h3>Mitra Rajayoga</h3><p class="price">₹1,299<small>/month</small></p><p class="card-text">300 <span data-i18n="includedMinutes">included minutes</span> · Chat &amp; call · Priority queue</p><button class="btn btn-gold" type="button" data-plan="Mitra Rajayoga|1299|300" data-i18n="subscribe">Subscribe (demo)</button></article>
+      <div class="privacy-strip"><strong data-i18n="privacyTitle">Privacy promise</strong><span data-i18n="privacyBody">No app-scanning · No hidden charges · Anonymous chat · Price shown before you pay</span></div>
+    </div>
+
+    <div id="view-profile" class="app-view" hidden>
+      <h2 class="greeting" data-i18n="profile">Profile</h2>
+      <article class="card">
+        <p class="card-text" id="profile-session"></p>
+        <p class="card-text" id="profile-plan"></p>
+        <p class="card-text"><span data-i18n="versionLabel">App version</span>: <span id="profile-version">0.5.0</span></p>
+      </article>
+      <button id="profile-install" class="btn btn-ghost" type="button" hidden data-i18n="install">Install AstroMitra app</button>
+      <button id="profile-reset" class="btn btn-ghost" type="button" data-i18n="reset">Reset onboarding</button>
+      <button id="logout-btn" class="btn btn-gold" type="button" data-i18n="logout">Logout</button>
+    </div>
+
+    <nav class="bottom-nav" aria-label="Main">
+      <button type="button" data-view="home" class="active"><span aria-hidden="true">⌂</span><span data-i18n="navHome">Home</span></button>
+      <button type="button" data-view="astrologers"><span aria-hidden="true">✦</span><span data-i18n="astrologers">Astrologers</span></button>
+      <button type="button" data-view="plans"><span aria-hidden="true">♛</span><span data-i18n="plans">Mitra Plans</span></button>
+      <button type="button" data-view="profile"><span aria-hidden="true">☺</span><span data-i18n="profile">Profile</span></button>
+    </nav>
   </section>
 </main>
 
@@ -187,6 +253,30 @@
   </div>
 </div>
 
+
+<!-- Demo sheet: checkout / tools / call — everything stays inside the PWA -->
+<div id="sheet-overlay" class="overlay" hidden role="dialog" aria-modal="true" aria-labelledby="sheet-title">
+  <div class="popup sheet">
+    <button id="sheet-close" class="sheet-close" type="button" aria-label="Close">✕</button>
+    <h2 id="sheet-title"></h2>
+    <div id="sheet-body" class="sheet-body"></div>
+  </div>
+</div>
+
+<!-- Demo chat -->
+<div id="chat-overlay" class="chat-overlay" hidden role="dialog" aria-modal="true" aria-labelledby="chat-title">
+  <div class="chat-box">
+    <header class="chat-head">
+      <button id="chat-back" class="link-btn" type="button">‹ <span data-i18n="back">Back</span></button>
+      <div><strong id="chat-title">Chat</strong><small data-i18n="demoChatNote">Demo chat — no real astrologer is connected yet.</small></div>
+    </header>
+    <div id="chat-messages" class="chat-messages" aria-live="polite"></div>
+    <form id="chat-form" class="chat-form">
+      <input id="chat-input" type="text" autocomplete="off" maxlength="300" placeholder="Type your question…">
+      <button class="btn btn-gold chat-send" type="submit" data-i18n="send">Send</button>
+    </form>
+  </div>
+</div>
 <script src="app.js"></script>
 </body>
 </html>
