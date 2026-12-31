@@ -21,20 +21,27 @@ app, and the update applies instantly. **No new APK, no reinstall.**
   says plainly that no SMS is sent and shows the demo OTP 123456 (tap to autofill). Session
   is stored in `localStorage astromitra.session`. Wire a real provider
   (MSG91/Twilio/Firebase + DLT) before production launch.
-- **Home lives inside this PWA** (v0.5.0): header with EN/HI/ML language
-  selector, greeting, date-based general daily horoscope teaser (labelled
-  general, not a personal kundli), featured astrologer Vaishnav Panicker
-  (Palakkad, Kerala) plus a demo astrologer list with language filter
-  chips, ratings, online badges and transparent ₹/min pricing, Chat
-  (in-PWA demo chat with general replies) / Call (demo sheet — no real
-  call), Mitra Plans ₹299/₹699/₹1,299 with demo checkout (no real
-  payment), Kundli/Panchang/Matching entry cards (honest demo sheets —
-  the full Lahiri engine is coming to the PWA; no calculation is faked),
-  privacy promise strip, and bottom navigation (Home / Astrologers /
-  Plans / Profile; Profile shows session, demo plan, install, reset
-  onboarding, logout, version). There is **no external redirect after
-  login** and no external demo link anywhere.
-- `manifest.webmanifest` — installable (standalone, theme `#0B1026`).
+- **Home lives inside this PWA** (v0.6.0 UI = the original AstroMitra app
+  design: deep midnight + gold foil, Playfair Display headings, Manrope
+  body, glassy cards, rotating zodiac wheel + nakshatra ring, twinkling
+  stars, orbiting planets, seamless full-viewport backdrop, fixed
+  midnight bottom nav): sticky header with EN/HI/ML language pill,
+  midnight hero ("One plan. Every answer."), Mitra Plans
+  ₹299/₹699/₹1,299 cards with demo checkout (no real payment), featured
+  astrologer Vaishnav Panicker (Palakkad, Kerala) lux panel, privacy
+  trust card, search + topic chips, Kundli/Matching/Horoscope/Panchang/
+  Tarot/Numerology tiles (honest demo sheets — the full Lahiri engine is
+  coming to the PWA; no calculation is faked), live astrologers,
+  date-based general daily horoscope teaser with rashi sign grid
+  (labelled general, not a personal kundli), top astrologers, and an
+  Astrologers tab with search + topic/language filters, ratings, online
+  badges and transparent pricing. Chat is an in-PWA demo chat with
+  general replies; Call opens a demo sheet — no real call. Bottom
+  navigation (Home / Astrologers / Mitra Plans / Profile; Profile shows
+  session, demo plan, install, reset onboarding, logout, version).
+  There is **no external redirect after login** and no external demo
+  link anywhere.
+- `manifest.webmanifest` — installable (standalone, theme `#060312`).
 - `sw.js` — service worker: caches the shell for offline launch,
   network-first navigations, `version.json` is never cached.
 - `version.json` — `{version, notes}`, the update signal.
@@ -61,7 +68,7 @@ app, and the update applies instantly. **No new APK, no reinstall.**
 
 1. Edit the shell/app files.
 2. Bump `version` + `notes` in `pwa/version.json`.
-3. Bump `CACHE_NAME` in `pwa/sw.js` to match (e.g. `astromitra-shell-v0.5.0`).
+3. Bump `CACHE_NAME` in `pwa/sw.js` to match (e.g. `astromitra-shell-v0.6.0`).
 4. Push to `main`. GitHub Actions redeploys the PWA to GitHub Pages.
 5. Every installed PWA **and** every Android APK user gets the popup on
    next open. Nobody reinstalls anything.

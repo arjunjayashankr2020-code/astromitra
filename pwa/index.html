@@ -5,7 +5,7 @@
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
 <title>AstroMitra</title>
 <meta name="description" content="AstroMitra — pan-India, multilingual, privacy-first astrology. No app-scanning, no hidden charges.">
-<meta name="theme-color" content="#0B1026">
+<meta name="theme-color" content="#060312">
 <link rel="manifest" href="manifest.webmanifest">
 <link rel="icon" href="icons/icon-192.png" type="image/png">
 <link rel="apple-touch-icon" href="icons/icon-192.png">
@@ -13,44 +13,65 @@
 <meta name="apple-mobile-web-app-capable" content="yes">
 <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
 <meta name="apple-mobile-web-app-title" content="AstroMitra">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Cormorant+Garamond:ital,wght@0,500;0,600;0,700;1,500;1,600&family=Playfair+Display:ital,wght@0,500;0,600;0,700;0,800;1,500;1,600&family=Manrope:wght@400;500;600;700;800&display=swap" rel="stylesheet">
 <link rel="stylesheet" href="styles.css">
 </head>
 <body>
-<main class="shell">
-  <div class="stars" aria-hidden="true"></div>
-  <div class="stars stars-2" aria-hidden="true"></div>
+<!-- Seamless full-viewport midnight backdrop (fixed, never bands) -->
+<div class="bg" aria-hidden="true"><div class="bg-stars" data-stars></div></div>
 
-  <!-- 1. Splash: luxury logo animation, ~1.8s, tap to skip -->
-  <section id="screen-splash" class="screen" aria-label="AstroMitra splash screen">
-    <div class="ring-wrap" aria-hidden="true">
-      <div class="zodiac-ring">
-        <span style="transform:rotate(0deg) translateY(-104px)">♈</span>
-        <span style="transform:rotate(30deg) translateY(-104px)">♉</span>
-        <span style="transform:rotate(60deg) translateY(-104px)">♊</span>
-        <span style="transform:rotate(90deg) translateY(-104px)">♋</span>
-        <span style="transform:rotate(120deg) translateY(-104px)">♌</span>
-        <span style="transform:rotate(150deg) translateY(-104px)">♍</span>
-        <span style="transform:rotate(180deg) translateY(-104px)">♎</span>
-        <span style="transform:rotate(210deg) translateY(-104px)">♏</span>
-        <span style="transform:rotate(240deg) translateY(-104px)">♐</span>
-        <span style="transform:rotate(270deg) translateY(-104px)">♑</span>
-        <span style="transform:rotate(300deg) translateY(-104px)">♒</span>
-        <span style="transform:rotate(330deg) translateY(-104px)">♓</span>
+<!-- Consistent gold line-icon set (Lucide-style, stroke 1.8) -->
+<svg width="0" height="0" style="position:absolute" aria-hidden="true">
+  <symbol id="i-globe" viewBox="0 0 24 24"><circle cx="12" cy="12" r="9"/><path d="M3 12h18M12 3a15 15 0 0 1 0 18M12 3a15 15 0 0 0 0 18"/></symbol>
+  <symbol id="i-shield" viewBox="0 0 24 24"><path d="M12 3l7 3v5c0 4.5-3 8.5-7 10-4-1.5-7-5.5-7-10V6l7-3z"/><path d="M9 12l2 2 4-4"/></symbol>
+  <symbol id="i-home" viewBox="0 0 24 24"><path d="M4 11l8-7 8 7"/><path d="M6 9.5V20h12V9.5"/><path d="M10 20v-5h4v5"/></symbol>
+  <symbol id="i-chat" viewBox="0 0 24 24"><path d="M21 12a8 8 0 0 1-8 8H4l2.3-2.9A8 8 0 1 1 21 12z"/><path d="M8.5 11h.01M12 11h.01M15.5 11h.01"/></symbol>
+  <symbol id="i-crown" viewBox="0 0 24 24"><path d="M4 18h16M4 18l-1-9 5 4 4-7 4 7 5-4-1 9z"/></symbol>
+  <symbol id="i-user" viewBox="0 0 24 24"><circle cx="12" cy="8" r="4"/><path d="M4.5 20c1.5-3.5 4.5-5 7.5-5s6 1.5 7.5 5"/></symbol>
+  <symbol id="i-sun" viewBox="0 0 24 24"><circle cx="12" cy="12" r="4"/><path d="M12 2v2M12 20v2M2 12h2M20 12h2M4.5 4.5l1.4 1.4M18.1 18.1l1.4 1.4M19.5 4.5l-1.4 1.4M5.9 18.1l-1.4 1.4"/></symbol>
+  <symbol id="i-moon" viewBox="0 0 24 24"><path d="M20 14.5A8.5 8.5 0 1 1 9.5 4a7 7 0 0 0 10.5 10.5z"/></symbol>
+  <symbol id="i-heart" viewBox="0 0 24 24"><path d="M12 20.5S4 15.5 4 9.8A4.6 4.6 0 0 1 12 6a4.6 4.6 0 0 1 8 3.8c0 5.7-8 10.7-8 10.7z"/></symbol>
+  <symbol id="i-scroll" viewBox="0 0 24 24"><path d="M8 4h11v13a3 3 0 0 1-3 3H8z"/><path d="M8 4a3 3 0 0 0-3 3v1h3M8 20a3 3 0 0 1-3-3v-1h3"/><path d="M11 9h5M11 13h5"/></symbol>
+  <symbol id="i-calendar" viewBox="0 0 24 24"><rect x="4" y="6" width="16" height="14" rx="2"/><path d="M4 10h16M8 4v4M16 4v4"/></symbol>
+  <symbol id="i-layers" viewBox="0 0 24 24"><path d="M12 4l9 5-9 5-9-5 9-5z"/><path d="M3 14l9 5 9-5"/></symbol>
+  <symbol id="i-hash" viewBox="0 0 24 24"><path d="M9 4L7 20M17 4l-2 16M4 9h17M3 15h17"/></symbol>
+  <symbol id="i-gem" viewBox="0 0 24 24"><path d="M7 4h10l3 5-8 11L4 9l3-5z"/><path d="M4 9h16M12 20L8.5 9 12 4l3.5 5L12 20"/></symbol>
+  <symbol id="i-star" viewBox="0 0 24 24"><path d="M12 3.5l2.6 5.3 5.9.9-4.3 4.1 1 5.8-5.2-2.7-5.2 2.7 1-5.8L3.5 9.7l5.9-.9L12 3.5z"/></symbol>
+  <symbol id="i-phone" viewBox="0 0 24 24"><path d="M5 4h4l2 5-2.5 1.5a12 12 0 0 0 5 5L15 13l5 2v4a2 2 0 0 1-2 2A16 16 0 0 1 3 6a2 2 0 0 1 2-2z"/></symbol>
+  <symbol id="i-sparkle" viewBox="0 0 24 24"><path d="M12 3l1.8 5.2L19 10l-5.2 1.8L12 17l-1.8-5.2L5 10l5.2-1.8L12 3z"/><path d="M19 15l.8 2.2L22 18l-2.2.8L19 21l-.8-2.2L16 18l2.2-.8L19 15z"/></symbol>
+  <symbol id="i-check" viewBox="0 0 24 24"><path d="M4.5 12.5l5 5L19.5 7"/></symbol>
+  <symbol id="i-search" viewBox="0 0 24 24"><circle cx="11" cy="11" r="7"/><path d="M20 20l-3.8-3.8"/></symbol>
+  <symbol id="i-eyeoff" viewBox="0 0 24 24"><path d="M4 4l16 16"/><path d="M10.6 6.2A9.5 9.5 0 0 1 12 6c5 0 8.5 4.5 9.5 6a13.6 13.6 0 0 1-3 3.4M6.6 8.6A13.4 13.4 0 0 0 2.5 12c1 1.5 4.5 6 9.5 6 1.4 0 2.7-.4 3.9-1"/><path d="M9.9 9.9a3 3 0 0 0 4.2 4.2"/></symbol>
+  <symbol id="i-verified" viewBox="0 0 24 24"><circle cx="12" cy="12" r="8.5"/><path d="M8.8 12.4l2.2 2.2 4.2-4.4"/></symbol>
+  <symbol id="i-lock" viewBox="0 0 24 24"><rect x="5" y="11" width="14" height="9" rx="2"/><path d="M8 11V8a4 4 0 0 1 8 0v3"/></symbol>
+  <symbol id="i-trash" viewBox="0 0 24 24"><path d="M4 7h16M9 7V4h6v3M6 7l1 13h10l1-13"/></symbol>
+</svg>
+
+<main class="shell">
+
+  <!-- 1. Splash -->
+  <section id="screen-splash" class="screen auth-screen" aria-label="AstroMitra splash screen">
+    <div class="auth-center">
+      <div class="ring-wrap" aria-hidden="true">
+        <div class="zodiac" data-zodiac></div>
+        <img class="logo logo-glow" src="icons/icon-512.png" alt=""
+             onerror="this.style.display='none';document.getElementById('logo-fallback').style.display='flex'">
+        <div id="logo-fallback" class="logo-fallback" aria-hidden="true">A</div>
       </div>
-      <img class="logo" src="icons/icon-512.png" alt="AstroMitra logo"
-           onerror="this.style.display='none';document.getElementById('logo-fallback').style.display='flex'">
-      <div id="logo-fallback" class="logo-fallback" aria-hidden="true">A</div>
+      <h1 class="gold-text splash-title">AstroMitra</h1>
+      <p class="tagline" data-i18n="tagline">Talk to India's trusted astrologers</p>
+      <div class="gold-rule splash-rule" aria-hidden="true"></div>
+      <div class="splash-bar" aria-hidden="true"><span></span></div>
     </div>
-    <h1 class="shimmer">AstroMitra</h1>
-    <p class="tagline" data-i18n="tagline">Your trusted friend in the stars</p>
-    <div class="splash-bar" aria-hidden="true"><span></span></div>
   </section>
 
-  <!-- 2. Onboarding: first run only, 3 swipeable slides -->
-  <section id="screen-onboarding" class="screen" hidden aria-label="Welcome to AstroMitra">
+  <!-- 2. Onboarding (first run) -->
+  <section id="screen-onboarding" class="screen auth-screen" hidden aria-label="Welcome to AstroMitra">
     <div class="top-row">
-      <label class="lang-picker">
-        <span aria-hidden="true">🌐</span>
+      <label class="lang-pill">
+        <svg class="ic" aria-hidden="true"><use href="#i-globe"/></svg>
         <select id="lang-select" aria-label="Language">
           <option value="en">English</option>
           <option value="hi">हिन्दी</option>
@@ -62,203 +83,479 @@
     <div id="onb-viewport" class="onb-viewport">
       <div id="onb-track" class="onb-track">
         <article class="slide">
-          <div class="slide-icon" aria-hidden="true">✦</div>
+          <div class="slide-medallion" aria-hidden="true">
+            <div class="zodiac zodiac-mini" data-zodiac></div>
+            <span class="slide-ic"><svg class="ic ic-lg"><use href="#i-sparkle"/></svg></span>
+          </div>
           <h2 data-i18n="s1t">Precise astrology, calculated — not guessed</h2>
+          <div class="gold-rule slide-rule" aria-hidden="true"></div>
           <p data-i18n="s1b">A deterministic Lahiri-sidereal ephemeris engine: graha longitudes, lagna, dasha and panchang, computed exactly for your birth moment.</p>
         </article>
         <article class="slide">
-          <div class="slide-icon" aria-hidden="true">♡</div>
+          <div class="slide-medallion" aria-hidden="true">
+            <div class="zodiac zodiac-mini" data-zodiac></div>
+            <span class="slide-ic"><svg class="ic ic-lg"><use href="#i-shield"/></svg></span>
+          </div>
           <h2 data-i18n="s2t">Privacy-first, always</h2>
+          <div class="gold-rule slide-rule" aria-hidden="true"></div>
           <p data-i18n="s2b">No app-scanning. No hidden charges. Anonymous chat and full price transparency — you see every rupee before you pay.</p>
         </article>
         <article class="slide">
-          <div class="slide-icon" aria-hidden="true">☾</div>
+          <div class="slide-medallion" aria-hidden="true">
+            <div class="zodiac zodiac-mini" data-zodiac></div>
+            <span class="slide-ic"><svg class="ic ic-lg"><use href="#i-moon"/></svg></span>
+          </div>
           <h2 data-i18n="s3t">One subscription, 10 Indian languages</h2>
+          <div class="gold-rule slide-rule" aria-hidden="true"></div>
           <p data-i18n="s3b">Mitra Jyoti ₹299 · Mitra Nakshatra ₹699 · Mitra Rajayoga ₹1,299 per month — in English, Hindi, Malayalam and 7 more languages.</p>
         </article>
       </div>
     </div>
-    <div id="onb-dots" class="dots" aria-hidden="true">
-      <span class="dot active"></span><span class="dot"></span><span class="dot"></span>
+    <div class="auth-foot">
+      <div id="onb-dots" class="dots" aria-hidden="true">
+        <span class="dot active"></span><span class="dot"></span><span class="dot"></span>
+      </div>
+      <button id="onb-next" class="btn btn-gold" type="button" data-i18n="next">Next</button>
     </div>
-    <button id="onb-next" class="btn btn-gold" type="button" data-i18n="next">Next</button>
   </section>
 
-  <!-- 3a. Login with mobile number -->
-  <section id="screen-login" class="screen" hidden aria-label="Login with mobile number">
+  <!-- 3a. Login -->
+  <section id="screen-login" class="screen auth-screen" hidden aria-label="Login with mobile number">
     <div class="top-row">
-      <label class="lang-picker">
-        <span aria-hidden="true">🌐</span>
+      <label class="lang-pill">
+        <svg class="ic" aria-hidden="true"><use href="#i-globe"/></svg>
         <select id="lang-select-login" aria-label="Language">
           <option value="en">English</option>
           <option value="hi">हिन्दी</option>
           <option value="ml">മലയാളം</option>
         </select>
       </label>
-      <span></span>
+      <span class="demo-badge" data-i18n="demoMode">Demo mode</span>
     </div>
-    <img class="logo logo-small" src="icons/icon-512.png" alt="" aria-hidden="true"
-         onerror="this.style.display='none'">
-    <h2 class="screen-title" data-i18n="loginTitle">Login with mobile number</h2>
-    <p class="sub" data-i18n="loginSub">Enter your 10-digit mobile number to continue.</p>
-    <form id="login-form" novalidate>
-      <label class="field-label" for="phone-input" data-i18n="phoneLabel">Mobile number</label>
-      <div class="phone-row">
-        <span class="prefix" aria-hidden="true">+91</span>
-        <input id="phone-input" type="tel" inputmode="numeric" autocomplete="tel-national"
-               maxlength="13" placeholder="98765 43210" aria-describedby="phone-error">
+    <div class="auth-center auth-center-left">
+      <div class="brand-row">
+        <span class="logo-orbit" aria-hidden="true">
+          <img class="logo logo-small logo-glow" src="icons/icon-512.png" alt="" onerror="this.style.display='none'">
+        </span>
+        <span class="brand-text">
+          <span class="gold-text brand-name">AstroMitra</span>
+          <span class="tagline tagline-sm" data-i18n="tagline">Talk to India's trusted astrologers</span>
+        </span>
       </div>
-      <p id="phone-error" class="error" role="alert" hidden></p>
-      <button id="send-otp" class="btn btn-gold" type="submit" data-i18n="sendOtp">Send OTP</button>
-    </form>
-    <p class="demo-note" data-i18n="demoNote">Demo mode: no SMS provider is connected yet, so no real SMS is sent. On the next screen, enter any 6 digits.</p>
-    <button id="guest-btn" class="btn btn-ghost" type="button" data-i18n="guest">Continue as guest</button>
-    <p class="terms" data-i18n="terms">By continuing, you agree to our Terms of Service and Privacy Policy.</p>
-    <p id="offline-hint" class="hint" hidden>You appear to be offline. AstroMitra needs internet to open.</p>
-    <div class="footer-links">
+      <h2 class="screen-title" data-i18n="loginTitle">Login with mobile number</h2>
+      <p class="sub" data-i18n="loginSub">Enter your 10-digit mobile number to continue.</p>
+      <form id="login-form" novalidate>
+        <label class="field-label" for="phone-input" data-i18n="phoneLabel">Mobile number</label>
+        <div class="phone-row">
+          <span class="prefix" aria-hidden="true">+91</span>
+          <input id="phone-input" type="tel" inputmode="numeric" autocomplete="tel-national"
+                 maxlength="13" placeholder="10-digit mobile number" aria-describedby="phone-error">
+        </div>
+        <p id="phone-error" class="error" role="alert" hidden></p>
+        <button id="send-otp" class="btn btn-gold" type="submit" data-i18n="sendOtp">Send OTP</button>
+      </form>
+      <p class="demo-note">
+        <svg class="ic" aria-hidden="true"><use href="#i-lock"/></svg>
+        <span data-i18n="demoNote">Demo mode: no SMS provider is connected yet, so no real SMS is sent. Your demo OTP on the next screen is 123456.</span>
+      </p>
+      <button id="guest-btn" class="btn btn-glass" type="button" data-i18n="guest">Continue as guest</button>
+      <p id="offline-hint" class="hint" hidden>You appear to be offline. AstroMitra needs internet to open.</p>
+    </div>
+    <div class="auth-foot auth-foot-center">
       <button id="install-btn" class="link-btn" type="button" hidden data-i18n="install">Install AstroMitra app</button>
       <span id="ios-hint" class="hint" hidden>To install on iPhone/iPad: tap <strong>Share</strong>, then <strong>Add to Home Screen</strong>.</span>
-      <button id="reset-btn" class="link-btn subtle" type="button" data-i18n="reset">Reset onboarding</button>
+      <p class="terms" data-i18n="terms">By continuing, you agree to our Terms of Service and Privacy Policy.</p>
     </div>
-    <p class="version">Shell version <span id="shell-version">…</span></p>
   </section>
 
   <!-- 3b. OTP -->
-  <section id="screen-otp" class="screen" hidden aria-label="Enter OTP">
-    <img class="logo logo-small" src="icons/icon-512.png" alt="" aria-hidden="true"
-         onerror="this.style.display='none'">
-    <h2 class="screen-title" data-i18n="otpTitle">Enter OTP</h2>
-    <p class="sub" id="otp-sub">Demo mode: no SMS was sent.</p>
-    <button type="button" id="demo-otp-banner" class="demo-otp-banner" aria-label="Demo OTP 123456, tap to autofill">Your demo OTP is <strong>123456</strong><span>Tap to autofill</span></button>
-    <form id="otp-form" novalidate>
-      <div class="otp-row" id="otp-row">
-        <input class="otp-box" type="text" inputmode="numeric" autocomplete="one-time-code" maxlength="1" aria-label="OTP digit 1">
-        <input class="otp-box" type="text" inputmode="numeric" maxlength="1" aria-label="OTP digit 2">
-        <input class="otp-box" type="text" inputmode="numeric" maxlength="1" aria-label="OTP digit 3">
-        <input class="otp-box" type="text" inputmode="numeric" maxlength="1" aria-label="OTP digit 4">
-        <input class="otp-box" type="text" inputmode="numeric" maxlength="1" aria-label="OTP digit 5">
-        <input class="otp-box" type="text" inputmode="numeric" maxlength="1" aria-label="OTP digit 6">
+  <section id="screen-otp" class="screen auth-screen" hidden aria-label="Enter OTP">
+    <div class="top-row">
+      <button id="change-number" class="link-btn" type="button">‹ <span data-i18n="changeNumber">Change number</span></button>
+      <span class="demo-badge" data-i18n="demoMode">Demo mode</span>
+    </div>
+    <div class="auth-center auth-center-left">
+      <img class="logo logo-small logo-glow" src="icons/icon-512.png" alt="" aria-hidden="true" onerror="this.style.display='none'">
+      <h2 class="screen-title" data-i18n="otpTitle">Enter OTP</h2>
+      <p class="sub" id="otp-sub">Demo mode: no SMS was sent.</p>
+      <button type="button" id="demo-otp-banner" class="demo-otp-banner" aria-label="Demo OTP 123456, tap to autofill">
+        <span data-i18n="demoOtpLabel">Your demo OTP is</span>
+        <strong>123456</strong>
+        <span class="demo-otp-tap" data-i18n="tapAutofill">Tap to autofill</span>
+      </button>
+      <form id="otp-form" novalidate>
+        <div class="otp-row" id="otp-row">
+          <input class="otp-box" type="text" inputmode="numeric" autocomplete="one-time-code" maxlength="1" aria-label="OTP digit 1">
+          <input class="otp-box" type="text" inputmode="numeric" maxlength="1" aria-label="OTP digit 2">
+          <input class="otp-box" type="text" inputmode="numeric" maxlength="1" aria-label="OTP digit 3">
+          <input class="otp-box" type="text" inputmode="numeric" maxlength="1" aria-label="OTP digit 4">
+          <input class="otp-box" type="text" inputmode="numeric" maxlength="1" aria-label="OTP digit 5">
+          <input class="otp-box" type="text" inputmode="numeric" maxlength="1" aria-label="OTP digit 6">
+        </div>
+        <p id="otp-error" class="error" role="alert" hidden></p>
+        <button id="verify-otp" class="btn btn-gold" type="submit" data-i18n="verify">Verify &amp; continue</button>
+      </form>
+      <div class="otp-links">
+        <button id="resend-btn" class="link-btn" type="button" disabled></button>
       </div>
-      <p id="otp-error" class="error" role="alert" hidden></p>
-      <button id="verify-otp" class="btn btn-gold" type="submit" data-i18n="verify">Verify &amp; continue</button>
-    </form>
-    <div class="footer-links">
-      <button id="resend-btn" class="link-btn" type="button" disabled></button>
-      <button id="change-number" class="link-btn subtle" type="button" data-i18n="changeNumber">Change number</button>
+    </div>
+    <div class="auth-foot auth-foot-center">
+      <p class="terms" data-i18n="terms">By continuing, you agree to our Terms of Service and Privacy Policy.</p>
     </div>
   </section>
 
-  <!-- 4. Home: the full AstroMitra home lives INSIDE this PWA.
-       No external redirect after login. Returning users: splash -> here. -->
+  <!-- 4. App: home / astrologers / plans / profile, all inside the PWA -->
   <section id="screen-home" class="screen app-screen" hidden aria-label="AstroMitra home">
     <header class="app-header">
-      <div class="brand"><img class="brand-logo" src="icons/icon-512.png" alt="" onerror="this.style.display='none'"><div><strong>AstroMitra</strong><small data-i18n="tagline">Your trusted friend in the stars</small></div></div>
-      <label class="lang-picker"><span aria-hidden="true">🌐</span>
-        <select id="lang-select-home" aria-label="Language">
-          <option value="en">EN</option><option value="hi">हिन्दी</option><option value="ml">മലയാളം</option>
-        </select></label>
+      <button type="button" class="brand" data-goto="home" aria-label="AstroMitra home">
+        <img class="brand-logo" src="icons/icon-512.png" alt="" onerror="this.style.display='none'">
+        <span class="brand-text">
+          <span class="brand-name-sm">Astro<span class="gold">Mitra</span></span>
+          <span class="brand-tag" data-i18n="tagline">Talk to India's trusted astrologers</span>
+        </span>
+      </button>
+      <div class="header-actions">
+        <label class="lang-pill lang-pill-dark">
+          <svg class="ic" aria-hidden="true"><use href="#i-globe"/></svg>
+          <select id="lang-select-home" aria-label="Language">
+            <option value="en">English</option>
+            <option value="hi">हिन्दी</option>
+            <option value="ml">മലയാളം</option>
+          </select>
+        </label>
+        <button type="button" class="btn btn-gold btn-pill-sm" data-goto="plans">
+          <svg class="ic" aria-hidden="true"><use href="#i-crown"/></svg>
+          <span data-i18n="plansShort">Plans</span>
+        </button>
+        <button type="button" class="icon-btn" id="privacy-btn" aria-label="Privacy">
+          <svg class="ic" aria-hidden="true"><use href="#i-shield"/></svg>
+        </button>
+      </div>
     </header>
 
+    <!-- HOME -->
     <div id="view-home" class="app-view">
-      <h2 class="greeting" id="greeting">Welcome</h2>
-      <p class="sub app-sub" id="greeting-sub"></p>
+      <p class="greeting-line"><span id="greeting">Welcome</span><span class="greeting-sub" id="greeting-sub"></span></p>
 
-      <article class="card horoscope-card">
-        <div class="card-head"><span aria-hidden="true">☉</span><h3 data-i18n="dailyTitle">Daily horoscope teaser</h3></div>
-        <p class="card-date" id="horoscope-date"></p>
-        <label class="field-label" for="rashi-select" data-i18n="rashiLabel">Your rashi (moon sign)</label>
-        <select id="rashi-select" class="app-select"></select>
-        <p id="horoscope-text" class="card-text"></p>
-        <p class="fineprint" data-i18n="horoscopeNote">General daily guidance for everyone with this rashi — not a personal kundli reading.</p>
-      </article>
-
-      <article class="card featured-card">
-        <p class="eyebrow" data-i18n="featured">Featured astrologer</p>
-        <div class="astro-row">
-          <div class="avatar" aria-hidden="true">V</div>
-          <div class="astro-meta">
-            <h3>Vaishnav Panicker <span class="online-badge">● <span data-i18n="online">Online</span></span></h3>
-            <p>Palakkad, Kerala · Malayalam · Hindi · English</p>
-            <p>★ 4.9 · <span data-i18n="vedic">Vedic astrology</span> · ₹30/min</p>
+      <!-- Hero: midnight lux panel, rotating zodiac wheel, starfield -->
+      <section class="lux-panel hero rise">
+        <div class="panel-stars" data-stars aria-hidden="true"></div>
+        <div class="zodiac zodiac-hero" data-zodiac aria-hidden="true"></div>
+        <span class="float-glyph float-slow" aria-hidden="true">☉</span>
+        <span class="float-glyph float-glyph-2 float-slower" aria-hidden="true">♀</span>
+        <div class="panel-inner">
+          <div class="brand-row">
+            <img class="logo logo-hero logo-glow" src="icons/icon-512.png" alt="" onerror="this.style.display='none'">
+            <span class="brand-text">
+              <span class="gold-text brand-name">AstroMitra</span>
+              <span class="tagline tagline-sm tagline-ivory" data-i18n="tagline">Talk to India's trusted astrologers</span>
+            </span>
+          </div>
+          <h2 class="gold-text hero-title" id="hero-title" data-i18n="plansTitle">One plan. Every answer.</h2>
+          <div class="gold-rule hero-rule" aria-hidden="true"></div>
+          <p class="hero-sub" id="hero-sub" data-i18n="plansSub">Chat &amp; call minutes included every month — no per-minute meter running.</p>
+          <p class="free-pill" id="free-pill">
+            <svg class="ic" aria-hidden="true"><use href="#i-sparkle"/></svg>
+            <span><span data-i18n="freeFirst">First chat/call FREE</span> · <span data-i18n="freeFirstSub">5 minutes free with any astrologer · No card needed</span></span>
+          </p>
+          <div class="hero-actions">
+            <button type="button" class="btn btn-gold btn-inline" data-goto="astrologers">
+              <svg class="ic" aria-hidden="true"><use href="#i-chat"/></svg><span data-i18n="talkNow">Talk now</span>
+            </button>
+            <button type="button" class="btn btn-glass btn-inline" data-goto="plans">
+              <svg class="ic" aria-hidden="true"><use href="#i-crown"/></svg><span data-i18n="viewPlans">View plans</span>
+            </button>
+          </div>
+          <dl class="hero-stats">
+            <div><dt><svg class="ic" aria-hidden="true"><use href="#i-verified"/></svg></dt>
+              <dd><b id="stat-astros">18</b> <span data-i18n="astrologers">Astrologers</span></dd></div>
+            <div><dt><span class="online-dot" aria-hidden="true"></span></dt>
+              <dd><b id="stat-online">15</b> <span data-i18n="online">Online</span></dd></div>
+            <div><dt><svg class="ic" aria-hidden="true"><use href="#i-globe"/></svg></dt>
+              <dd><b>10</b> <span data-i18n="languages">Languages</span></dd></div>
+          </dl>
+          <div class="hero-langs" role="group" aria-label="Language">
+            <button type="button" class="lang-chip" data-lang="en">English</button>
+            <button type="button" class="lang-chip" data-lang="hi">हिन्दी</button>
+            <button type="button" class="lang-chip" data-lang="ml">മലയാളം</button>
+            <span class="hero-langs-note" data-i18n="moreLangs">+ 7 more Indian languages</span>
           </div>
         </div>
-        <div class="btn-row">
-          <button class="btn btn-gold btn-half" type="button" data-chat="Vaishnav Panicker" data-i18n="chat">Chat</button>
-          <button class="btn btn-ghost btn-half" type="button" data-call="Vaishnav Panicker" data-i18n="call">Call</button>
+      </section>
+
+      <!-- Mitra Plans -->
+      <div class="section-head rise" style="animation-delay:60ms">
+        <div><h3 class="section-title" data-i18n="plans">Mitra Plans</h3><div class="gold-rule section-rule" aria-hidden="true"></div></div>
+        <button type="button" class="section-action" data-goto="plans"><span data-i18n="comparePlans">Compare plans</span> →</button>
+      </div>
+      <div id="home-plans" class="plans-stack"></div>
+
+      <!-- Featured astrologer -->
+      <section class="lux-panel featured rise" style="animation-delay:90ms" aria-label="Featured astrologer: Vaishnav Panicker">
+        <div class="panel-stars" data-stars aria-hidden="true"></div>
+        <div class="zodiac zodiac-featured" data-zodiac aria-hidden="true"></div>
+        <span class="float-glyph float-slow" aria-hidden="true">♃</span>
+        <span class="float-glyph float-glyph-2 float-slower" aria-hidden="true">♄</span>
+        <div class="panel-inner">
+          <p class="badge-gold"><svg class="ic ic-sm" aria-hidden="true"><use href="#i-sparkle"/></svg><span data-i18n="featured">Featured astrologer</span></p>
+          <p class="featured-sub" data-i18n="featuredSub">Our most-loved guide, live now</p>
+          <div class="featured-main">
+            <span class="avatar-orbit" aria-hidden="true">
+              <span class="avatar avatar-lg" style="background:linear-gradient(135deg,#8a6a1c,var(--ink))">VP</span>
+              <span class="online-dot online-dot-lg"></span>
+            </span>
+            <div class="featured-meta">
+              <h3 class="gold-text featured-name">Vaishnav Panicker</h3>
+              <p class="featured-line">
+                <svg class="ic ic-sm gold" aria-hidden="true"><use href="#i-verified"/></svg>
+                <span>Vedic, KP Astrology · Palakkad, Kerala · 18 <span data-i18n="yearsExp">yrs exp</span></span>
+              </p>
+              <p class="featured-line rating-line">
+                <span class="stars-row" aria-hidden="true">★★★★★</span>
+                <b>4.98</b>
+                <span class="dim-lav">78.4k <span data-i18n="orders">orders</span></span>
+                <span class="online-text"><span class="online-dot pulse" aria-hidden="true"></span><span data-i18n="online">Online</span></span>
+              </p>
+              <p class="featured-about">Featured Vedic astrologer from Palakkad, Kerala, rooted in Kerala's jyotisham tradition. Known for precise dasha-based career and marriage timing predictions, in Malayalam, Hindi and English.</p>
+              <p class="chip-row">
+                <span class="mini-chip">മലയാളം</span><span class="mini-chip">हिन्दी</span><span class="mini-chip">English</span>
+                <span class="mini-chip mini-chip-gold" data-i18n="topicCareer">Career</span>
+                <span class="mini-chip mini-chip-gold" data-i18n="topicMarriage">Marriage</span>
+                <span class="mini-chip mini-chip-gold" data-i18n="topicFinance">Finance</span>
+              </p>
+            </div>
+          </div>
+          <div class="featured-foot">
+            <div class="price-block">
+              <span class="gold-text price-big"><span data-i18n="inPlansFrom">In plans from</span> ₹299<span data-i18n="perMonth">/month</span></span>
+              <span class="price-note" data-i18n="priorityVaishnav">Priority access to Vaishnav Panicker</span>
+            </div>
+            <button type="button" class="icon-btn icon-btn-lg fav-btn" data-fav="Vaishnav Panicker" aria-label="Favourite Vaishnav Panicker" aria-pressed="false">
+              <svg class="ic" aria-hidden="true"><use href="#i-heart"/></svg>
+            </button>
+            <button type="button" class="btn btn-outline btn-inline" data-chat="Vaishnav Panicker">
+              <svg class="ic" aria-hidden="true"><use href="#i-chat"/></svg><span data-i18n="chat">Chat</span>
+            </button>
+            <button type="button" class="btn btn-gold btn-inline" data-call="Vaishnav Panicker">
+              <svg class="ic" aria-hidden="true"><use href="#i-phone"/></svg><span data-i18n="call">Call</span>
+            </button>
+          </div>
+          <p class="fineprint fineprint-lav" data-i18n="demoAstroNote">Demo profile — chat here is a demo, no real astrologer is connected yet.</p>
         </div>
-        <p class="fineprint" data-i18n="demoAstroNote">Demo profile — chat here is a demo, no real astrologer is connected yet.</p>
+      </section>
+
+      <!-- Privacy trust promise -->
+      <button type="button" class="privacy-card rise" id="privacy-card" style="animation-delay:160ms">
+        <span class="privacy-ic"><svg class="ic ic-lg" aria-hidden="true"><use href="#i-shield"/></svg></span>
+        <span class="privacy-text">
+          <span class="privacy-title" data-i18n="trustPromise">No app-scanning. No hidden charges.</span>
+          <span class="privacy-sub" data-i18n="trustPromiseSub">We never check which apps are on your phone, and every price is shown before you pay.</span>
+          <span class="chip-row">
+            <span class="trust-chip"><svg class="ic ic-sm" aria-hidden="true"><use href="#i-eyeoff"/></svg><span data-i18n="anonymousMode">Anonymous mode</span></span>
+            <span class="trust-chip">₹ <span data-i18n="inclGst">Prices include GST</span></span>
+            <span class="trust-chip"><svg class="ic ic-sm" aria-hidden="true"><use href="#i-trash"/></svg><span data-i18n="deleteData">Delete my data</span></span>
+          </span>
+        </span>
+        <span class="privacy-arrow" aria-hidden="true">→</span>
+      </button>
+
+      <!-- Search + topics -->
+      <label class="search-pill rise" style="animation-delay:220ms">
+        <svg class="ic" aria-hidden="true"><use href="#i-search"/></svg>
+        <input id="home-search" type="search" data-i18n-ph="searchAstro" placeholder="Search astrologers, topics, languages…">
+      </label>
+      <div class="chips" id="home-topics" role="group" aria-label="Topics"></div>
+
+      <!-- Services -->
+      <div class="section-head">
+        <div><h3 class="section-title" data-i18n="services">Free services</h3><div class="gold-rule section-rule" aria-hidden="true"></div></div>
+      </div>
+      <div class="service-grid">
+        <button class="service-tile rise" type="button" data-tool="kundli" style="animation-delay:0ms">
+          <span class="service-ic float-slow"><svg class="ic"><use href="#i-scroll"/></svg></span>
+          <span data-i18n="freeKundli">Free Kundli</span></button>
+        <button class="service-tile rise" type="button" data-tool="matching" style="animation-delay:65ms">
+          <span class="service-ic float-slow" style="animation-delay:.45s"><svg class="ic"><use href="#i-heart"/></svg></span>
+          <span data-i18n="kundliMatching">Kundli Matching</span></button>
+        <button class="service-tile rise" type="button" data-tool="horoscope" style="animation-delay:130ms">
+          <span class="service-ic float-slow" style="animation-delay:.9s"><svg class="ic"><use href="#i-sun"/></svg></span>
+          <span data-i18n="dailyHoroscope">Daily Horoscope</span></button>
+        <button class="service-tile rise" type="button" data-tool="panchang" style="animation-delay:195ms">
+          <span class="service-ic float-slow" style="animation-delay:1.35s"><svg class="ic"><use href="#i-calendar"/></svg></span>
+          <span data-i18n="panchang">Panchang</span></button>
+        <button class="service-tile rise" type="button" data-tool="tarot" style="animation-delay:260ms">
+          <span class="service-ic float-slow" style="animation-delay:1.8s"><svg class="ic"><use href="#i-layers"/></svg></span>
+          <span data-i18n="tarot">Tarot</span></button>
+        <button class="service-tile rise" type="button" data-tool="numerology" style="animation-delay:325ms">
+          <span class="service-ic float-slow" style="animation-delay:2.25s"><svg class="ic"><use href="#i-hash"/></svg></span>
+          <span data-i18n="numerology">Numerology</span></button>
+      </div>
+
+      <!-- Live now -->
+      <div class="section-head">
+        <div><h3 class="section-title" data-i18n="live">Live</h3><div class="gold-rule section-rule" aria-hidden="true"></div></div>
+      </div>
+      <div id="live-row" class="live-row"></div>
+
+      <!-- Horoscope + panchang -->
+      <article class="card horoscope-card rise">
+        <div class="card-head">
+          <svg class="ic gold" aria-hidden="true"><use href="#i-sun"/></svg>
+          <h3 data-i18n="dailyHoroscope">Daily Horoscope</h3>
+          <span class="card-date" id="horoscope-date"></span>
+        </div>
+        <div id="sign-grid" class="sign-grid" role="group" aria-label="Rashi"></div>
+        <label class="field-label" for="rashi-select" data-i18n="rashiLabel">Your rashi (moon sign)</label>
+        <div class="select-wrap">
+          <select id="rashi-select" class="app-select"></select>
+          <span class="select-chevron" aria-hidden="true">▾</span>
+        </div>
+        <p id="horoscope-text" class="card-text"></p>
+        <p class="fineprint" data-i18n="horoscopeNote">General daily guidance for everyone with this rashi — not a personal kundli reading.</p>
+        <div class="panchang-strip">
+          <svg class="ic gold" aria-hidden="true"><use href="#i-moon"/></svg>
+          <span><b data-i18n="panchang">Panchang</b> · <span id="panchang-date"></span><br>
+          <span class="dim" data-i18n="panchangNote">Tithi, nakshatra and muhurta are calculated by the precise engine — not guessed in this demo.</span></span>
+          <button type="button" class="section-action" data-tool="panchang"><span data-i18n="open">Open</span> →</button>
+        </div>
       </article>
 
-      <h3 class="section-title" data-i18n="toolsTitle">Kundli, Panchang &amp; Matching</h3>
-      <div class="tool-grid">
-        <button class="tool-card" type="button" data-tool="kundli"><span aria-hidden="true">✦</span><strong data-i18n="kundli">Kundli</strong><small data-i18n="kundliSub">Birth chart</small></button>
-        <button class="tool-card" type="button" data-tool="panchang"><span aria-hidden="true">☾</span><strong data-i18n="panchang">Panchang</strong><small data-i18n="panchangSub">Daily almanac</small></button>
-        <button class="tool-card" type="button" data-tool="matching"><span aria-hidden="true">♡</span><strong data-i18n="matching">Matching</strong><small data-i18n="matchingSub">Compatibility</small></button>
+      <!-- Top astrologers -->
+      <div class="section-head">
+        <div><h3 class="section-title" data-i18n="topAstrologers">Top astrologers online</h3><div class="gold-rule section-rule" aria-hidden="true"></div></div>
+        <button type="button" class="section-action" data-goto="astrologers"><span data-i18n="seeAll">See all</span> →</button>
       </div>
+      <p class="demo-line" data-i18n="astroSub">Demo profiles with transparent pricing. No real astrologer is connected yet.</p>
+      <div id="top-astro-list" class="astro-stack"></div>
 
-      <div class="privacy-strip">
-        <strong data-i18n="privacyTitle">Privacy promise</strong>
-        <span data-i18n="privacyBody">No app-scanning · No hidden charges · Anonymous chat · Price shown before you pay</span>
-      </div>
+      <footer class="app-footer">
+        <div class="gold-rule footer-rule" aria-hidden="true"></div>
+        <img class="logo logo-footer logo-glow" src="icons/icon-512.png" alt="" onerror="this.style.display='none'">
+        <p class="footer-name">Astro<span class="gold">Mitra</span></p>
+        <p class="tagline tagline-sm" data-i18n="tagline">Talk to India's trusted astrologers</p>
+        <p class="footer-langs">English · हिन्दी · മലയാളം · தமிழ் · తెలుగు · ಕನ್ನಡ · বাংলা · मराठी · ગુજરાતી · ਪੰਜਾਬੀ</p>
+      </footer>
     </div>
 
+    <!-- ASTROLOGERS -->
     <div id="view-astrologers" class="app-view" hidden>
-      <h2 class="greeting" data-i18n="astrologers">Astrologers</h2>
-      <p class="sub app-sub" data-i18n="astroSub">Demo profiles with transparent per-minute pricing. No real astrologer is connected yet.</p>
-      <div id="lang-chips" class="chips" role="group" aria-label="Filter by language"></div>
-      <div id="astro-list"></div>
+      <div class="page-head">
+        <h2 class="page-title" data-i18n="astrologers">Astrologers</h2>
+        <div class="gold-rule section-rule" aria-hidden="true"></div>
+        <p class="sub page-sub" data-i18n="astroSub">Demo profiles with transparent pricing. No real astrologer is connected yet.</p>
+      </div>
+      <label class="search-pill">
+        <svg class="ic" aria-hidden="true"><use href="#i-search"/></svg>
+        <input id="astro-search" type="search" data-i18n-ph="searchAstro" placeholder="Search astrologers, topics, languages…">
+      </label>
+      <div class="chips" id="topic-chips" role="group" aria-label="Topics"></div>
+      <div class="chips" id="lang-chips" role="group" aria-label="Filter by language"></div>
+      <div id="astro-list" class="astro-stack"></div>
     </div>
 
+    <!-- PLANS -->
     <div id="view-plans" class="app-view" hidden>
-      <h2 class="greeting" data-i18n="plans">Mitra Plans</h2>
-      <p class="sub app-sub" data-i18n="plansSub">One subscription, clear minutes, no hidden charges. Demo checkout — no real payment is taken.</p>
-      <article class="card plan-card"><h3>Mitra Jyoti</h3><p class="price">₹299<small>/month</small></p><p class="card-text">30 <span data-i18n="includedMinutes">included minutes</span> · Chat &amp; call</p><button class="btn btn-gold" type="button" data-plan="Mitra Jyoti|299|30" data-i18n="subscribe">Subscribe (demo)</button></article>
-      <article class="card plan-card plan-popular"><p class="eyebrow" data-i18n="popular">Most popular</p><h3>Mitra Nakshatra</h3><p class="price">₹699<small>/month</small></p><p class="card-text">120 <span data-i18n="includedMinutes">included minutes</span> · Chat &amp; call · Priority queue</p><button class="btn btn-gold" type="button" data-plan="Mitra Nakshatra|699|120" data-i18n="subscribe">Subscribe (demo)</button></article>
-      <article class="card plan-card"><h3>Mitra Rajayoga</h3><p class="price">₹1,299<small>/month</small></p><p class="card-text">300 <span data-i18n="includedMinutes">included minutes</span> · Chat &amp; call · Priority queue</p><button class="btn btn-gold" type="button" data-plan="Mitra Rajayoga|1299|300" data-i18n="subscribe">Subscribe (demo)</button></article>
-      <div class="privacy-strip"><strong data-i18n="privacyTitle">Privacy promise</strong><span data-i18n="privacyBody">No app-scanning · No hidden charges · Anonymous chat · Price shown before you pay</span></div>
+      <div class="plans-head">
+        <p class="badge-gold"><svg class="ic ic-sm" aria-hidden="true"><use href="#i-crown"/></svg><span data-i18n="plans">Mitra Plans</span></p>
+        <h2 class="gold-text plans-title" data-i18n="plansTitle">One plan. Every answer.</h2>
+        <p class="sub plans-sub" data-i18n="plansSub">Chat &amp; call minutes included every month — no per-minute meter running.</p>
+        <p class="free-pill free-pill-center">
+          <svg class="ic" aria-hidden="true"><use href="#i-sparkle"/></svg>
+          <span><span data-i18n="freeFirst">First chat/call FREE</span> · <span data-i18n="freeFirstSub">5 minutes free with any astrologer · No card needed</span></span>
+        </p>
+      </div>
+      <div id="plans-stack" class="plans-stack"></div>
+      <p class="cancel-line">
+        <svg class="ic ic-sm" aria-hidden="true"><use href="#i-shield"/></svg>
+        <span data-i18n="cancelAnytime">Cancel anytime · Prices include GST · No hidden charges</span>
+      </p>
+      <button type="button" class="privacy-card" id="privacy-card-2">
+        <span class="privacy-ic"><svg class="ic ic-lg" aria-hidden="true"><use href="#i-shield"/></svg></span>
+        <span class="privacy-text">
+          <span class="privacy-title" data-i18n="trustPromise">No app-scanning. No hidden charges.</span>
+          <span class="privacy-sub" data-i18n="trustPromiseSub">We never check which apps are on your phone, and every price is shown before you pay.</span>
+        </span>
+        <span class="privacy-arrow" aria-hidden="true">→</span>
+      </button>
     </div>
 
+    <!-- PROFILE -->
     <div id="view-profile" class="app-view" hidden>
-      <h2 class="greeting" data-i18n="profile">Profile</h2>
-      <article class="card">
-        <p class="card-text" id="profile-session"></p>
-        <p class="card-text" id="profile-plan"></p>
-        <p class="card-text"><span data-i18n="versionLabel">App version</span>: <span id="profile-version">0.5.0</span></p>
+      <div class="page-head">
+        <h2 class="page-title" data-i18n="profile">Profile</h2>
+        <div class="gold-rule section-rule" aria-hidden="true"></div>
+      </div>
+      <article class="lux-panel profile-card">
+        <div class="panel-stars" data-stars aria-hidden="true"></div>
+        <div class="panel-inner profile-inner">
+          <img class="logo logo-hero logo-glow" src="icons/icon-512.png" alt="" onerror="this.style.display='none'">
+          <div>
+            <p class="gold-text profile-name" id="profile-name">AstroMitra</p>
+            <p class="profile-session" id="profile-session"></p>
+          </div>
+        </div>
       </article>
-      <button id="profile-install" class="btn btn-ghost" type="button" hidden data-i18n="install">Install AstroMitra app</button>
-      <button id="profile-reset" class="btn btn-ghost" type="button" data-i18n="reset">Reset onboarding</button>
+      <article class="card">
+        <div class="row-line"><span data-i18n="currentPlan">Current plan</span><strong id="profile-plan"></strong></div>
+        <div class="row-line"><span data-i18n="language">Language</span><strong id="profile-lang">English</strong></div>
+        <div class="row-line row-line-last"><span data-i18n="versionLabel">App version</span><strong id="profile-version">0.6.0</strong></div>
+      </article>
+      <button type="button" class="privacy-card" id="privacy-card-3">
+        <span class="privacy-ic"><svg class="ic ic-lg" aria-hidden="true"><use href="#i-shield"/></svg></span>
+        <span class="privacy-text">
+          <span class="privacy-title" data-i18n="privacyTitle">Privacy promise</span>
+          <span class="privacy-sub" data-i18n="privacyBody">No app-scanning · No hidden charges · Anonymous chat · Price shown before you pay</span>
+        </span>
+        <span class="privacy-arrow" aria-hidden="true">→</span>
+      </button>
+      <button id="profile-install" class="btn btn-glass" type="button" hidden data-i18n="install">Install AstroMitra app</button>
+      <button id="profile-reset" class="btn btn-glass" type="button" data-i18n="reset">Reset onboarding</button>
       <button id="logout-btn" class="btn btn-gold" type="button" data-i18n="logout">Logout</button>
     </div>
 
+    <!-- Midnight bottom nav (fixed, always visible) -->
     <nav class="bottom-nav" aria-label="Main">
-      <button type="button" data-view="home" class="active"><span aria-hidden="true">⌂</span><span data-i18n="navHome">Home</span></button>
-      <button type="button" data-view="astrologers"><span aria-hidden="true">✦</span><span data-i18n="astrologers">Astrologers</span></button>
-      <button type="button" data-view="plans"><span aria-hidden="true">♛</span><span data-i18n="plans">Mitra Plans</span></button>
-      <button type="button" data-view="profile"><span aria-hidden="true">☺</span><span data-i18n="profile">Profile</span></button>
+      <div class="bottom-nav-inner">
+        <button type="button" data-view="home" class="active">
+          <span class="nav-ic"><svg class="ic ic-nav" aria-hidden="true"><use href="#i-home"/></svg></span>
+          <span data-i18n="navHome">Home</span></button>
+        <button type="button" data-view="astrologers">
+          <span class="nav-ic"><svg class="ic ic-nav" aria-hidden="true"><use href="#i-chat"/></svg></span>
+          <span data-i18n="astrologers">Astrologers</span></button>
+        <button type="button" data-view="plans">
+          <span class="nav-ic"><svg class="ic ic-nav" aria-hidden="true"><use href="#i-crown"/></svg></span>
+          <span data-i18n="plans">Mitra Plans</span></button>
+        <button type="button" data-view="profile">
+          <span class="nav-ic"><svg class="ic ic-nav" aria-hidden="true"><use href="#i-user"/></svg></span>
+          <span data-i18n="profile">Profile</span></button>
+      </div>
     </nav>
   </section>
 </main>
 
-<!-- Update popup: shown on open when version.json is newer than the
-     version this device last saw. Logic in app.js. -->
+<!-- Update popup -->
 <div id="update-overlay" class="overlay" hidden role="dialog" aria-modal="true" aria-labelledby="update-title">
-  <div class="popup">
-    <div class="popup-star" aria-hidden="true">✦</div>
-    <h2 id="update-title">New version available</h2>
-    <p id="update-version" class="popup-version"></p>
-    <p id="update-notes" class="popup-notes"></p>
-    <p class="popup-note">Updates apply instantly — no need to install a new APK.</p>
-    <button id="update-now" class="btn btn-gold">Update now</button>
-    <button id="update-later" class="btn btn-ghost">Later</button>
+  <div class="popup lux-popup">
+    <div class="panel-stars" data-stars aria-hidden="true"></div>
+    <div class="popup-inner">
+      <img class="logo logo-popup logo-glow" src="icons/icon-512.png" alt="" onerror="this.style.display='none'">
+      <h2 id="update-title" class="gold-text">New version available</h2>
+      <p id="update-version" class="popup-version"></p>
+      <p id="update-notes" class="popup-notes"></p>
+      <p class="popup-note">Updates apply instantly — no need to install a new APK.</p>
+      <button id="update-now" class="btn btn-gold">Update now</button>
+      <button id="update-later" class="btn btn-glass">Later</button>
+    </div>
   </div>
 </div>
 
-
-<!-- Demo sheet: checkout / tools / call — everything stays inside the PWA -->
-<div id="sheet-overlay" class="overlay" hidden role="dialog" aria-modal="true" aria-labelledby="sheet-title">
+<!-- Demo sheet: checkout / tools / call / privacy -->
+<div id="sheet-overlay" class="overlay overlay-sheet" hidden role="dialog" aria-modal="true" aria-labelledby="sheet-title">
   <div class="popup sheet">
     <button id="sheet-close" class="sheet-close" type="button" aria-label="Close">✕</button>
+    <p class="sheet-eyebrow" id="sheet-eyebrow">AstroMitra</p>
     <h2 id="sheet-title"></h2>
+    <div class="gold-rule sheet-rule" aria-hidden="true"></div>
     <div id="sheet-body" class="sheet-body"></div>
   </div>
 </div>
@@ -268,7 +565,8 @@
   <div class="chat-box">
     <header class="chat-head">
       <button id="chat-back" class="link-btn" type="button">‹ <span data-i18n="back">Back</span></button>
-      <div><strong id="chat-title">Chat</strong><small data-i18n="demoChatNote">Demo chat — no real astrologer is connected yet.</small></div>
+      <span class="avatar avatar-chat" id="chat-avatar" aria-hidden="true">A</span>
+      <div class="chat-head-text"><strong id="chat-title">Chat</strong><small data-i18n="demoChatNote">Demo chat — no real astrologer is connected yet.</small></div>
     </header>
     <div id="chat-messages" class="chat-messages" aria-live="polite"></div>
     <form id="chat-form" class="chat-form">
