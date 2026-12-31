@@ -1,0 +1,11 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="app_name">AstroMitra</string>
+    <!-- ============================================================
+         THE ONE LINE TO CHANGE when the published share link is ready:
+         Replace the URL below with a new https:// URL if it ever changes,
+         then rebuild (see README.md). Keep it https:// only.
+         This is the published AstroMitra share link (fragment included).
+         ============================================================ -->
+    <string name="app_url">https://muse.ai/p/h9UDyZAaxRaVtJG9#LKttlPJDfmDTy7eg9GR4zg</string>
+</resources>
