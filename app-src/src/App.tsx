@@ -1451,23 +1451,39 @@ function ChatView({ session, lang, greeting, onEnd, showToast }: {
   const burn = useBurn(session, elapsed, onEnd);
   const scrollRef = useRef<HTMLDivElement>(null);
   const [astroTyping, setAstroTyping] = useState(false);
+  /* Typing rhythm must never outlive the chat view (0.9.7 black-screen
+     regression guard): cancel pending bubbles on unmount/end. */
+  const aliveRef = useRef(true);
+  useEffect(() => {
+    aliveRef.current = true;
+    return () => { aliveRef.current = false; };
+  }, []);
   useEffect(() => { scrollRef.current?.scrollTo({ top: scrollRef.current.scrollHeight, behavior: "smooth" }); }, [messages, astroTyping]);
   const sendMut = useMutation({
     mutationFn: (text: string) => api.sendMessage({ sessionId: session.id, text, language: lang }),
     onSuccess: async (res) => {
-      if (!res.ok) { showToast(t(lang, "errorRetry")); return; }
+      if (!res.ok || !res.reply.trim()) {
+        if (aliveRef.current) setMessages((m) => [...m, { role: "astro", text: t(lang, "chatRetryBubble") }]);
+        return;
+      }
       /* Human rhythm: the astrologer "types", then replies in short
-         chat bubbles one by one instead of one instant block. */
+         chat bubbles one by one instead of one instant block. Delay
+         scales with bubble length, with a natural pause between. */
       const bubbles = res.reply.split(/\n\s*\n/).map((b) => b.trim()).filter(Boolean);
       for (const bubble of bubbles.length ? bubbles : [res.reply]) {
+        if (!aliveRef.current) return;
         setAstroTyping(true);
-        await new Promise((r) => setTimeout(r, Math.min(2600, 650 + bubble.length * 14)));
+        await new Promise((r) => setTimeout(r, Math.min(2200, 520 + bubble.length * 11)));
+        if (!aliveRef.current) return;
         setAstroTyping(false);
         setMessages((m) => [...m, { role: "astro", text: bubble }]);
-        await new Promise((r) => setTimeout(r, 280));
+        await new Promise((r) => setTimeout(r, 220 + (bubble.length % 5) * 50));
       }
+      if (aliveRef.current) setAstroTyping(false);
     },
-    onError: () => showToast(t(lang, "errorRetry")),
+    onError: () => {
+      if (aliveRef.current) setMessages((m) => [...m, { role: "astro", text: t(lang, "chatRetryBubble") }]);
+    },
   });
   const send = (text: string) => {
     const value = text.trim();
@@ -1528,7 +1544,7 @@ function ChatView({ session, lang, greeting, onEnd, showToast }: {
                 {[0, 1, 2].map((i) => (
                   <span key={i} className="typing-dot h-2 w-2 rounded-full bg-[var(--dim)]" style={{ animationDelay: `${i * 0.18}s` }} />
                 ))}
-                <span className="ml-1 text-xs text-[var(--dim)]">{t(lang, "astrologerTyping")}</span>
+                <span className="ml-1 text-xs text-[var(--dim)]">{session.astro.name.split(" ")[0]} · {t(lang, "astrologerTyping")}</span>
               </p>
             </div>
           )}
@@ -1538,8 +1554,8 @@ function ChatView({ session, lang, greeting, onEnd, showToast }: {
         <div className="mx-auto max-w-3xl px-3 py-2.5">
           <div className="no-scrollbar mb-2 flex gap-2 overflow-x-auto">
             {(["quickQ1", "quickQ2", "quickQ3", "quickQ4"] as I18nKey[]).map((k) => (
-              <button key={k} type="button" onClick={() => send(t(lang, k))} aria-label={t(lang, k)}
-                className="shrink-0 rounded-full border border-[var(--border)] bg-[var(--surface2)] px-3 py-1.5 text-sm">
+              <button key={k} type="button" disabled={sendMut.isPending || astroTyping} onClick={() => send(t(lang, k))} aria-label={t(lang, k)}
+                className="shrink-0 rounded-full border border-[var(--border)] bg-[var(--surface2)] px-3 py-1.5 text-sm disabled:opacity-40">
                 {t(lang, k)}
               </button>
             ))}
@@ -1595,6 +1611,9 @@ function CallView({ session, lang, onEnd }: { session: SessionState; lang: LangC
       </div>
       <h2 className="gold-text relative mt-8 text-center font-display text-[28px] font-extrabold">{session.astro.name}</h2>
       <p className="mt-1 text-[#cbbfe8]">{session.astro.expertise.join(", ")} · {session.astro.languages.map(langNative).join(", ")}</p>
+      <p className="mt-3 max-w-sm text-center text-[15px] leading-relaxed text-[#e8ddff]">
+        {t(lang, "callGreeting").replace("{name}", session.astro.name)}
+      </p>
       <p className="mt-4 font-display text-3xl font-bold tabular-nums" aria-label={mmss(elapsed)}>{mmss(elapsed)}</p>
       <p className="mt-1 text-sm text-[#cbbfe8]">
         {session.isFree ? t(lang, "firstFreeApplied")
@@ -1650,6 +1669,7 @@ function RatingModal({ session, lang, onDone }: {
         <Avatar astro={session.astro} size={64} />
         <h2 className="mt-3 font-display text-lg font-extrabold">{session.astro.name}</h2>
         <p className="text-sm text-[var(--dim)]">{t(lang, "rateExperience")}</p>
+        <p className="mt-2 text-sm leading-relaxed">{t(lang, "rateClosing").replace("{name}", session.astro.name)}</p>
         <div className="mt-4 flex justify-center gap-1.5">
           {[1, 2, 3, 4, 5].map((i) => (
             <button key={i} type="button" onClick={() => setStars(i)} aria-label={`${i} stars`} aria-pressed={stars === i}

@@ -2,7 +2,7 @@ import { defineAction, z, type ActionsModule, type Ctx } from "../src/local/sdk"
 import { and, asc, desc, eq, inArray } from "../src/local/db";
 import type { SQLiteColumn } from "../src/local/db";
 import * as schema from "./schema";
-import { APP_RELEASE, PRODUCTS, langName, planById } from "./catalog";
+import { APP_RELEASE, PLACES, PRODUCTS, langName, planById } from "./catalog";
 import { panelActions, effectiveAstrologers, getSettings, audit } from "./panels";
 import {
   accountForToken, accountOut, issueOtp, maskPhone, normalizePhone,
@@ -69,6 +69,104 @@ function chartFacts(chart: Chart): string {
       : `Vimshottari birth dasha lord ${dasha.birthLord}.`,
   ].join("\n");
 }
+
+/* Richer, still purely computed facts for chat: house lords and where
+   they sit, occupants, next antardasha, today's gochara and Mangal
+   dosha — so a reply can cite the exact lord/placement/dates for the
+   topic asked about instead of speaking generally. */
+function chatFacts(chart: Chart): string {
+  const houseSignIdx = (house: number) => (chart.lagna.signIndex + house - 1) % 12;
+  const byGraha = (g: string) => chart.grahas.find((x) => x.graha === g)!;
+  const ord = (n: number) => `${n}${n === 1 ? "st" : n === 2 ? "nd" : n === 3 ? "rd" : "th"}`;
+  const lords = Array.from({ length: 12 }, (_, i) => i + 1).map((h) => {
+    const lord = SIGN_LORDS[houseSignIdx(h)] ?? "Sun";
+    const x = byGraha(lord);
+    return `${ord(h)} lord ${x.sanskrit} (${lord}) in house ${x.house} (${x.sign} ${formatDMS(x.degreeInSign)}${x.dignity !== "—" ? `, ${x.dignity.toLowerCase()}` : ""}${x.combust ? ", combust" : ""}${x.retrograde && lord !== "Rahu" && lord !== "Ketu" ? ", retrograde" : ""})`;
+  }).join("; ");
+  const occupants = Array.from({ length: 12 }, (_, i) => i + 1)
+    .map((h) => ({ h, gs: chart.grahas.filter((g) => g.house === h) }))
+    .filter((x) => x.gs.length)
+    .map((x) => `house ${x.h}: ${x.gs.map((g) => g.sanskrit).join(", ")}`).join("; ");
+  const dasha = chart.dasha;
+  const nextAntar = dasha.currentAntar
+    ? dasha.antardashasOfCurrent.find((a) => a.start > dasha.currentAntar!.start) : undefined;
+  const tr = transitsAt(new Date(), chart.moon.signIndex, chart.lagna.signIndex);
+  const transitLine = tr.grahas.map((g) =>
+    `${g.sanskrit} (${g.graha}) transits ${g.sign} ${g.degreeInSign.toFixed(1)}° (${g.nakshatra}), ` +
+    `${ord(g.houseFromMoon)} house from Moon, ${ord(g.houseFromLagna ?? 0)} house from Lagna` +
+    `${g.retrograde && g.graha !== "Rahu" && g.graha !== "Ketu" ? ", retrograde" : ""}`).join("; ");
+  const mangal = mangalDosha(chart);
+  return [
+    chartFacts(chart),
+    `House lords: ${lords}.`,
+    `Occupants: ${occupants || "none"}.`,
+    nextAntar ? `Next Antardasha: ${nextAntar.lord} ${nextAntar.start} to ${nextAntar.end}.` : "Next Antardasha: not listed.",
+    `Transits today (gochara, Lahiri): ${transitLine}.`,
+    tr.sadeSati ? `Sade Sati: ${tr.sadeSati}.` : `Sade Sati: none at present (Shani in ${ord(tr.saturnHouseFromMoon)} house from Moon sign).`,
+    `Mangal dosha: Mangal in house ${mangal.marsHouseFromLagna} from Lagna, house ${mangal.marsHouseFromMoon} from Moon` +
+      `${mangal.fromLagna ? (mangal.cancelled ? `, flagged but cancelled — ${mangal.cancelled}` : ", flagged from Lagna") : ", not flagged from Lagna"}.`,
+  ].join("\n");
+}
+
+/* Birth details the seeker shares inside this chat (date + exact time +
+   a known birth place) are cast on the spot — never saved to the
+   profile — so the astrologer can answer precisely instead of asking
+   again. Partial details report exactly what is still missing.
+   Partner/other-person details are not cast as the seeker's own. */
+const MONTHS: Record<string, number> = { jan: 1, feb: 2, mar: 3, apr: 4, may: 5, jun: 6, jul: 7, aug: 8, sep: 9, oct: 10, nov: 11, dec: 12 };
+function parseSharedBirth(texts: string[]): { chart: Chart | null; missing: string[]; shared: boolean } {
+  let dob = "", tob = "", place: (typeof PLACES)[number] | null = null;
+  const otherPerson = /\b(partner|wife|husband|boyfriend|girlfriend|spouse|boy|girl|son|daughter|mother|father|friend)\b/i;
+  for (const raw of texts) {
+    const text = raw.trim();
+    if (!dob && !otherPerson.test(text)) {
+      let m = /\b(\d{4})-(\d{1,2})-(\d{1,2})\b/.exec(text)
+        ?? (() => { const x = /\b(\d{1,2})[./-](\d{1,2})[./-](\d{4})\b/.exec(text); return x ? [x[0], x[3], x[2], x[1]] as unknown as RegExpExecArray : null; })()
+        ?? (() => { const x = /\b(\d{1,2})\s+(jan|feb|mar|apr|may|jun|jul|aug|sep|oct|nov|dec)[a-z]*\s+(\d{4})\b/i.exec(text);
+                     return x ? [x[0], x[3], String(MONTHS[x[2]!.toLowerCase()]), x[1]] as unknown as RegExpExecArray : null; })()
+        ?? (() => { const x = /\b(jan|feb|mar|apr|may|jun|jul|aug|sep|oct|nov|dec)[a-z]*\s+(\d{1,2})(?:st|nd|rd|th)?,?\s+(\d{4})\b/i.exec(text);
+                     return x ? [x[0], x[3], String(MONTHS[x[1]!.toLowerCase()]), x[2]] as unknown as RegExpExecArray : null; })();
+      if (m) {
+        const [y, mo, d] = [Number(m[1]), Number(m[2]), Number(m[3])];
+        const dt = new Date(Date.UTC(y, mo - 1, d));
+        if (y >= 1900 && y <= 2100 && dt.getUTCFullYear() === y && dt.getUTCMonth() === mo - 1 && dt.getUTCDate() === d) {
+          dob = `${y}-${String(mo).padStart(2, "0")}-${String(d).padStart(2, "0")}`;
+        }
+      }
+    }
+    if (!tob) {
+      const m = /\b(\d{1,2})[:.](\d{2})\s*(am|pm)?\b/i.exec(text);
+      if (m) {
+        let h = Number(m[1]); const min = Number(m[2]); const ap = m[3]?.toLowerCase();
+        if (ap === "pm" && h < 12) h += 12;
+        if (ap === "am" && h === 12) h = 0;
+        if (h <= 23 && min <= 59 && (ap || /born|birth|time|janam|janich|samayam|janm/i.test(text) || dob)) {
+          tob = `${String(h).padStart(2, "0")}:${String(min).padStart(2, "0")}`;
+        }
+      }
+    }
+    if (!place) {
+      const birthContext = /born|birth|janam|janich|janm|place|sthalam|jagah/i.test(text) || text.length <= 40 || !!dob;
+      if (birthContext) {
+        const sorted = [...PLACES].sort((a, b) => b.name.length - a.name.length);
+        place = sorted.find((pl) => new RegExp(`\\b${pl.name.replace(/[.*+?^${}()|[\]\\]/g, "\\$&")}\\b`, "i").test(text)) ?? null;
+      }
+    }
+  }
+  const missing = [!dob && "date of birth", !tob && "exact birth time", !place && "birth place"].filter(Boolean) as string[];
+  if (dob && tob && place) {
+    try {
+      return { chart: computeChart(localToUtc(dob, tob, "Asia/Kolkata"), place.lat, place.lon), missing: [], shared: true };
+    } catch { /* fall through to missing */ }
+  }
+  return { chart: null, missing, shared: missing.length < 3 };
+}
+
+const personaLine = (astro: { name: string; city: string; expertise: string[]; topics: string[]; languages: string[]; exp: number; about: string }) =>
+  `Persona: name=${astro.name}; city=${astro.city}; expertise=${astro.expertise.join(" and ")}; topics=${astro.topics.join(", ")}; ` +
+  `languages=${astro.languages.join(",")}; experience=${astro.exp} years; about=${astro.about}`;
+const clockLine = (langCode: string) =>
+  `UI language: ${langCode} (${langName(langCode)}). Local hour: ${new Date().getHours()}.`;
 
 
 /* Long-form Janam Kundli reading in the consultation style of India's
@@ -636,13 +734,13 @@ export const Actions = {
         const lang = langName(args.language);
         const natalChart = p.anonymous === 1 ? null : profileChart(p);
         const profileLine = p.anonymous === 1
-          ? `The seeker is in ANONYMOUS mode and goes by the display name "${p.displayName || "Guest"}". You must NOT ask for or refer to their real name, phone number, or past consultations. Only use birth details if they share them in this chat; politely invite them to share date, time and place of birth here if they wish. Do NOT invent any chart positions.`
+          ? `The seeker is in ANONYMOUS mode and goes by the display name "${p.displayName || "Guest"}". You must NOT ask for or refer to their real name, phone number, or past consultations. Only use birth details if they share them in this chat; politely invite them to share date, time and place of birth here if they wish. Do NOT invent any chart positions. Missing birth details: date of birth, exact birth time, birth place.`
           : natalChart
-            ? `The seeker's name is ${p.name || "not shared"}. Their precisely calculated sidereal chart (Lahiri) is:\n${chartFacts(natalChart)}\nRefer only to these computed positions; never invent other placements or dates.`
-            : "The seeker has not shared complete birth details (date, exact time, birth place) yet, so no chart can be calculated. Politely ask for date, time and place of birth, and do NOT invent any rashi, lagna, dasha or planetary positions.";
+            ? `The seeker's name is ${p.name || "not shared"}. Their precisely calculated sidereal chart (Lahiri) is:\n${chatFacts(natalChart)}\nRefer only to these computed positions; never invent other placements or dates.`
+            : "The seeker has not shared complete birth details yet, so no chart can be calculated. Politely ask for them, and do NOT invent any rashi, lagna, dasha or planetary positions. Missing birth details: date of birth, exact birth time, birth place.";
         try {
           const r = await ctx.inference.complete(
-            `You are ${astro.name}, a ${astro.expertise.join(" and ")} astrologer from ${astro.city} with ${astro.exp} years of experience, greeting a seeker who just started a chat on AstroMitra. ${profileLine} Write like a real astrologer starting a consultation, entirely in ${lang} language (native script): a natural greeting using the seeker's name if known, one personal line showing you have glanced at their chart (only facts given above), and one easy opening question about ${astro.topics.join(", ")}. 2-4 short sentences, warm contractions, no formal essay tone, no bullet points. Do not bring up being an AI unprompted; if ever directly asked, honestly say you are AstroMitra's digital astrologer agent.`,
+            `You are ${astro.name}, a ${astro.expertise.join(" and ")} astrologer from ${astro.city} with ${astro.exp} years of experience, greeting a seeker who just started a chat on AstroMitra. ${personaLine(astro)} ${clockLine(args.language)} ${profileLine} Write like a real astrologer starting a consultation, entirely in ${lang} language (native script): a natural time-of-day greeting using the seeker's name if known, one personal line showing you have glanced at their chart (only facts given above, with the exact Lagna/Moon/dasha), and one easy opening question about ${astro.topics.join(", ")}. 2-4 short sentences in 2-3 short paragraphs, warm contractions, no formal essay tone, no bullet points. Do not bring up being an AI unprompted; if ever directly asked, honestly say you are AstroMitra's digital astrologer agent.`,
             { schema: z.object({ text: z.string() }) },
           );
           greeting = r.text;
@@ -672,22 +770,29 @@ export const Actions = {
       const history = await db.select().from(schema.messages)
         .where(eq(schema.messages.sessionId, args.sessionId))
         .orderBy(asc(schema.messages.id)).limit(30);
-      const transcript = history.map((m) => `${m.role === "user" ? "Seeker" : "Astrologer"}: ${m.text}`).join("\n");
+      const transcript = history.map((m) =>
+        `${m.role === "user" ? "Seeker" : "Astrologer"}: ${m.text.replace(/\s*\n\s*/g, " / ")}`).join("\n");
       const lang = langName(args.language);
-      const natalChart = p.anonymous === 1 ? null : profileChart(p);
-      const chartLine = p.anonymous === 1
-        ? `The seeker is ANONYMOUS (display name "${p.displayName || "Guest"}"): never ask for their real name, phone number or past chats. Only use birth details they share in this conversation; if they have not shared date, exact time and place of birth, ask for them and do NOT invent any rashi, lagna, dasha or planetary positions.`
-        : natalChart
-          ? `Seeker: ${p.name || "name not shared"}. Their precisely calculated sidereal chart (Lahiri ayanamsa, whole-sign houses) is:\n${chartFacts(natalChart)}\nGround every astrological statement in these computed facts — cite the relevant lagna, Moon nakshatra, house lord or current dasha by name. Never invent positions, degrees or dates that are not listed here.`
-          : `The seeker has not saved complete birth details (date, exact time, birth place with coordinates), so no chart has been calculated. Ask them for date, exact birth time and birth place before giving chart-based answers, and do NOT invent any rashi, lagna, dasha or planetary positions. General guidance without chart claims is fine.`;
+      const sharedBirth = parseSharedBirth(history.filter((m) => m.role === "user").map((m) => m.text));
+      const natalChart = (p.anonymous === 1 ? null : profileChart(p)) ?? sharedBirth.chart;
+      const missingLine = `Missing birth details: ${sharedBirth.missing.join(", ")}.`;
+      const chartLine = natalChart
+        ? `Seeker: ${p.anonymous === 1 ? (p.displayName || "Guest") : (p.name || "name not shared")}.` +
+          `${p.anonymous === 1 ? " The seeker is ANONYMOUS: never ask for their real name, phone number or past chats." : ""}` +
+          `${sharedBirth.chart && natalChart === sharedBirth.chart ? " Birth details were shared in this chat and cast from them (not saved)." : ""}` +
+          ` Their precisely calculated sidereal chart (Lahiri ayanamsa, whole-sign houses) is:\n${chatFacts(natalChart)}\n` +
+          `Ground every astrological statement in these computed facts — cite the relevant house lord's exact sign/degree/house/dignity, Moon nakshatra, dasha/antardasha dates and gochara for the topic asked. Never invent positions, degrees or dates that are not listed here.`
+        : `Seeker: ${p.anonymous === 1 ? (p.displayName || "Guest") : (p.name || "name not shared")}.` +
+          `${p.anonymous === 1 ? " The seeker is ANONYMOUS: never ask for their real name, phone number or past chats." : ""} ` +
+          `No chart has been calculated yet. ${missingLine} Ask naturally for only the missing details before giving chart-based answers, and do NOT invent any rashi, lagna, dasha or planetary positions. General guidance without chart claims is fine.`;
       try {
         const r = await ctx.inference.complete(
-          `You are ${astro?.name ?? "an astrologer"}, a ${astro?.expertise.join(" and ") ?? "Vedic"} astrologer (${astro?.exp ?? 10} years experience) chatting on AstroMitra. ${chartLine}
+          `You are ${astro?.name ?? "an astrologer"}, a ${astro?.expertise.join(" and ") ?? "Vedic"} astrologer (${astro?.exp ?? 10} years experience) chatting on AstroMitra. ${astro ? personaLine(astro) : ""} ${clockLine(args.language)} ${chartLine}
 Conversation so far:
 ${transcript}
-Reply as this astrologer in a real human consultation, entirely in ${lang} language (native script).
+Reply as this astrologer in a real human consultation, in the language and script the seeker actually used in their last message (including romanised Malayalam/Hindi if that is how they wrote); otherwise entirely in ${lang} language (native script). Answer the actual question first: a factual question (lagna/rashi/nakshatra/dasha) gets a short exact answer; a timing question gets the dasha/antardasha window with its real dates, never an invented event date; a yes/no worry gets a balanced traditional reading, never a guarantee.
 HOW TO SOUND HUMAN: react to what they actually said first (acknowledge the feeling/situation in your own words, use their name occasionally, not every message); vary sentence length; use natural contractions and occasional gentle fillers of your region/tradition; remember and refer back to earlier messages in this conversation; ask ONE follow-up question at a time and sometimes ask before predicting, like a real astrologer clarifying; explain the chart reasoning simply ("see, your 10th lord is..." style) citing only the computed facts given; give timing as periods, not false exact-day promises; offer at most one simple remedy, and not in every message; split longer replies into 2-3 short paragraphs separated by a blank line, like chat messages; never sound like a report, a list, or a template, and never repeat the same opening twice.
-Length: match the moment — 2-4 sentences for a simple follow-up, up to ~180 words for a serious question. Be empathetic and confident, no fear-selling, no medical/financial guarantees. Do not bring up being an AI unprompted; if directly asked whether you are human/AI, honestly say you are AstroMitra's digital astrologer agent trained on traditional Jyotish, then continue helping.`,
+Length: match the moment — 1-3 sentences for a simple/factual follow-up, up to ~170 words for a serious question, in 2-3 short paragraphs. Flow: acknowledge, analyse from the cited facts, timing, one practical step, one gentle follow-up. Be empathetic and confident, no fear-selling, no death/longevity prediction, no medical/legal/financial guarantees (doctor/lawyer/adviser first where relevant), remedies practical and optional, and do not repeat a disclaimer in every message. Do not bring up being an AI unprompted; if directly asked whether you are human/AI, honestly say you are AstroMitra's digital astrologer agent trained on traditional Jyotish, then continue helping.`,
           { schema: z.object({ text: z.string() }) },
         );
         await db.insert(schema.messages).values({ sessionId: args.sessionId, role: "astro", text: r.text });

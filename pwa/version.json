@@ -1,4 +1,4 @@
 {
-  "version": "0.9.7",
-  "notes": "Chat fixed — humanised astrologer agents and detailed kundli readings."
+  "version": "0.9.8",
+  "notes": "Chat is now more precise and human: every astrologer answers your actual question from your exact chart — house lord, degree, dasha dates and today's transits — remembers your concern, matches your language (including Malayalam/Hindi as you write it), and asks for birth details instead of guessing."
 }
