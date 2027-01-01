@@ -311,78 +311,278 @@ export const recognitionSupported = (): boolean =>
 export const GURUJI_RATE = 0.85;
 export const GURUJI_PITCH = 0.8;
 
+/* ---------------- iOS/Android speech engine ----------------
+ * Why Guruji was silent on iPhone (v0.11.0): the greeting was spoken
+ * from a setTimeout after mount (not a user gesture — iOS Safari drops
+ * speechSynthesis.speak() outside a gesture, silently), and when the
+ * voice list was still empty speakMalayalam waited up to 600ms for
+ * voiceschanged, guaranteeing it left the gesture. It also called
+ * cancel() immediately before every speak (iOS drops the utterance
+ * that follows a same-tick cancel), kept no reference to utterances
+ * (GC can collect them mid-speech, so onend never fires and the queue
+ * stalls), and had no timeout if onend never arrived.
+ *
+ * This engine fixes all of that:
+ *  - unlockVoice() must be called inside a tap handler: it resumes the
+ *    synth and speaks a silent utterance, which unlocks TTS for the
+ *    rest of the session on iOS.
+ *  - The first burst is spoken synchronously — never waits for voices.
+ *  - cancel() only when a real queue is actually speaking, followed by
+ *    a short beat; never when idle.
+ *  - Every utterance is retained until onend/onerror/timeout.
+ *  - Each burst advances on onend, on error, on a no-start timeout
+ *    (iOS silent drop) or on an estimated-duration timeout (missing
+ *    onend) — the queue can never stall.
+ *  - synth.resume() runs periodically while speaking (Chrome pauses
+ *    long speech; iOS can leave the synth paused after interruptions).
+ *  - No Malayalam voice on the device: still speak, with the default
+ *    voice and lang ml-IN, instead of staying silent. The UI shows a
+ *    hint + help sheet (hasMalayalamVoice) so the user can install one.
+ *  - A generation counter makes callbacks from a stopped/replaced
+ *    queue no-ops. */
+
 let speaking = false;
 let generation = 0;
+let unlocked = false;
+const activeUtterances = new Set<object>();
+let unlockUtterance: object | null = null;
+const pendingTimers = new Set<number>();
+let resumeTimer: number | null = null;
+let voicesCache: VoiceLike[] = [];
+let voicesPrimed = false;
+const voiceSubscribers = new Set<() => void>();
+
 export const isSpeaking = () => speaking;
+export const voiceUnlocked = () => unlocked;
+/** Retained-utterance count (diagnostics/tests: proves no GC drop). */
+export const activeUtteranceCount = () => activeUtterances.size;
+
+function later(fn: () => void, ms: number): number {
+  const id = window.setTimeout(() => { pendingTimers.delete(id); fn(); }, ms);
+  pendingTimers.add(id);
+  return id;
+}
+function clearTimers(): void {
+  for (const id of pendingTimers) window.clearTimeout(id);
+  pendingTimers.clear();
+  if (resumeTimer !== null) { window.clearInterval(resumeTimer); resumeTimer = null; }
+}
+
+/** Load/cache the voice list early; notify subscribers when it changes.
+ * Safe to call repeatedly and outside a gesture (it speaks nothing). */
+export function primeVoices(): VoiceLike[] {
+  if (!ttsSupported()) return [];
+  try {
+    const synth = window.speechSynthesis;
+    const voices = synth.getVoices() as unknown as VoiceLike[];
+    if (voices.length) voicesCache = voices;
+    if (!voicesPrimed) {
+      voicesPrimed = true;
+      const onChange = () => {
+        try {
+          const v = window.speechSynthesis.getVoices() as unknown as VoiceLike[];
+          if (v.length) voicesCache = v;
+        } catch { /* guarded */ }
+        for (const cb of [...voiceSubscribers]) { try { cb(); } catch { /* guarded */ } }
+      };
+      if (typeof synth.addEventListener === "function") synth.addEventListener("voiceschanged", onChange);
+      else synth.onvoiceschanged = onChange;
+    }
+  } catch { /* guarded */ }
+  return voicesCache;
+}
+
+/** true = a Malayalam voice exists, false = voices loaded and none is
+ * Malayalam (show the install hint), null = not loaded yet. */
+export function hasMalayalamVoice(): boolean | null {
+  const voices = primeVoices();
+  if (!voices.length) return null;
+  return voices.some((v) => /^ml([-_]|$)/i.test(v.lang));
+}
+
+export function subscribeVoices(cb: () => void): () => void {
+  primeVoices();
+  voiceSubscribers.add(cb);
+  return () => { voiceSubscribers.delete(cb); };
+}
+
+/** Malayalam voice if present, else the device default voice, else any
+ * voice — speaking with the wrong timbre beats silence. */
+export function pickVoiceForSpeech<T extends VoiceLike>(voices: T[]): T | null {
+  return pickMalayalamVoice(voices) ?? voices.find((v) => v.default) ?? voices[0] ?? null;
+}
+
+/** Unlock TTS. MUST be called synchronously inside a user-gesture
+ * handler (tap/click) — that is what iOS Safari requires. Idempotent. */
+export function unlockVoice(): boolean {
+  if (!ttsSupported()) return false;
+  primeVoices();
+  try {
+    const synth = window.speechSynthesis;
+    synth.resume();
+    if (unlocked) return true;
+    unlocked = true;
+    const utter = new window.SpeechSynthesisUtterance("നമസ്കാരം");
+    utter.lang = "ml-IN";
+    utter.volume = 0; // silent unlock; the real greeting follows it
+    utter.rate = 1;
+    utter.pitch = 1;
+    const voice = pickVoiceForSpeech(synth.getVoices() as unknown as VoiceLike[]);
+    if (voice) utter.voice = voice as SpeechSynthesisVoice;
+    unlockUtterance = utter;
+    const release = () => { if (unlockUtterance === utter) unlockUtterance = null; };
+    utter.onend = release;
+    utter.onerror = release;
+    window.setTimeout(release, 4000);
+    synth.speak(utter);
+    return true;
+  } catch {
+    return false;
+  }
+}
+
+/* Voice on/off preference: ON by default, persisted across sessions. */
+export const VOICE_PREF_KEY = "astromitra-voice-on";
+export function getVoiceOn(): boolean {
+  try { return window.localStorage.getItem(VOICE_PREF_KEY) !== "0"; }
+  catch { return true; }
+}
+export function setVoiceOn(on: boolean): void {
+  try { window.localStorage.setItem(VOICE_PREF_KEY, on ? "1" : "0"); }
+  catch { /* private mode */ }
+}
 
 export function stopSpeaking(): void {
   generation += 1;
-  try {
-    if (ttsSupported()) window.speechSynthesis.cancel();
-  } catch { /* guarded */ }
+  clearTimers();
+  activeUtterances.clear();
   speaking = false;
+  try {
+    if (ttsSupported()) {
+      const synth = window.speechSynthesis;
+      if (synth.speaking || synth.pending) synth.cancel();
+    }
+  } catch { /* guarded */ }
 }
 
-/** Speak Malayalam text, sentence by sentence with pauses.
- * Returns false when TTS is unavailable. */
-export function speakMalayalam(
-  text: string,
-  opts: { onStart?: () => void; onEnd?: () => void; rate?: number; pitch?: number } = {},
-): boolean {
+export interface SpeakOptions {
+  onStart?: () => void;
+  onEnd?: () => void;
+  rate?: number;
+  pitch?: number;
+  /** No-onstart fallback per burst (iOS silent drop). Default 3000ms. */
+  startTimeoutMs?: number;
+  /** Periodic synth.resume() while speaking. Default 4000ms. */
+  resumeIntervalMs?: number;
+  /** Override the per-burst no-onend timeout (tests). */
+  burstTimeoutMs?: number;
+}
+
+/** Speak Malayalam text, burst by burst with pauses. The first burst is
+ * spoken synchronously so a call inside a tap handler stays inside the
+ * gesture. Returns false when TTS is unavailable. */
+export function speakMalayalam(text: string, opts: SpeakOptions = {}): boolean {
   const bursts = deliveryPlan(text);
   if (!bursts.length || !ttsSupported()) return false;
+  primeVoices();
   const gen = ++generation;
+  const wasSpeaking = speaking;
+  clearTimers();
+  activeUtterances.clear();
+  speaking = true;
+  let started = false;
   try {
     const synth = window.speechSynthesis;
-    synth.cancel();
-    let started = false;
+    synth.resume();
+    resumeTimer = window.setInterval(() => {
+      if (gen !== generation) return;
+      try { synth.resume(); } catch { /* guarded */ }
+    }, opts.resumeIntervalMs ?? 4000);
+
+    const finish = () => {
+      if (gen !== generation) return;
+      speaking = false;
+      clearTimers();
+      opts.onEnd?.();
+    };
     const speakFrom = (idx: number) => {
       if (gen !== generation) return;
-      if (idx >= bursts.length) {
-        speaking = false;
-        opts.onEnd?.();
-        return;
-      }
+      if (idx >= bursts.length) { finish(); return; }
       const burst = bursts[idx]!;
       const utter = new window.SpeechSynthesisUtterance(burst.text);
       utter.lang = "ml-IN";
-      const voice = pickMalayalamVoice(synth.getVoices());
-      if (voice) utter.voice = voice;
-      // Per-burst prosody; explicit opts scale the whole delivery.
-      utter.rate = burst.rate * ((opts.rate ?? GURUJI_RATE) / GURUJI_RATE);
-      utter.pitch = burst.pitch * ((opts.pitch ?? GURUJI_PITCH) / GURUJI_PITCH);
+      const voice = pickVoiceForSpeech(
+        (synth.getVoices() as unknown as VoiceLike[]).length
+          ? (synth.getVoices() as unknown as VoiceLike[])
+          : voicesCache,
+      );
+      if (voice) utter.voice = voice as SpeechSynthesisVoice;
+      // Per-burst prosody, clamped to a range every device voice
+      // actually renders (very low pitch can go inaudible on iOS).
+      utter.rate = Math.min(1.1, Math.max(0.6,
+        burst.rate * ((opts.rate ?? GURUJI_RATE) / GURUJI_RATE)));
+      utter.pitch = Math.min(1.1, Math.max(0.7,
+        burst.pitch * ((opts.pitch ?? GURUJI_PITCH) / GURUJI_PITCH)));
       utter.volume = 1;
+      activeUtterances.add(utter); // retain until done — no GC drop
+      let advanced = false;
+      let burstStarted = false;
+      const advance = () => {
+        if (advanced) return;
+        advanced = true;
+        activeUtterances.delete(utter);
+        if (gen !== generation) return;
+        later(() => speakFrom(idx + 1), burst.pauseAfterMs);
+      };
       utter.onstart = () => {
         if (gen !== generation) return;
+        burstStarted = true;
+        unlocked = true;
         speaking = true;
         if (!started) { started = true; opts.onStart?.(); }
       };
-      const next = () => {
-        if (gen !== generation) return;
-        // A real pause after each burst — longer after a teasing line
-        // or a question, so it lands before Guruji goes on.
-        window.setTimeout(() => speakFrom(idx + 1), burst.pauseAfterMs);
-      };
-      utter.onend = next;
-      utter.onerror = next;
+      utter.onend = advance;
+      utter.onerror = advance;
+      // Fallbacks so the queue never stalls: no onstart (iOS dropped
+      // it) or no onend within a generous duration estimate.
+      later(() => { if (!burstStarted) advance(); }, opts.startTimeoutMs ?? 3000);
+      const estMs = opts.burstTimeoutMs ?? Math.min(45000, 4000 + (burst.text.length * 230) / utter.rate);
+      later(advance, estMs);
       synth.speak(utter);
     };
-    // Voices often load asynchronously; if none are ready yet, wait
-    // briefly for voiceschanged so the male ml-IN voice can be picked.
-    if (!synth.getVoices().length && "onvoiceschanged" in synth) {
-      let fired = false;
-      const begin = () => { if (!fired && gen === generation) { fired = true; speakFrom(0); } };
-      synth.onvoiceschanged = begin;
-      window.setTimeout(begin, 600);
+
+    if (wasSpeaking) {
+      // Replacing live speech: cancel, then a short beat before the new
+      // utterance (same-tick cancel+speak is dropped by iOS). TTS is
+      // already unlocked in this path, so the beat is safe.
+      try { synth.cancel(); } catch { /* guarded */ }
+      later(() => speakFrom(0), 80);
     } else {
+      // Idle (or only the silent unlock utterance queued): speak NOW,
+      // synchronously, inside the caller's gesture if there is one.
       speakFrom(0);
     }
     return true;
   } catch {
-    speaking = false;
+    if (gen === generation) { speaking = false; clearTimers(); }
     return false;
   }
 }
+
+/** Test-only reset of engine state between mock-synth scenarios. */
+export function __resetVoiceStateForTests(): void {
+  generation += 1;
+  clearTimers();
+  activeUtterances.clear();
+  unlockUtterance = null;
+  speaking = false;
+  unlocked = false;
+  voicesCache = [];
+  voicesPrimed = false;
+  voiceSubscribers.clear();
+}
+
+primeVoices();
 
 export interface RecognitionHandle { stop: () => void }
 

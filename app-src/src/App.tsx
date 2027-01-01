@@ -22,7 +22,11 @@ import {
 import { logoUrl } from "./assets/logo";
 import { DemoNoteCard, FeedbackSheet, ReviewBanner, ReviewChecklist, rt, type ReviewTask } from "./review";
 import { AppAboutCard, PwaManager } from "./pwa";
-import { listenMalayalam, recognitionSupported, speakMalayalam, stopSpeaking, ttsSupported, type RecognitionHandle } from "./voice";
+import {
+  getVoiceOn, hasMalayalamVoice, listenMalayalam, recognitionSupported, setVoiceOn as setVoiceOnPref,
+  speakMalayalam, stopSpeaking, subscribeVoices, ttsSupported, unlockVoice, voiceUnlocked,
+  type RecognitionHandle,
+} from "./voice";
 import { DEVAPRASHNAM_INFO, KERALA_REMEDIES, RASHI_ML } from "../server/kerala";
 
 const FIELDS = actionFields<typeof Actions>();
@@ -593,6 +597,11 @@ export function App() {
     const id = window.setTimeout(() => setSplash(false), reduced ? 700 : 1800);
     return () => window.clearTimeout(id);
   }, []);
+  useEffect(() => {
+    const unlock = () => unlockVoice();
+    window.addEventListener("pointerdown", unlock, { once: true });
+    return () => window.removeEventListener("pointerdown", unlock);
+  }, []);
   const handleSignedIn = (newToken: string) => {
     saveToken(newToken);
     setToken(newToken);
@@ -652,10 +661,12 @@ export function App() {
   });
   const [chatSeed, setChatSeed] = useState<{ sessionId: number; greeting: string } | null>(null);
   const startSession = (astro: Astrologer, kind: "chat" | "call") => {
+    unlockVoice(); // inside the tap: iOS only unlocks TTS in a gesture
     if (startMut.isPending) return;
     setPriceConfirm({ astro, kind });
   };
   const confirmStart = () => {
+    unlockVoice(); // the "answer/start" tap that lets Guruji speak
     if (!priceConfirm || startMut.isPending) return;
     showToast(t(lang, "connecting"));
     startMut.mutate(priceConfirm);
@@ -1411,6 +1422,65 @@ function useBurn(session: SessionState, elapsed: number, onEnd: () => void) {
   return { spent, remaining, low: remaining <= 120, capSeconds, planUsed };
 }
 
+/** True once the voice list has loaded and has no Malayalam voice. */
+function useMalayalamVoiceMissing(): boolean {
+  const [missing, setMissing] = useState(false);
+  useEffect(() => {
+    const check = () => setMissing(hasMalayalamVoice() === false);
+    check();
+    const unsub = subscribeVoices(check);
+    const id = window.setTimeout(check, 1500);
+    return () => { unsub(); window.clearTimeout(id); };
+  }, []);
+  return missing;
+}
+
+/** "🔊 കേൾക്കൂ" — speaks this exact Guruji message, inside the tap. */
+function ListenButton({ onSpeak, dark = false }: { onSpeak: () => void; dark?: boolean }) {
+  return (
+    <button type="button" aria-label="കേൾക്കൂ — ഗുരുജിയുടെ ശബ്ദത്തിൽ കേൾക്കൂ"
+      onPointerDown={(e) => e.stopPropagation()}
+      onClick={onSpeak}
+      className={`inline-flex min-h-[40px] items-center gap-1.5 rounded-full px-3.5 py-1.5 text-sm font-bold ${
+        dark
+          ? "bg-[#c9a227] text-[#1a1206]"
+          : "border border-[var(--gold)] bg-[var(--surface2)] text-[var(--gold-deep)]"
+      }`}>
+      🔊 കേൾക്കൂ
+    </button>
+  );
+}
+
+/** Help sheet when Guruji cannot be heard / no Malayalam voice. */
+function VoiceHelpSheet({ onClose }: { onClose: () => void }) {
+  return (
+    <div className="fixed inset-0 z-[80] flex items-end justify-center bg-black/60 px-3 pb-3 sm:items-center"
+      role="dialog" aria-modal="true" aria-label="ഗുരുജിയുടെ ശബ്ദം">
+      <div className="max-h-[88vh] w-full max-w-md overflow-y-auto rounded-3xl bg-[var(--surface)] p-5 text-[var(--text)] shadow-[var(--shadow-lux)]">
+        <h2 className="font-display text-lg font-extrabold">🔊 ഗുരുജിയെ കേൾക്കുന്നില്ലേ?</h2>
+        <ol className="mt-3 list-decimal space-y-2.5 pl-5 text-sm leading-relaxed">
+          <li>ഫോണിന്റെ ശബ്ദം കൂട്ടൂ. iPhone ആണെങ്കിൽ വശത്തെ silent switch ഓഫ് ആണെന്ന് ഉറപ്പാക്കൂ.</li>
+          <li>ഏതെങ്കിലും മറുപടിയുടെ താഴെയുള്ള <b>🔊 കേൾക്കൂ</b> ബട്ടൺ അമർത്തൂ — ഗുരുജി ആ മറുപടി ഉറക്കെ പറയും.</li>
+          <li>
+            ഈ ഫോണിൽ മലയാളം ശബ്ദം ഇല്ലെങ്കിൽ ചേർക്കൂ:
+            <span className="mt-1 block rounded-2xl bg-[var(--surface2)] px-3 py-2">
+              <b>iPhone:</b> Settings → Accessibility → Spoken Content → Voices → Malayalam → ഒരു ശബ്ദം ഡൗൺലോഡ് ചെയ്യൂ. എന്നിട്ട് AstroMitra വീണ്ടും തുറക്കൂ.
+            </span>
+            <span className="mt-1 block rounded-2xl bg-[var(--surface2)] px-3 py-2">
+              <b>Android:</b> Settings → Text-to-speech (Samsung: General management → Text-to-speech; Pixel: Accessibility → Text-to-speech output) → Google TTS → Install voice data → Malayalam (ml-IN) ഡൗൺലോഡ് ചെയ്യൂ.
+            </span>
+          </li>
+          <li>മലയാളം ശബ്ദം ചേർക്കുന്നതുവരെയും ഗുരുജി ഫോണിലെ മറ്റൊരു ശബ്ദത്തിൽ പറയാൻ ശ്രമിക്കും; മലയാളം ശബ്ദം വന്നാൽ വളരെ വ്യക്തമാകും, കേട്ടോ.</li>
+        </ol>
+        <button type="button" onClick={onClose}
+          className="btn-gold mt-5 w-full rounded-2xl py-3 font-display font-extrabold">
+          ശരി, കേൾക്കാം
+        </button>
+      </div>
+    </div>
+  );
+}
+
 function ChatView({ session, lang, greeting, onEnd, showToast }: {
   session: SessionState; lang: LangCode; greeting: string | null; onEnd: () => void; showToast: (m: string) => void;
 }) {
@@ -1425,11 +1495,14 @@ function ChatView({ session, lang, greeting, onEnd, showToast }: {
   /* Typing rhythm must never outlive the chat view (0.9.7 black-screen
      regression guard): cancel pending bubbles on unmount/end. */
   const aliveRef = useRef(true);
-  const [voiceOn, setVoiceOn] = useState(true);
+  const [voiceOn, setVoiceOn] = useState<boolean>(() => getVoiceOn());
   const [speaking, setSpeaking] = useState(false);
   const [listening, setListening] = useState(false);
+  const [voiceHelp, setVoiceHelp] = useState(false);
+  const mlVoiceMissing = useMalayalamVoiceMissing();
+  const greetingSpokenRef = useRef(false);
   const recRef = useRef<RecognitionHandle | null>(null);
-  const voiceOnRef = useRef(true);
+  const voiceOnRef = useRef(voiceOn);
   voiceOnRef.current = voiceOn;
   const speak = (text: string) => {
     if (!voiceOnRef.current) return;
@@ -1438,11 +1511,39 @@ function ChatView({ session, lang, greeting, onEnd, showToast }: {
       onEnd: () => aliveRef.current && setSpeaking(false),
     });
   };
+  /* Explicit 🔊 കേൾക്കൂ tap: unlock + speak synchronously inside the
+     gesture, even if the voice toggle was off (turning it back on). */
+  const speakNow = (text: string) => {
+    unlockVoice();
+    if (!voiceOnRef.current) { voiceOnRef.current = true; setVoiceOn(true); setVoiceOnPref(true); }
+    if (text === greeting) greetingSpokenRef.current = true;
+    speakMalayalam(text, {
+      onStart: () => aliveRef.current && setSpeaking(true),
+      onEnd: () => aliveRef.current && setSpeaking(false),
+    });
+  };
+  const toggleVoice = () => {
+    if (voiceOn) { stopSpeaking(); setSpeaking(false); voiceOnRef.current = false; setVoiceOn(false); setVoiceOnPref(false); return; }
+    voiceOnRef.current = true; setVoiceOn(true); setVoiceOnPref(true);
+    const last = [...messages].reverse().find((m) => m.role !== "user")?.text;
+    speakNow(last ?? greeting ?? "കേൾക്കൂ മോനേ, ഗുരുജി ഇവിടെയുണ്ട്.");
+  };
+  /* First tap anywhere in the chat unlocks TTS and speaks a greeting
+     that could not speak on mount (iOS blocks non-gesture speech). */
+  const unlockAndGreet = () => {
+    unlockVoice();
+    if (greeting && !greetingSpokenRef.current && voiceOnRef.current) {
+      greetingSpokenRef.current = true;
+      speak(greeting);
+    }
+  };
   useEffect(() => {
     aliveRef.current = true;
-    if (greeting) {
-      const id = window.setTimeout(() => speak(greeting), 350);
-      return () => { aliveRef.current = false; window.clearTimeout(id); stopSpeaking(); recRef.current?.stop(); };
+    // No timer: speak immediately if TTS was unlocked by the start tap;
+    // otherwise the first tap in the chat (or 🔊 കേൾക്കൂ) speaks it.
+    if (greeting && voiceOnRef.current && voiceUnlocked()) {
+      greetingSpokenRef.current = true;
+      speak(greeting);
     }
     return () => { aliveRef.current = false; stopSpeaking(); recRef.current?.stop(); };
     // eslint-disable-next-line react-hooks/exhaustive-deps
@@ -1476,6 +1577,7 @@ function ChatView({ session, lang, greeting, onEnd, showToast }: {
     },
   });
   const send = (text: string) => {
+    unlockVoice(); // send tap is a gesture: replies may speak after it
     const value = text.trim();
     if (!value || sendMut.isPending) return;
     setMessages((m) => [...m, { role: "user", text: value }]);
@@ -1484,7 +1586,8 @@ function ChatView({ session, lang, greeting, onEnd, showToast }: {
   };
 
   return (
-    <div className="fixed inset-0 z-50 flex flex-col bg-[var(--bg)]" role="dialog" aria-modal="true" aria-label={`${t(lang, "chat")} ${session.astro.name}`}>
+    <div className="fixed inset-0 z-50 flex flex-col bg-[var(--bg)]" role="dialog" aria-modal="true" aria-label={`${t(lang, "chat")} ${session.astro.name}`}
+      onPointerDown={unlockAndGreet}>
       <div className="bg-[var(--indigo-deep)] text-white">
         <div className="mx-auto flex max-w-3xl items-center gap-3 px-3 pt-safe pb-3">
           <Avatar astro={session.astro} size={44} />
@@ -1502,7 +1605,8 @@ function ChatView({ session, lang, greeting, onEnd, showToast }: {
             </p>
           </div>
           <button type="button" aria-label={t(lang, "voiceReply")} aria-pressed={voiceOn}
-            onClick={() => { if (voiceOn) stopSpeaking(); setVoiceOn(!voiceOn); }}
+            onPointerDown={(e) => e.stopPropagation()}
+            onClick={toggleVoice}
             className={`flex h-10 w-10 shrink-0 items-center justify-center rounded-full ${voiceOn ? "bg-[#c9a227] text-[#1a1206]" : "bg-white/15 text-white"}`}>
             {voiceOn ? <Volume2 size={18} /> : <VolumeX size={18} />}
           </button>
@@ -1522,17 +1626,27 @@ function ChatView({ session, lang, greeting, onEnd, showToast }: {
           <AlertTriangle size={13} /> {t(lang, "coverageLow")} ({mmss(burn.remaining)})
         </p>
       )}
+      {mlVoiceMissing && (
+        <button type="button" onClick={() => setVoiceHelp(true)}
+          className="bg-amber-100 px-3 py-2 text-center text-[13px] font-bold text-amber-900">
+          🔊 ഈ ഫോണിൽ മലയാളം ശബ്ദം ഇല്ല — ഗുരുജിയെ വ്യക്തമായി കേൾക്കാൻ ഇവിടെ അമർത്തൂ
+        </button>
+      )}
+      {voiceHelp && <VoiceHelpSheet onClose={() => setVoiceHelp(false)} />}
       <div ref={scrollRef} className="mx-auto w-full max-w-3xl flex-1 overflow-y-auto px-3 py-4">
         <div className="space-y-3">
           {messages.map((m, i) => (
             <div key={i} className={`rise flex ${m.role === "user" ? "justify-end" : "justify-start"}`}>
-              <p className={`max-w-[85%] rounded-3xl px-4 py-2.5 text-[15px] leading-relaxed whitespace-pre-line shadow-sm ${
-                m.role === "user"
-                  ? "rounded-br-md bg-[var(--accent)] text-white"
-                  : "rounded-bl-md border border-[var(--border)] bg-[var(--surface)]"
-              }`}>
-                {m.text}
-              </p>
+              <div className={`flex max-w-[85%] flex-col gap-1.5 ${m.role === "user" ? "items-end" : "items-start"}`}>
+                <p className={`rounded-3xl px-4 py-2.5 text-[15px] leading-relaxed whitespace-pre-line shadow-sm ${
+                  m.role === "user"
+                    ? "rounded-br-md bg-[var(--accent)] text-white"
+                    : "rounded-bl-md border border-[var(--border)] bg-[var(--surface)]"
+                }`}>
+                  {m.text}
+                </p>
+                {m.role !== "user" && <ListenButton onSpeak={() => speakNow(m.text)} />}
+              </div>
             </div>
           ))}
           {(sendMut.isPending || astroTyping) && (
@@ -1599,7 +1713,11 @@ function CallView({ session, lang, onEnd }: { session: SessionState; lang: LangC
   const elapsed = useElapsed(session.startedAt);
   const burn = useBurn(session, elapsed, onEnd);
   const [muted, setMuted] = useState(false);
-  const [speaker, setSpeaker] = useState(true);
+  const [speaker, setSpeaker] = useState<boolean>(() => getVoiceOn());
+  const [voiceHelp, setVoiceHelp] = useState(false);
+  const [greetingHeard, setGreetingHeard] = useState(false);
+  const mlVoiceMissing = useMalayalamVoiceMissing();
+  const greetingSpokenRef = useRef(false);
   const [speaking, setSpeaking] = useState(false);
   const [listening, setListening] = useState(false);
   const [thinking, setThinking] = useState(false);
@@ -1607,7 +1725,7 @@ function CallView({ session, lang, onEnd }: { session: SessionState; lang: LangC
   const [typed, setTyped] = useState("");
   const recRef = useRef<RecognitionHandle | null>(null);
   const aliveRef = useRef(true);
-  const speakerRef = useRef(true);
+  const speakerRef = useRef(speaker);
   speakerRef.current = speaker;
   const greetingText = t(lang, "callGreeting").replace("{name}", session.astro.name);
   const speak = (text: string) => {
@@ -1617,11 +1735,41 @@ function CallView({ session, lang, onEnd }: { session: SessionState; lang: LangC
       onEnd: () => aliveRef.current && setSpeaking(false),
     });
   };
+  const speakNow = (text: string) => {
+    unlockVoice();
+    if (!speakerRef.current) { speakerRef.current = true; setSpeaker(true); setVoiceOnPref(true); }
+    if (text === greetingText) { greetingSpokenRef.current = true; setGreetingHeard(true); }
+    speakMalayalam(text, {
+      onStart: () => aliveRef.current && setSpeaking(true),
+      onEnd: () => aliveRef.current && setSpeaking(false),
+    });
+  };
+  const toggleSpeaker = () => {
+    if (speaker) { stopSpeaking(); setSpeaking(false); speakerRef.current = false; setSpeaker(false); setVoiceOnPref(false); return; }
+    speakerRef.current = true; setSpeaker(true); setVoiceOnPref(true);
+    const last = [...lines].reverse().find((l) => l.role !== "user")?.text;
+    speakNow(last ?? greetingText);
+  };
+  /* First tap anywhere on the call screen = answering: unlock + greet. */
+  const unlockAndGreet = () => {
+    unlockVoice();
+    if (!greetingSpokenRef.current && speakerRef.current) {
+      greetingSpokenRef.current = true;
+      setGreetingHeard(true);
+      speak(greetingText);
+    }
+  };
   useEffect(() => {
     aliveRef.current = true;
     setLines([{ role: "astro", text: greetingText }]);
-    const id = window.setTimeout(() => speak(greetingText), 400);
-    return () => { aliveRef.current = false; window.clearTimeout(id); stopSpeaking(); recRef.current?.stop(); };
+    // Speak at once if the call/confirm tap already unlocked TTS;
+    // otherwise the 🔊 കേൾക്കൂ answer button (or any tap) speaks it.
+    if (speakerRef.current && voiceUnlocked()) {
+      greetingSpokenRef.current = true;
+      setGreetingHeard(true);
+      speak(greetingText);
+    }
+    return () => { aliveRef.current = false; stopSpeaking(); recRef.current?.stop(); };
     // eslint-disable-next-line react-hooks/exhaustive-deps
   }, []);
   const askMut = useMutation({
@@ -1642,6 +1790,7 @@ function CallView({ session, lang, onEnd }: { session: SessionState; lang: LangC
     const value = text.trim();
     if (!value || askMut.isPending) return;
     stopSpeaking();
+    unlockVoice();
     setLines((l) => [...l, { role: "user", text: value }]);
     setTyped("");
     setThinking(true);
@@ -1661,7 +1810,8 @@ function CallView({ session, lang, onEnd }: { session: SessionState; lang: LangC
   const endCall = () => { stopSpeaking(); recRef.current?.stop(); onEnd(); };
   return (
     <div className="lux-panel fixed inset-0 z-50 flex flex-col items-center overflow-y-auto px-6 pt-safe pb-safe text-white"
-      role="dialog" aria-modal="true" aria-label={`${t(lang, "call")} ${session.astro.name}`}>
+      role="dialog" aria-modal="true" aria-label={`${t(lang, "call")} ${session.astro.name}`}
+      onPointerDown={unlockAndGreet}>
       <Starfield />
       <ZodiacRing size={420} className="absolute top-16 left-1/2 -translate-x-1/2 opacity-35" />
       <p className="relative mt-8 flex flex-wrap items-center justify-center gap-2 text-sm tracking-wide text-[#cbbfe8]">
@@ -1690,11 +1840,30 @@ function CallView({ session, lang, onEnd }: { session: SessionState; lang: LangC
           : thinking ? <>{t(lang, "astrologerTyping")}</>
           : <>{t(lang, "tapToSpeak")}</>}
       </p>
+      {!greetingHeard && (
+        <button type="button" onPointerDown={(e) => e.stopPropagation()}
+          onClick={() => speakNow(greetingText)}
+          className="btn-gold relative mt-2 min-h-[52px] rounded-full px-6 py-3 font-display text-base font-extrabold shadow-[0_10px_24px_rgba(201,162,39,.45)]">
+          🔊 കേൾക്കൂ — ഗുരുജി സംസാരിക്കട്ടെ
+        </button>
+      )}
+      {mlVoiceMissing && (
+        <button type="button" onClick={() => setVoiceHelp(true)}
+          className="relative mt-2 rounded-full bg-amber-100 px-4 py-2 text-[13px] font-bold text-amber-900">
+          🔊 ഈ ഫോണിൽ മലയാളം ശബ്ദം ഇല്ല — വ്യക്തമായി കേൾക്കാൻ ഇവിടെ അമർത്തൂ
+        </button>
+      )}
+      {voiceHelp && <VoiceHelpSheet onClose={() => setVoiceHelp(false)} />}
       <div className="relative mt-3 max-h-44 w-full max-w-md space-y-2 overflow-y-auto rounded-3xl bg-black/25 p-3 ring-1 ring-white/15">
         {lines.map((l, i) => (
-          <p key={i} className={`text-sm leading-relaxed ${l.role === "user" ? "text-right text-[#cbbfe8]" : "text-[#f3e5c0]"}`}>
-            <b>{l.role === "user" ? (lang === "ml" ? "നിങ്ങൾ" : "You") : (lang === "ml" ? "ഗുരുജി" : "Guruji")}:</b> {l.text}
-          </p>
+          <div key={i} className={l.role === "user" ? "text-right" : ""}>
+            <p className={`text-sm leading-relaxed ${l.role === "user" ? "text-[#cbbfe8]" : "text-[#f3e5c0]"}`}>
+              <b>{l.role === "user" ? (lang === "ml" ? "നിങ്ങൾ" : "You") : (lang === "ml" ? "ഗുരുജി" : "Guruji")}:</b> {l.text}
+            </p>
+            {l.role !== "user" && (
+              <span className="mt-1 inline-block"><ListenButton dark onSpeak={() => speakNow(l.text)} /></span>
+            )}
+          </div>
         ))}
       </div>
       <p className="mt-3 font-display text-3xl font-bold tabular-nums" aria-label={mmss(elapsed)}>{mmss(elapsed)}</p>
@@ -1741,7 +1910,7 @@ function CallView({ session, lang, onEnd }: { session: SessionState; lang: LangC
           className="flex h-16 w-16 items-center justify-center rounded-full bg-red-600 shadow-xl">
           <PhoneOff size={28} />
         </button>
-        <button type="button" onClick={() => { if (speaker) stopSpeaking(); setSpeaker(!speaker); }}
+        <button type="button" onPointerDown={(e) => e.stopPropagation()} onClick={toggleSpeaker}
           aria-label={t(lang, "speaker")} aria-pressed={speaker}
           className={`flex h-14 w-14 items-center justify-center rounded-full ${speaker ? "bg-gradient-to-b from-[#e8c877] to-[#c9a227] text-[#1a1206]" : "bg-white/15"}`}>
           {speaker ? <Volume2 size={24} /> : <VolumeX size={24} />}
