@@ -24,10 +24,10 @@ export const langName = (code: string) =>
    APK install ever needed. TO SHIP AN UPDATE POPUP: bump `version` here
    and rewrite `whatsNew` in the same edit that ships the change. */
 export const APP_RELEASE = {
-  version: "0.9.9",
+  version: "0.10.0",
   whatsNew: {
-    ml: "AstroMitra ഇനി പൂർണ്ണമായും കേരള-മലയാളം ആപ്പ്: ആദ്യം തുറക്കുമ്പോൾ മലയാളം, കേരള ജ്യോതിഷം, തെക്കൻ (കേരള) ജാതകചക്രം, കൊല്ലവർഷം പഞ്ചാംഗം, ദശപ്പൊരുത്തം + പാപസാമ്യം + ചൊവ്വാദോഷം, തലക്കുറി. നിങ്ങളോട് സംസാരിക്കുന്നത് ഗുരുജി മാത്രം — പാലക്കാട്ട് നിന്ന്, മലയാളത്തിൽ മാത്രം, ചാറ്റിലും ശബ്ദത്തിലും (വോയ്സ്), കുറച്ച് കളിയാക്കലോടെ പക്ഷേ കണക്ക് കൃത്യമായി.",
-    en: "AstroMitra is now a complete Kerala Malayalam app: Malayalam by default, Kerala Jyotisham, South Indian (Kerala) chart, Kollavarsham panchangam, Dasa Porutham + papa samyam + chovva dosham, thalakkuri. Guruji from Palakkad speaks with you — only in Malayalam, in chat and voice, witty and sarcastic but always precise.",
+    ml: "ഗുരുജി ഇനി ശരിക്കും മലയാളം സംസാരിക്കും — പുസ്തകഭാഷയല്ല, നാട്ടിലെ സംസാരഭാഷ. കേൾക്കൂ, അതല്ലേ ഞാൻ പറഞ്ഞത് എന്ന രീതിയിൽ, കളിയാക്കലോടെ, പക്ഷേ കണക്ക് കൃത്യമായി. ശബ്ദവും മാറി: പതുക്കെ, ആഴമുള്ള മുതിർന്ന ഗുരുജിയുടെ ശബ്ദത്തിൽ, വാക്യങ്ങൾക്കിടയിൽ നിർത്തി, അക്കങ്ങളും തീയതികളും ഡിഗ്രിയും മലയാളത്തിൽ പറഞ്ഞ്.",
+    en: "Guruji now speaks real spoken Kerala Malayalam — not bookish translated language, but the way a senior guruji talks, with teasing and exact chart facts. His voice changed too: slower, deeper elder delivery with pauses, numbers, dates and degrees spoken in Malayalam.",
     hi: "AstroMitra अब पूरी तरह केरल-मलयालम ऐप है: डिफ़ॉल्ट मलयालम, केरल ज्योतिष, दक्षिण भारतीय कुंडली, कोल्लवर्षम पंचांग, दशा पोरुत्तम। गुरूजी केवल मलयालम में चैट और आवाज़ में बात करते हैं।",
     ta: "AstroMitra இப்போது முழுமையான கேரள மலையாள செயலி: இயல்பாக மலையாளம், கேரள ஜோதிடம், தென்னிந்திய ஜாதகம், கொல்லவர்ஷம் பஞ்சாங்கம், தசா பொருத்தம். குருஜி மலையாளத்தில் மட்டும் அரட்டை மற்றும் குரலில் பேசுகிறார்.",
     te: "AstroMitra ఇప్పుడు పూర్తి కేరళ మలయాళం యాప్: డిఫాల్ట్ మలయాళం, కేరళ జ్యోతిషం, దక్షిణ భారత జాతకం, కొల్లవర్షం పంచాంగం, దశ పొరుత్తం. గురూజీ మలయాళంలోనే చాట్ మరియు వాయిస్‌లో మాట్లాడతారు.",

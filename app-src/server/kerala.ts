@@ -262,7 +262,7 @@ export function dasaPorutham(boyChart: Chart, girlChart: Chart): PoruthamResult 
   const rem = count % 9;
   add("dinam", "ദിനപ്പൊരുത്തം", "Dinam Porutham",
     [2, 4, 6, 8, 0].includes(rem) ? "good" : "bad",
-    `${girlStarMl} മുതൽ ${boyStarMl} വരെ ${count} — 9 കൊണ്ട് ഹരിച്ചാൽ ശിഷ്ടം ${rem} (2/4/6/8/0 ശുഭം)`,
+    `പെൺകുട്ടിയുടെ ${girlStarMl} നക്ഷത്രം മുതൽ ആൺകുട്ടിയുടെ ${boyStarMl} വരെ എണ്ണിയാൽ ${count}. ഒമ്പത് കൊണ്ട് ഹരിച്ചാൽ ശിഷ്ടം ${rem} — 2, 4, 6, 8, 0 എന്നിവയാണ് ശുഭം`,
     `${girlStarEn} to ${boyStarEn} counts ${count}; remainder ${rem} on dividing by 9 (2/4/6/8/0 favourable)`);
   // 2 Ganam
   const boyGana = NAK_GANA[boy.nakshatraIndex] ?? "Deva";
@@ -271,17 +271,17 @@ export function dasaPorutham(boyChart: Chart, girlChart: Chart): PoruthamResult 
   add("ganam", "ഗണപ്പൊരുത്തം", "Ganam Porutham",
     boyGana === girlGana ? "good"
       : [boyGana, girlGana].includes("Rakshasa") ? "bad" : "medium",
-    `പെൺകുട്ടി ${ganaMl[girlGana]}, ആൺകുട്ടി ${ganaMl[boyGana]} — ഒരേ ഗണം ഉത്തമം, ദേവ-മനുഷ്യ മധ്യമം, രാക്ഷസഗണത്തോട് ചേരില്ല`,
+    `പെൺകുട്ടി ${ganaMl[girlGana]}, ആൺകുട്ടി ${ganaMl[boyGana]}. ഒരേ ഗണമാണെങ്കിൽ ഉത്തമം, ദേവനും മനുഷ്യനും തമ്മിൽ മധ്യമം, രാക്ഷസഗണത്തോട് മറ്റേത് ചേർന്നാലും പാരമ്പര്യം ശുഭമായി കാണില്ല`,
     `Girl ${girlGana} gana, boy ${boyGana} gana — same gana best, Deva–Manushya middling, Rakshasa with others does not match`);
   // 3 Mahendram
   add("mahendram", "മാഹേന്ദ്രപ്പൊരുത്തം", "Mahendram Porutham",
     [4, 7, 10, 13, 16, 19, 22, 25].includes(count) ? "good" : "bad",
-    `എണ്ണം ${count} — 4/7/10/13/16/19/22/25 ആയാൽ മാഹേന്ദ്രപ്പൊരുത്തം (സന്താന-കുടുംബവൃദ്ധി)`,
+    `എണ്ണം ${count}. 4, 7, 10, 13, 16, 19, 22, 25 എന്നിവയിലൊന്നായാൽ മാഹേന്ദ്രപ്പൊരുത്തമുണ്ട് — സന്താനത്തിനും കുടുംബവൃദ്ധിക്കും നല്ലതെന്നാണ് പാരമ്പര്യം`,
     `Count ${count} — Mahendram is present at 4/7/10/13/16/19/22/25 (children & family growth)`);
   // 4 Sthree Deergham
   add("sthreeDeergham", "സ്ത്രീദീർഘപ്പൊരുത്തം", "Sthree Deergham Porutham",
     count > 13 ? "good" : count >= 8 ? "medium" : "bad",
-    `എണ്ണം ${count} — 13-ൽ കൂടുതൽ ഉത്തമം, 8–13 മധ്യമം (പെൺകുട്ടിയുടെ ക്ഷേമം)`,
+    `എണ്ണം ${count}. പതിമൂന്നിൽ കൂടുതലായാൽ ഉത്തമം, എട്ടിനും പതിമൂന്നിനും ഇടയായാൽ മധ്യമം — പെൺകുട്ടിയുടെ ക്ഷേമമാണ് ഇവിടെ നോക്കുന്നത്`,
     `Count ${count} — above 13 is ideal, 8–13 middling (bride's wellbeing)`);
   // 5 Yoni
   const boyYoni = NAK_YONI[boy.nakshatraIndex] ?? "Horse";
@@ -297,7 +297,7 @@ export function dasaPorutham(boyChart: Chart, girlChart: Chart): PoruthamResult 
   add("rashi", "രാശിപ്പൊരുത്തം", "Rashi Porutham",
     [1, 7, 9, 10, 11].includes(rashiDist) ? "good"
       : [3, 4].includes(rashiDist) ? "medium" : "bad",
-    `പെൺകുട്ടിയുടെ ${rashiMl(girl.signIndex)} രാശിയിൽ നിന്ന് ആൺകുട്ടിയുടെ ${rashiMl(boy.signIndex)} ${rashiDist}-ാം രാശി — 6/8 (ഷഷ്ഠാഷ്ടകം), 2/12 ഒഴിവാക്കും`,
+    `പെൺകുട്ടിയുടെ ${rashiMl(girl.signIndex)} രാശിയിൽ നിന്ന് എണ്ണിയാൽ ആൺകുട്ടിയുടെ ${rashiMl(boy.signIndex)} രാശി ${rashiDist}-ാമത്തേതാണ്. 6-ഉം 8-ഉം (ഷഷ്ഠാഷ്ടകം), 2-ഉം 12-ഉം പാരമ്പര്യം ഒഴിവാക്കും`,
     `Boy's ${RASHI_ML_EN[boy.signIndex]} is ${rashiDist} from girl's ${RASHI_ML_EN[girl.signIndex]} — 6/8 and 2/12 positions are avoided`);
   // 7 Rashi Adhipathi
   const boyLord = SIGN_LORDS[boy.signIndex] ?? "Mars";
@@ -314,7 +314,7 @@ export function dasaPorutham(boyChart: Chart, girlChart: Chart): PoruthamResult 
     ?.[vashyaGroup(boy.signIndex, boy.degreeInSign)] ?? 0;
   add("vasyam", "വശ്യപ്പൊരുത്തം", "Vasyam Porutham",
     vashya >= 1 ? "good" : vashya > 0 ? "medium" : "bad",
-    `${rashiMl(girl.signIndex)}–${rashiMl(boy.signIndex)} വശ്യബലം ${vashya}/2 — പരസ്പര ആകർഷണം`,
+    `${rashiMl(girl.signIndex)} രാശിയും ${rashiMl(boy.signIndex)} രാശിയും തമ്മിൽ വശ്യബലം ${vashya}/2 — പരസ്പരമുള്ള ആകർഷണമാണ് ഇവിടെ നോക്കുന്നത്`,
     `${RASHI_ML_EN[girl.signIndex]}–${RASHI_ML_EN[boy.signIndex]} vashya strength ${vashya}/2 — mutual attraction`);
   // 9 Rajju (essential)
   const boyRajju = RAJJU[boy.nakshatraIndex] ?? 0;
@@ -331,8 +331,8 @@ export function dasaPorutham(boyChart: Chart, girlChart: Chart): PoruthamResult 
     (a === girl.nakshatraIndex && b === boy.nakshatraIndex));
   add("vedham", "വേധപ്പൊരുത്തം", "Vedham Porutham",
     vedha ? "bad" : "good",
-    vedha ? `${girlStarMl}–${boyStarMl} വേധജോടിയാണ് — ഒഴിവാക്കണമെന്നാണ് പാരമ്പര്യം`
-      : `${girlStarMl}–${boyStarMl} തമ്മിൽ വേധമില്ല`,
+    vedha ? `${girlStarMl} നക്ഷത്രവും ${boyStarMl} നക്ഷത്രവും വേധജോടിയാണ് — ഇത് ഒഴിവാക്കണമെന്നാണ് പാരമ്പര്യം പറയുന്നത്`
+      : `${girlStarMl} നക്ഷത്രവും ${boyStarMl} നക്ഷത്രവും തമ്മിൽ വേധമില്ല, അത് ശുഭമാണ്`,
     vedha ? `${girlStarEn}–${boyStarEn} is a vedha pair — tradition advises avoiding`
       : `No vedha between ${girlStarEn} and ${boyStarEn}`,
     true);
@@ -349,12 +349,12 @@ export function dasaPorutham(boyChart: Chart, girlChart: Chart): PoruthamResult 
         ? `Score ${score}/10 with Rajju and Vedha clear — traditionally acceptable (5–6 average); weigh the full charts and papa samyam below.`
         : `Score ${score}/10 — below the usual 5–6 minimum though Rajju/Vedha are clear; a full-chart reading is advised before deciding.`;
   const verdictMl = !rajjuOk || vedha
-    ? `സ്കോർ ${score}/10, പക്ഷേ ${!rajjuOk ? "രജ്ജു" : "വേധം"} ചേരുന്നില്ല — കേരള പാരമ്പര്യത്തിൽ ഇത് നിർണ്ണായകമാണ്; തീരുമാനത്തിന് മുമ്പ് ജ്യോതിഷിയോട് അപവാദങ്ങൾ ചോദിക്കുന്നതാണ് പതിവ്. ഇത് പരമ്പരാഗത പരിശോധനയാണ്, രണ്ട് മനുഷ്യരെക്കുറിച്ചുള്ള വിധിയല്ല.`
+    ? `പത്തിൽ ${score} പൊരുത്തമുണ്ട്, പക്ഷേ കേൾക്കൂ — ${!rajjuOk ? "രജ്ജു" : "വേധം"} ചേരുന്നില്ല. കേരള പാരമ്പര്യത്തിൽ ഇത് നിർണ്ണായകമായാണ് കാണുന്നത്. തീരുമാനം എടുക്കുന്നതിന് മുമ്പ് ഒരു ജ്യോതിഷിയോട് ഇതിന് അപവാദമുണ്ടോ എന്ന് ചോദിക്കുന്നതാണ് പതിവ്. പിന്നെ ഒരു കാര്യം — ഇത് പരമ്പരാഗതമായ ഒരു പരിശോധന മാത്രമാണ്, രണ്ട് മനുഷ്യരെക്കുറിച്ചുള്ള അവസാന വിധിയല്ല.`
     : score >= 7
-      ? `സ്കോർ ${score}/10, രജ്ജുവും വേധവും ശുഭം — പാരമ്പര്യപ്രകാരം നല്ല പൊരുത്തം (10-ൽ 7+). പാപസാമ്യവും ചൊവ്വാദോഷവും താഴെ കൂടി നോക്കൂ.`
+      ? `പത്തിൽ ${score} പൊരുത്തം, രജ്ജുവും വേധവും ശുഭം. പാരമ്പര്യപ്രകാരം ഇത് നല്ല പൊരുത്തമാണ്, പത്തിൽ ഏഴോ അതിന് മുകളിലോ ആണല്ലോ. താഴെ പാപസാമ്യവും ചൊവ്വാദോഷവും കൂടി നോക്കിയാൽ ചിത്രം പൂർണ്ണമാകും.`
       : score >= 5
-        ? `സ്കോർ ${score}/10, രജ്ജുവും വേധവും ശുഭം — പാരമ്പര്യപ്രകാരം സ്വീകാര്യം (5–6 ശരാശരി); മുഴുവൻ ജാതകവും പാപസാമ്യവും കൂടി വിലയിരുത്തൂ.`
-        : `സ്കോർ ${score}/10 — സാധാരണ കുറഞ്ഞത് 5–6-ൽ താഴെ, രജ്ജു/വേധം ശുഭമാണെങ്കിലും; തീരുമാനത്തിന് മുമ്പ് മുഴുവൻ ജാതക പരിശോധന നല്ലതാണ്.`;
+        ? `പത്തിൽ ${score} പൊരുത്തം, രജ്ജുവും വേധവും ശുഭം. പാരമ്പര്യപ്രകാരം ഇത് സ്വീകരിക്കാവുന്നതാണ് — അഞ്ചോ ആറോ ശരാശരിയാണ്. മുഴുവൻ ജാതകവും പാപസാമ്യവും കൂടി വിലയിരുത്തിയിട്ട് തീരുമാനിക്കൂ.`
+        : `പത്തിൽ ${score} പൊരുത്തമേയുള്ളൂ. സാധാരണ പറയുന്ന അഞ്ചോ ആറോ എന്ന കുറഞ്ഞ അളവിലും താഴെയാണ്, രജ്ജുവും വേധവും ശുഭമാണെങ്കിലും. തീരുമാനത്തിന് മുമ്പ് മുഴുവൻ ജാതകവും പരിശോധിക്കുന്നതാണ് നല്ലത്, കേട്ടോ.`;
   return { items, score, goodCount, mediumCount, badCount, rajjuOk, vedhaOk: !vedha, verdictMl, verdictEn };
 }
 
@@ -408,8 +408,8 @@ export function chovvaDosham(chart: Chart): ChovvaResult {
     marsHouseFromMoon: m.marsHouseFromMoon, marsHouseFromVenus: fromVenus,
     cancelled,
     labelMl: present
-      ? `ചൊവ്വ ലഗ്നത്തിൽ നിന്ന് ${m.marsHouseFromLagna}-ാം ഭാവത്തിൽ — ചൊവ്വാദോഷം ${cancelled ? "ഉണ്ടെങ്കിലും പരിഹാരമുണ്ട്" : "ഉണ്ട്"}`
-      : `ചൊവ്വ ലഗ്നത്തിൽ നിന്ന് ${m.marsHouseFromLagna}-ാം ഭാവത്തിൽ — ചൊവ്വാദോഷമില്ല`,
+      ? `ചൊവ്വ ലഗ്നത്തിൽ നിന്ന് ${m.marsHouseFromLagna}-ാം ഭാവത്തിലാണ്. ചൊവ്വാദോഷം ${cancelled ? "ഉണ്ടെങ്കിലും അതിന് പരിഹാരമുണ്ട്, പേടിക്കണ്ട" : "ഉണ്ട്"}`
+      : `ചൊവ്വ ലഗ്നത്തിൽ നിന്ന് ${m.marsHouseFromLagna}-ാം ഭാവത്തിലാണ്. ചൊവ്വാദോഷമില്ല`,
     labelEn: present
       ? `Chovva (Mars) in house ${m.marsHouseFromLagna} from Lagna — chovva dosham ${cancelled ? "present with cancellation (pariharam)" : "present"}`
       : `Chovva (Mars) in house ${m.marsHouseFromLagna} from Lagna — no chovva dosham`,
@@ -429,7 +429,7 @@ export function papaSamyam(boyChart: Chart, girlChart: Chart): PapaSamyam {
   const bothChovva = boyChovva.present && girlChovva.present && !boyChovva.cancelled && !girlChovva.cancelled;
   return {
     boy, girl, balanced, boyChovva, girlChovva,
-    verdictMl: `പാപബിന്ദുക്കൾ: ആൺകുട്ടി ${boy.total}, പെൺകുട്ടി ${girl.total} — ${balanced ? "പാപസാമ്യം ഉണ്ട് (ആൺകുട്ടിയുടെ പാപം തുല്യമോ കൂടുതലോ)" : "പാപസാമ്യം കുറവാണ് (പെൺകുട്ടിയുടെ പാപം കൂടുതൽ); ജ്യോതിഷിയോട് ചർച്ച ചെയ്യൂ"}.${bothChovva ? " ഇരുവർക്കും ചൊവ്വാദോഷമുള്ളതിനാൽ പരമ്പരാഗതമായി ദോഷങ്ങൾ പരസ്പരം ശമിക്കും." : ""}`,
+    verdictMl: `പാപബിന്ദുക്കൾ നോക്കാം — ആൺകുട്ടിക്ക് ${boy.total}, പെൺകുട്ടിക്ക് ${girl.total}. ${balanced ? "പാപസാമ്യമുണ്ട്, ആൺകുട്ടിയുടെ പാപം തുല്യമോ കൂടുതലോ ആണ്" : "പാപസാമ്യം കുറവാണ്, പെൺകുട്ടിയുടെ പാപമാണ് കൂടുതൽ. ഇത് ഒരു ജ്യോതിഷിയോട് ചർച്ച ചെയ്തിട്ട് മുന്നോട്ട് പോകൂ"}.${bothChovva ? " ഇരുവർക്കും ചൊവ്വാദോഷമുള്ളതുകൊണ്ട്, പരമ്പരാഗതമായി ദോഷങ്ങൾ പരസ്പരം ശമിക്കുമെന്നാണ് പറയുന്നത്." : ""}`,
     verdictEn: `Papa points: boy ${boy.total}, girl ${girl.total} — ${balanced ? "papa samyam is balanced (boy's papa equal or greater)" : "papa samyam is short (girl's papa greater); discuss with a jyothishi"}.${bothChovva ? " Both have chovva dosham, traditionally cancelling each other." : ""}`,
   };
 }
@@ -464,19 +464,19 @@ export function thalakkuri(chart: Chart): Thalakkuri {
     nakshatraMl: nakshatraMl(chart.moon.nakshatraIndex),
     nakshatraEn: NAKSHATRA_ML_EN[chart.moon.nakshatraIndex] ?? chart.moon.nakshatra,
     pada: chart.moon.pada,
-    dashaBalanceMl: `ജനനദശ: ${birthLordMl} ദശ, ബാക്കി ${d.balanceYearsAtBirth.toFixed(2)} വർഷം`,
+    dashaBalanceMl: `ജനിച്ചപ്പോൾ ${birthLordMl} ദശയായിരുന്നു, അതിൽ ബാക്കി ${d.balanceYearsAtBirth.toFixed(2)} വർഷം`,
     dashaBalanceEn: `Birth dasha: ${d.birthLord}, balance ${d.balanceYearsAtBirth.toFixed(2)} years`,
     currentDashaMl: d.currentMaha
-      ? `ഇപ്പോൾ ${mahaMl} മഹാദശ${d.currentAntar ? `, ${antarMl} അന്തർദശ (${d.currentAntar.start} → ${d.currentAntar.end})` : ""}`
-      : "ദശ വിവരം ലഭ്യമല്ല",
+      ? `ഇപ്പോൾ നടക്കുന്നത് ${mahaMl} മഹാദശ${d.currentAntar ? `, അതിൽ ${antarMl} അന്തർദശ (${d.currentAntar.start} മുതൽ ${d.currentAntar.end} വരെ)` : ""}`
+      : "ദശയുടെ വിവരം ലഭ്യമല്ല",
     currentDashaEn: d.currentMaha
       ? `Now ${d.currentMaha.lord} Mahadasha${d.currentAntar ? `, ${d.currentAntar.lord} Antardasha (${d.currentAntar.start} → ${d.currentAntar.end})` : ""}`
       : "Dasha unavailable",
     chovvaMl: chovva.labelMl, chovvaEn: chovva.labelEn,
     linesMl: [
-      `ലഗ്നം ${rashiMl(chart.lagna.signIndex)} (${chart.lagna.degreeInSign.toFixed(2)}°), ചന്ദ്രൻ ${rashiMl(chart.moon.signIndex)} രാശിയിൽ ${nakshatraMl(chart.moon.nakshatraIndex)} നക്ഷത്രം ${chart.moon.pada}-ാം പാദം.`,
-      `ബലമുള്ള ഗ്രഹങ്ങൾ: ${grahaListMl(strong)}.`,
-      `ശ്രദ്ധിക്കേണ്ട ഗ്രഹങ്ങൾ (നീചം/അസ്തംഗതം): ${grahaListMl(weak)}.`,
+      `ലഗ്നം ${rashiMl(chart.lagna.signIndex)}, ${chart.lagna.degreeInSign.toFixed(2)} ഡിഗ്രി. ചന്ദ്രൻ ${rashiMl(chart.moon.signIndex)} രാശിയിൽ, ${nakshatraMl(chart.moon.nakshatraIndex)} നക്ഷത്രം ${chart.moon.pada}-ാം പാദം.`,
+      `ബലമുള്ള ഗ്രഹങ്ങൾ ഇവയാണ്: ${grahaListMl(strong)}.`,
+      `ശ്രദ്ധിക്കേണ്ട ഗ്രഹങ്ങൾ, നീചത്തിലോ അസ്തംഗതമായോ ഉള്ളവ: ${grahaListMl(weak)}.`,
       chovva.labelMl + (chovva.cancelled ? ` പരിഹാരം: ${chovva.cancelled}.` : ""),
     ],
     linesEn: [
@@ -522,12 +522,12 @@ export function detailedReadingMl(name: string, chart: Chart): string {
   const houseSignIdx = (house: number) => (chart.lagna.signIndex + house - 1) % 12;
   const houseLord = (house: number) => SIGN_LORDS[houseSignIdx(house)] ?? "Sun";
   const dignityMl = (d: string) =>
-    d === "Exalted" ? "ഉച്ചത്തിൽ" : d === "Own sign" ? "സ്വക്ഷേത്രത്തിൽ"
-    : d === "Moolatrikona" ? "മൂലത്രികോണത്തിൽ" : d === "Debilitated" ? "നീചത്തിൽ" : "";
+    d === "Exalted" ? "ഉച്ചത്തിൽ, നല്ല ബലത്തോടെ" : d === "Own sign" ? "സ്വന്തം രാശിയിൽ"
+    : d === "Moolatrikona" ? "മൂലത്രികോണത്തിൽ" : d === "Debilitated" ? "നീചത്തിൽ, ബലം കുറഞ്ഞ്" : "";
   const place = (g: string) => {
     const x = byGraha(g);
-    return `${GRAHA_ML[g]} ${rashiMl(x.signIndex)} രാശിയിൽ ${x.degreeInSign.toFixed(2)}°-ൽ, ${nakshatraMl(x.nakshatraIndex)} നക്ഷത്രം ${x.pada}-ാം പാദം, ലഗ്നത്തിൽ നിന്ന് ${x.house}-ാം ഭാവത്തിൽ` +
-      `${dignityMl(x.dignity) ? `, ${dignityMl(x.dignity)}` : ""}${x.combust ? ", അസ്തംഗതൻ (സൂര്യനോട് അടുത്ത്)" : ""}` +
+    return `${GRAHA_ML[g]} ${rashiMl(x.signIndex)} രാശിയിൽ ${x.degreeInSign.toFixed(2)} ഡിഗ്രിയിൽ, ${nakshatraMl(x.nakshatraIndex)} നക്ഷത്രം ${x.pada}-ാം പാദം, ലഗ്നത്തിൽ നിന്ന് ${x.house}-ാം ഭാവത്തിൽ` +
+      `${dignityMl(x.dignity) ? `, ${dignityMl(x.dignity)}` : ""}${x.combust ? ", സൂര്യനോട് അടുത്ത് അസ്തംഗതനായി" : ""}` +
       `${x.retrograde && g !== "Rahu" && g !== "Ketu" ? ", വക്രഗതിയിൽ" : ""}, നവാംശത്തിൽ ${rashiMl(x.navamsaSignIndex)}`;
   };
   const lordLine = (house: number) => {
@@ -535,8 +535,8 @@ export function detailedReadingMl(name: string, chart: Chart): string {
     const x = byGraha(lord);
     const occupants = chart.grahas.filter((g) => g.house === house)
       .map((g) => GRAHA_ML[g.graha]).join(", ");
-    return `${house}-ാം ഭാവം (${HOUSE_MEANS_ML[house - 1]}) ${rashiMl(houseSignIdx(house))} രാശിയിൽ, അധിപൻ ${GRAHA_ML[lord]} ${x.house}-ാം ഭാവത്തിൽ ${rashiMl(x.signIndex)} രാശിയിൽ${dignityMl(x.dignity) ? ` (${dignityMl(x.dignity)})` : ""}` +
-      `${occupants ? `; ഈ ഭാവത്തിൽ ഇരിക്കുന്ന ഗ്രഹങ്ങൾ: ${occupants}` : "; ഈ ഭാവത്തിൽ ഗ്രഹമില്ല, അതുകൊണ്ട് ഫലം അധിപനാണ് വഹിക്കുന്നത്"}.`;
+    return `${house}-ാം ഭാവം, ${HOUSE_MEANS_ML[house - 1]}, ${rashiMl(houseSignIdx(house))} രാശിയിലാണ്. അതിന്റെ അധിപൻ ${GRAHA_ML[lord]} ഇരിക്കുന്നത് ${x.house}-ാം ഭാവത്തിൽ, ${rashiMl(x.signIndex)} രാശിയിൽ${dignityMl(x.dignity) ? `, ${dignityMl(x.dignity)}` : ""}` +
+      `${occupants ? `. ഈ ഭാവത്തിൽ തന്നെ ഇരിക്കുന്ന ഗ്രഹങ്ങളുണ്ട്: ${occupants}` : ". ഈ ഭാവത്തിൽ ഗ്രഹമില്ല, അതുകൊണ്ട് ഫലം മുഴുവൻ അധിപനാണ് വഹിക്കുന്നത്"}.`;
   };
   const strong = chart.grahas.filter((g) => ["Exalted", "Own sign", "Moolatrikona"].includes(g.dignity));
   const weak = chart.grahas.filter((g) => g.dignity === "Debilitated" || g.combust);
@@ -544,18 +544,18 @@ export function detailedReadingMl(name: string, chart: Chart): string {
   const chovva = chovvaDosham(chart);
   const thala = thalakkuri(chart);
   const s: string[] = [];
-  s.push(`നമസ്കാരം ${name}. ഗുരുജി പറയാം — ജാതകം ഊഹിച്ചല്ല, കണക്കാക്കിയാണ് വായിക്കുന്നത്. ലാഹിരി അയനാംശം ${chart.ayanamsa.toFixed(4)}° വെച്ച് കൃത്യമായി കണക്കാക്കിയ സ്ഥാനങ്ങളാണ് താഴെ എല്ലാം. ജാതകം പ്രവണതയും സമയവുമാണ് കാണിക്കുന്നത്, വിധിയുടെ മുദ്രയല്ല; നിങ്ങളുടെ പ്രയത്നത്തിനാണ് അവസാന വാക്ക്. അത് മറന്ന് "എല്ലാം ഗ്രഹങ്ങൾ നോക്കിക്കോളും" എന്ന് ഇരുന്നാൽ ഗ്രഹങ്ങൾ പോലും ചിരിക്കും.`);
-  s.push(`തലക്കുറി: ${thala.linesMl.join(" ")} ${thala.dashaBalanceMl}. ${thala.currentDashaMl}.`);
-  s.push(`1) ലഗ്നം — അടിത്തറ. നിങ്ങളുടെ ലഗ്നം ${rashiMl(chart.lagna.signIndex)} ${chart.lagna.degreeInSign.toFixed(2)}°-ൽ, ${nakshatraMl(chart.lagna.nakshatraIndex)} നക്ഷത്രം ${chart.lagna.pada}-ാം പാദം, നവാംശ ലഗ്നം ${rashiMl(rashiIndexOf(chart.lagnaNavamsaSign))}. ലഗ്നാധിപൻ: ${place(houseLord(1))}. ക്ലാസിക്കൽ ജ്യോതിഷത്തിൽ ലഗ്നാധിപൻ ഇരിക്കുന്നിടത്തേക്കാണ് ജീവിതം വീണ്ടും വീണ്ടും ശ്രദ്ധ വലിക്കുന്നത്. ${lordLine(1)}`);
-  s.push(`2) ചന്ദ്രനും ജന്മനക്ഷത്രവും. ${place("Moon")}. ചന്ദ്രരാശി ${rashiMl(chart.moon.signIndex)}, ജന്മനക്ഷത്രം ${nakshatraMl(chart.moon.nakshatraIndex)} ${chart.moon.pada}-ാം പാദം — അതിന്റെ അധിപനായ ${GRAHA_ML[d.birthLord]} ദശയിലാണ് ജനനം, ബാക്കി ${d.balanceYearsAtBirth.toFixed(2)} വർഷം. മനസ്സ് എങ്ങനെ അനുഭവിക്കുന്നു, തീരുമാനിക്കുന്നു, വീണ്ടെടുക്കുന്നു എന്ന് ചന്ദ്രൻ കാണിക്കുന്നു; ഉറക്കം തെറ്റിയാൽ ചന്ദ്രൻ ആദ്യം പരാതി പറയും, അത് ജ്യോതിഷമല്ല, അനുഭവമാണ്.`);
-  s.push(`3) ഗ്രഹബലം. ബലമുള്ള ഗ്രഹങ്ങൾ: ${strong.length ? strong.map((g) => `${GRAHA_ML[g.graha]} (${rashiMl(g.signIndex)}, ${g.house}-ാം ഭാവം, ${dignityMl(g.dignity)})`).join(", ") : "പ്രത്യേകിച്ച് ഉച്ച/സ്വക്ഷേത്ര ബലമുള്ള ഗ്രഹമില്ല — ബലം ഭാവാധിപന്മാരിലൂടെയാണ് വരുന്നത്"}. ശ്രദ്ധിക്കേണ്ടവ: ${weak.length ? weak.map((g) => `${GRAHA_ML[g.graha]} (${rashiMl(g.signIndex)}, ${g.house}-ാം ഭാവം${g.dignity === "Debilitated" ? ", നീചത്തിൽ" : ""}${g.combust ? ", അസ്തംഗതൻ" : ""})`).join(", ") : "നീചത്തിലോ അസ്തംഗതനായോ ഗ്രഹമില്ല — നല്ല കാര്യം, പക്ഷേ അഹങ്കരിക്കാനുള്ള ലൈസൻസല്ല"}.`);
-  s.push(`4) ജോലിയും കർമ്മവും. ${lordLine(10)} ${lordLine(6)} ശനി: ${place("Saturn")}. പത്താം ഭാവാധിപന്റെ സ്ഥാനമാണ് ജോലിയുടെ ദിശ; ശനി ക്ഷമയോടെ പണിയുന്നവനെ അനുഗ്രഹിക്കും, കുറുക്കുവഴി തേടുന്നവനെ നോക്കി മിണ്ടാതിരിക്കും — അവൻ മന്ദനാണ്, പക്ഷേ ഉറപ്പുള്ളവനാണ്.`);
-  s.push(`5) ധനം. ${lordLine(2)} ${lordLine(11)} വ്യാഴം: ${place("Jupiter")}. രണ്ടും പതിനൊന്നും ഭാവാധിപന്മാർ ബലമുള്ളിടത്ത് ധനവരവ് സ്ഥിരതയോടെ വരും; ചെലവ് എഴുതി സൂക്ഷിക്കാത്തവന് ഏത് യോഗവും ചോർന്ന പാത്രമാണ്.`);
-  s.push(`6) വിവാഹവും വീടും. ${lordLine(7)} ${lordLine(4)} ശുക്രൻ: ${place("Venus")}. ${chovva.labelMl}${chovva.cancelled ? ` പരിഹാരം: ${chovva.cancelled}.` : ""} ചൊവ്വാദോഷം ശാപമല്ല, ചേർച്ച പരിഗണനയാണ് — മുഴുവൻ ജാതകപ്പൊരുത്തമാണ് തീരുമാനിക്കുന്നത്, ഒരു ബിന്ദുവല്ല.`);
-  s.push(`7) ആരോഗ്യദിനചര്യ. ${lordLine(1)} ${lordLine(6)} ഇത് വൈദ്യോപദേശമല്ല; രോഗമുണ്ടെങ്കിൽ ഡോക്ടർ ആദ്യം, ജാതകം പിന്നെ. ഉറക്കം, ഭക്ഷണം, നടത്തം — ഈ മൂന്നും സ്ഥിരമായാൽ പകുതി "ദോഷങ്ങളും" മിണ്ടാതാകും.`);
-  s.push(`8) ഇപ്പോഴത്തെ ദശ — സമയം. ${d.currentMaha ? `നിങ്ങൾ ${GRAHA_ML[d.currentMaha.lord]} മഹാദശയിലാണ് (${d.currentMaha.start} മുതൽ ${d.currentMaha.end} വരെ)${d.currentAntar ? `, ${GRAHA_ML[d.currentAntar.lord]} അന്തർദശയോടെ (${d.currentAntar.start} മുതൽ ${d.currentAntar.end} വരെ)` : ""}.` : "ദശ വിവരം ലഭ്യമല്ല."} സമയചോദ്യങ്ങൾ ഈ ജാലകം വെച്ചാണ് വിലയിരുത്തേണ്ടത്, ആഗ്രഹം വെച്ചല്ല. ദശ മാറുമ്പോൾ ശ്രദ്ധ മാറും; അതുവരെ ഈ കാലം ആവശ്യപ്പെടുന്ന പണി ചെയ്യൂ.`);
-  s.push(`9) ലളിത പരിഹാരങ്ങൾ. ക്ഷേത്രദർശനം, വൈകുന്നേരം വിളക്ക്, നാമജപം, ദാനം, മുതിർന്നവരെ ബഹുമാനിക്കൽ — കേരള പാരമ്പര്യത്തിലെ പരിഹാരങ്ങൾ ഇത്ര ലളിതമാണ്. ഭയം കാണിച്ച് വലിയ തുക വാങ്ങുന്ന പൂജകൾ ജ്യോതിഷമല്ല, കച്ചവടമാണ്. രത്നം മുഴുവൻ ജാതക കൂടിയാലോചനയ്ക്ക് ശേഷം മാത്രം.`);
-  s.push(`ചുരുക്കത്തിൽ: ലഗ്നം ${rashiMl(chart.lagna.signIndex)}, ചന്ദ്രൻ ${rashiMl(chart.moon.signIndex)} രാശിയിൽ ${nakshatraMl(chart.moon.nakshatraIndex)} നക്ഷത്രത്തിൽ, ഇപ്പോൾ ${d.currentMaha ? `${GRAHA_ML[d.currentMaha.lord]} മഹാദശ` : "ദശ"} കാലം. ജനനസമയം കൃത്യമാണെങ്കിൽ ഈ വായന കൃത്യമാണ് — നാല് മിനിറ്റ് വ്യത്യാസം ലഗ്നത്തെ ഏകദേശം ഒരു ഡിഗ്രി മാറ്റും. സംശയമുണ്ടെങ്കിൽ ചാറ്റിൽ ചോദിക്കൂ; ഗുരുജി മലയാളത്തിൽ തന്നെ മറുപടി തരും, കുറച്ച് കളിയാക്കലോടെ, പക്ഷേ കണക്ക് കൃത്യമായി.`);
+  s.push(`നമസ്കാരം ${name}, വരൂ ഇരിക്കൂ. ഗുരുജി പറയാം, കേൾക്കൂ. ജാതകം ഊഹിച്ച് വായിക്കുന്നതല്ല ഞാൻ — കണക്കാക്കിയാണ്. ലാഹിരി അയനാംശം ${chart.ayanamsa.toFixed(4)} ഡിഗ്രി വെച്ച് കൃത്യമായി കണക്കാക്കിയ സ്ഥാനങ്ങളാണ് താഴെ പറയുന്നതെല്ലാം. പിന്നെ ഒരു കാര്യം ആദ്യമേ പറയാം. ജാതകം കാണിക്കുന്നത് പ്രവണതയും സമയവുമാണ്, വിധിയുടെ മുദ്രയല്ല. അവസാന വാക്ക് നിങ്ങളുടെ പ്രയത്നത്തിന്റേതാണ്. അത് മറന്ന്, എല്ലാം ഗ്രഹങ്ങൾ നോക്കിക്കോളും എന്ന് കൈകെട്ടി ഇരുന്നാൽ ഗ്രഹങ്ങൾ പോലും ചിരിക്കും, കേട്ടോ.`);
+  s.push(`ആദ്യം തലക്കുറി പറയാം, അതാണ് ജാതകത്തിന്റെ ചുരുക്കം. ${thala.linesMl.join(" ")} ${thala.dashaBalanceMl}. ${thala.currentDashaMl}.`);
+  s.push(`1) ലഗ്നം, അതാണ് അടിത്തറ. നിങ്ങളുടെ ലഗ്നം ${rashiMl(chart.lagna.signIndex)}, ${chart.lagna.degreeInSign.toFixed(2)} ഡിഗ്രി, ${nakshatraMl(chart.lagna.nakshatraIndex)} നക്ഷത്രം ${chart.lagna.pada}-ാം പാദം. നവാംശ ലഗ്നം ${rashiMl(rashiIndexOf(chart.lagnaNavamsaSign))}. ലഗ്നാധിപൻ എവിടെയാണെന്ന് നോക്കൂ — ${place(houseLord(1))}. പഴയ ജ്യോതിഷം പറയുന്നത് ഇതാണ്: ലഗ്നാധിപൻ ഇരിക്കുന്നിടത്തേക്കാണ് ജീവിതം വീണ്ടും വീണ്ടും നിങ്ങളുടെ ശ്രദ്ധ വലിക്കുന്നത്. ${lordLine(1)}`);
+  s.push(`2) ഇനി ചന്ദ്രനും ജന്മനക്ഷത്രവും. ${place("Moon")}. ചന്ദ്രരാശി ${rashiMl(chart.moon.signIndex)}, ജന്മനക്ഷത്രം ${nakshatraMl(chart.moon.nakshatraIndex)}, ${chart.moon.pada}-ാം പാദം. ആ നക്ഷത്രത്തിന്റെ അധിപനായ ${GRAHA_ML[d.birthLord]} ദശയിലാണ് ജനനം, അതിൽ ബാക്കി ${d.balanceYearsAtBirth.toFixed(2)} വർഷം. മനസ്സ് എങ്ങനെ അനുഭവിക്കും, എങ്ങനെ തീരുമാനിക്കും, തളർന്നാൽ എങ്ങനെ തിരിച്ചുവരും — അതൊക്കെ ചന്ദ്രനാണ് കാണിക്കുന്നത്. ഉറക്കം തെറ്റിയാൽ ആദ്യം പരാതി പറയുന്നതും ചന്ദ്രൻ തന്നെ. അത് ജ്യോതിഷമല്ല, അനുഭവമാണ്, അല്ലേ?`);
+  s.push(`3) ഗ്രഹങ്ങളുടെ ബലം നോക്കാം. ബലമുള്ളവ ഇവയാണ്: ${strong.length ? strong.map((g) => `${GRAHA_ML[g.graha]} (${rashiMl(g.signIndex)}, ${g.house}-ാം ഭാവം, ${dignityMl(g.dignity)})`).join(", ") : "ഉച്ചത്തിലോ സ്വന്തം രാശിയിലോ ബലമുള്ള ഗ്രഹമില്ല. സാരമില്ല, ബലം ഭാവാധിപന്മാരിലൂടെയാണ് വരുന്നത്"}. ശ്രദ്ധിക്കേണ്ടവ ഇവയാണ്: ${weak.length ? weak.map((g) => `${GRAHA_ML[g.graha]} (${rashiMl(g.signIndex)}, ${g.house}-ാം ഭാവം${g.dignity === "Debilitated" ? ", നീചത്തിൽ" : ""}${g.combust ? ", അസ്തംഗതൻ" : ""})`).join(", ") : "നീചത്തിലോ അസ്തംഗതമായോ ഒരു ഗ്രഹവുമില്ല. നല്ല കാര്യം തന്നെ, പക്ഷേ അഹങ്കരിക്കാനുള്ള ലൈസൻസല്ല, കേട്ടോ"}.`);
+  s.push(`4) ജോലിയുടെ കാര്യം. ${lordLine(10)} ${lordLine(6)} ശനി എവിടെയാണെന്ന് നോക്കൂ — ${place("Saturn")}. പത്താം ഭാവാധിപൻ ഇരിക്കുന്നിടമാണ് ജോലിയുടെ ദിശ. ശനി ക്ഷമയോടെ പണിയെടുക്കുന്നവനെ കൈവിടില്ല. കുറുക്കുവഴി തേടുന്നവനെ നോക്കി മിണ്ടാതിരിക്കും, അത്രേയുള്ളൂ. അവൻ മന്ദനാണ്, പക്ഷേ ഉറപ്പുള്ളവനാണ്.`);
+  s.push(`5) പണത്തിന്റെ കാര്യം. ${lordLine(2)} ${lordLine(11)} വ്യാഴം — ${place("Jupiter")}. രണ്ടാം ഭാവത്തിന്റെയും പതിനൊന്നാം ഭാവത്തിന്റെയും അധിപന്മാർ ബലമുള്ളിടത്ത് പണവരവ് സ്ഥിരമായി വരും. പക്ഷേ കേൾക്കൂ, ചെലവ് എഴുതി വെക്കാത്തവന് ഏത് യോഗവും ചോർന്ന പാത്രമാണ്. വെള്ളം നിറച്ചിട്ട് കാര്യമില്ല.`);
+  s.push(`6) കല്യാണവും വീടും. ${lordLine(7)} ${lordLine(4)} ശുക്രൻ — ${place("Venus")}. ${chovva.labelMl}${chovva.cancelled ? ` പരിഹാരം: ${chovva.cancelled}.` : ""} ചൊവ്വാദോഷം ശാപമൊന്നുമല്ല, കേട്ടോ. പൊരുത്തം നോക്കുമ്പോൾ പരിഗണിക്കുന്ന ഒരു കാര്യം മാത്രം. തീരുമാനം എടുക്കുന്നത് മുഴുവൻ ജാതകവും ചേർത്ത് നോക്കിയാണ്, ഒരു ബിന്ദു വെച്ച് മാത്രമല്ല.`);
+  s.push(`7) ആരോഗ്യവും ദിനചര്യയും. ${lordLine(1)} ${lordLine(6)} ഇത് വൈദ്യോപദേശമല്ല, ആദ്യം തന്നെ പറയാം. അസുഖമുണ്ടെങ്കിൽ ഡോക്ടർ ആദ്യം, ജാതകം പിന്നെ. ഉറക്കം, ഭക്ഷണം, നടത്തം — ഈ മൂന്നും ശരിയായാൽ പകുതി ദോഷങ്ങളും മിണ്ടാതാകും, നോക്കിക്കോളൂ.`);
+  s.push(`8) ഇനി ഏറ്റവും പ്രധാനപ്പെട്ടത്, ഇപ്പോഴത്തെ ദശ, സമയം. ${d.currentMaha ? `നിങ്ങൾ ${GRAHA_ML[d.currentMaha.lord]} മഹാദശയിലാണ് (${d.currentMaha.start} മുതൽ ${d.currentMaha.end} വരെ)${d.currentAntar ? `, ${GRAHA_ML[d.currentAntar.lord]} അന്തർദശയോടെ (${d.currentAntar.start} മുതൽ ${d.currentAntar.end} വരെ)` : ""}.` : "ദശ വിവരം ലഭ്യമല്ല."} സമയത്തിന്റെ ചോദ്യങ്ങൾക്കെല്ലാം ഉത്തരം ഈ കാലം വെച്ചാണ് നോക്കേണ്ടത്, ആഗ്രഹം വെച്ചല്ല. ദശ മാറുമ്പോൾ ശ്രദ്ധയും മാറും. അതുവരെ ഈ കാലം ആവശ്യപ്പെടുന്ന പണി ചെയ്യൂ, അതാണ് ബുദ്ധി.`);
+  s.push(`9) പരിഹാരങ്ങൾ, ലളിതമായവ മതി. ക്ഷേത്രത്തിൽ പോകുക, വൈകുന്നേരം വിളക്ക് കത്തിക്കുക, നാമജപം, ദാനം, മുതിർന്നവരെ ബഹുമാനിക്കുക — കേരള പാരമ്പര്യത്തിലെ പരിഹാരങ്ങൾ ഇത്ര ലളിതമാണ്. പേടിപ്പിച്ച് വലിയ തുക വാങ്ങുന്ന പൂജകൾ ജ്യോതിഷമല്ല, കച്ചവടമാണ്. രത്നം വേണമെങ്കിൽ മുഴുവൻ ജാതകവും നോക്കിയതിന് ശേഷം മാത്രം.`);
+  s.push(`ചുരുക്കി പറഞ്ഞാൽ, ലഗ്നം ${rashiMl(chart.lagna.signIndex)}, ചന്ദ്രൻ ${rashiMl(chart.moon.signIndex)} രാശിയിൽ ${nakshatraMl(chart.moon.nakshatraIndex)} നക്ഷത്രത്തിൽ, ഇപ്പോൾ ${d.currentMaha ? `${GRAHA_ML[d.currentMaha.lord]} മഹാദശ` : "ദശ"} കാലം. ജനനസമയം കൃത്യമാണെങ്കിൽ ഈ വായനയും കൃത്യമാണ്. നാല് മിനിറ്റ് വ്യത്യാസം വന്നാൽ ലഗ്നം ഏകദേശം ഒരു ഡിഗ്രി മാറും, അതുകൊണ്ടാണ് സമയം ഇത്ര പ്രധാനമാകുന്നത്. സംശയമുണ്ടെങ്കിൽ ചാറ്റിൽ ചോദിക്കൂ. ഗുരുജി മലയാളത്തിൽ തന്നെ മറുപടി തരും, കുറച്ച് കളിയാക്കലോടെ, പക്ഷേ കണക്ക് കൃത്യമായി.`);
   return s.join("\n\n");
 }
 
@@ -567,16 +567,16 @@ export function horoscopeMl(args: {
 }): { summary: string; love: string; career: string; health: string; finance: string; remedy: string } {
   const line = (graha: string) => {
     const g = args.transits.find((x) => x.graha === graha);
-    return g ? `${GRAHA_ML[graha]} ഇപ്പോൾ ${rashiMl(rashiIndexOf(g.sign))} രാശിയിൽ ${g.degreeInSign.toFixed(1)}°-ൽ, നിങ്ങളുടെ ചന്ദ്രരാശിയിൽ നിന്ന് ${g.houseFromMoon}-ാം ഭാവത്തിൽ സഞ്ചരിക്കുന്നു` : "";
+    return g ? `${GRAHA_ML[graha]} ഇപ്പോൾ ${rashiMl(rashiIndexOf(g.sign))} രാശിയിൽ ${g.degreeInSign.toFixed(1)} ഡിഗ്രിയിൽ, നിങ്ങളുടെ ചന്ദ്രരാശിയിൽ നിന്ന് ${g.houseFromMoon}-ാം ഭാവത്തിൽ സഞ്ചരിക്കുന്നു` : "";
   };
   return {
-    summary: `നിങ്ങളുടെ രാശി ${rashiMl(args.moonSignIndex)}. ${line("Saturn")}. ${line("Jupiter")}. ${line("Moon")}. ഗോചരം കണക്കാക്കിയതാണ്, ഊഹമല്ല — പക്ഷേ ഫലം നിങ്ങളുടെ പ്രവൃത്തി കൂടി ചേർന്നാണ് വരുന്നത്.`,
-    love: `${line("Venus")}. ബന്ധങ്ങളിൽ മൃദുത്വം ജയിക്കും; ദേഷ്യത്തിൽ അയയ്ക്കുന്ന സന്ദേശം പിറ്റേന്ന് രാവിലെ വായിക്കുമ്പോൾ നിങ്ങൾ തന്നെ ചിരിക്കും, അത് ഒഴിവാക്കൂ.`,
-    career: `${line("Saturn")}. ${line("Jupiter")}. ജോലിയിൽ സ്ഥിരതയാണ് ഇപ്പോൾ ബലം — കുറുക്കുവഴി തേടിയാൽ ശനി നോക്കിയിരിക്കും, അവൻ മന്ദനാണ് പക്ഷേ ഉറപ്പുള്ളവനാണ്.`,
-    health: `${line("Moon")}. ഉറക്കവും ഭക്ഷണവും സ്ഥിരമാക്കൂ; ശാരീരിക ബുദ്ധിമുട്ടുണ്ടെങ്കിൽ ഡോക്ടർ ആദ്യം, രാശിഫലം പിന്നെ.`,
-    finance: `${line("Jupiter")}. ചെലവ് എഴുതി സൂക്ഷിക്കൂ; വരവ് കൂടുന്ന കാലത്തും ചോർച്ച അടയ്ക്കാത്തവന് പാത്രം നിറയില്ല.`,
+    summary: `കേൾക്കൂ, നിങ്ങളുടെ രാശി ${rashiMl(args.moonSignIndex)} ആണ്. ${line("Saturn")}. ${line("Jupiter")}. ${line("Moon")}. ഈ ഗോചരം കണക്കാക്കിയതാണ്, ഊഹമല്ല. പക്ഷേ ഫലം വരുന്നത് നിങ്ങളുടെ പ്രവൃത്തി കൂടി ചേർന്നാണ്, അത് മറക്കരുത്.`,
+    love: `${line("Venus")}. ബന്ധങ്ങളിൽ ജയിക്കുന്നത് മൃദുത്വമാണ്, ഒച്ചയല്ല. ദേഷ്യത്തിൽ അയയ്ക്കുന്ന സന്ദേശം പിറ്റേന്ന് രാവിലെ വായിച്ചാൽ നിങ്ങൾ തന്നെ ചിരിക്കും. അത് ഒഴിവാക്കൂ, കേട്ടോ.`,
+    career: `${line("Saturn")}. ${line("Jupiter")}. ജോലിയിൽ ഇപ്പോൾ ബലം സ്ഥിരതയ്ക്കാണ്. കുറുക്കുവഴി തേടിയാൽ ശനി നോക്കിയിരിക്കും. അവൻ മന്ദനാണ്, പക്ഷേ ഉറപ്പുള്ളവനാണ്.`,
+    health: `${line("Moon")}. ഉറക്കവും ഭക്ഷണവും ശരിയാക്കൂ, അതാണ് ആദ്യം. ശരീരത്തിന് ബുദ്ധിമുട്ടുണ്ടെങ്കിൽ ഡോക്ടർ ആദ്യം, രാശിഫലം പിന്നെ.`,
+    finance: `${line("Jupiter")}. ചെലവ് എഴുതി വെക്കൂ. വരവ് കൂടുന്ന കാലത്തും ചോർച്ച അടയ്ക്കാത്തവന് പാത്രം നിറയില്ല, അല്ലേ?`,
     remedy: args.sadeSati
-      ? "ഏഴരശനി കാലത്ത് ശനിയാഴ്ച എള്ളെണ്ണ വിളക്ക്, മുതിർന്നവർക്ക് സേവ, തിടുക്കത്തിലുള്ള വായ്പ ഒഴിവാക്കൽ — ഇത്രയും മതി, ഭയപ്പെടേണ്ട."
-      : "പ്രഭാതത്തിൽ ഉദയസൂര്യന് വെള്ളം അർപ്പിക്കൂ, വൈകുന്നേരം വിളക്ക് കത്തിച്ച് അഞ്ച് മിനിറ്റ് ശാന്തമായി ഇരിക്കൂ.",
+      ? "ഏഴരശനി കാലമാണെങ്കിൽ ശനിയാഴ്ച എള്ളെണ്ണ വിളക്ക് കത്തിക്കൂ, മുതിർന്നവരെ സേവിക്കൂ, തിടുക്കത്തിൽ വായ്പ എടുക്കരുത്. ഇത്രയും മതി, പേടിക്കണ്ട."
+      : "രാവിലെ ഉദയസൂര്യന് വെള്ളം അർപ്പിക്കൂ. വൈകുന്നേരം വിളക്ക് കത്തിച്ച് അഞ്ച് മിനിറ്റ് ശാന്തമായി ഇരിക്കൂ. അത്രേയുള്ളൂ.",
   };
 }

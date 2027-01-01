@@ -1,6 +1,6 @@
 # AstroMitra
 
-Complete Kerala-based Malayalam astrology subscription app (v0.9.9) — Malayalam by default, Kerala Jyotisham, South Indian (Kerala) chart, Kollavarsham panchangam with njattuvela, Dasa Porutham + papa samyam + chovva dosham, thalakkuri. **Guruji** (Palakkad, Kerala) is the only astrologer/agent who speaks to customers — only in Malayalam (Manglish when the customer writes Manglish), in chat and voice (ml-IN TTS + voice input), witty/sarcastic but precise and kind in distress. Privacy-first: **no app-scanning, no hidden charges**, anonymous chat, price transparency, precise Lahiri-sidereal ephemeris calculations (no random guesses). Language switcher remains (English/Hindi/etc for UI); Guruji still replies only in Malayalam.
+Complete Kerala-based Malayalam astrology subscription app (v0.10.0) — Malayalam by default, Kerala Jyotisham, South Indian (Kerala) chart, Kollavarsham panchangam with njattuvela, Dasa Porutham + papa samyam + chovva dosham, thalakkuri. **Guruji** (Palakkad, Kerala) is the only astrologer/agent who speaks to customers — only in Malayalam (Manglish when the customer writes Manglish), in chat and voice (ml-IN TTS + voice input), witty/sarcastic but precise and kind in distress. Privacy-first: **no app-scanning, no hidden charges**, anonymous chat, price transparency, precise Lahiri-sidereal ephemeris calculations (no random guesses). Language switcher remains (English/Hindi/etc for UI); Guruji still replies only in Malayalam.
 
 ## Subscription plans
 - **Mitra Jyoti** ₹299/mo — 30 included minutes
