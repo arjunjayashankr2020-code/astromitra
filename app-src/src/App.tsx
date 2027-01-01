@@ -200,13 +200,10 @@ function FeaturedAstrologer({ astro, lang, favorite, freeAvailable, subscription
               <span className="gold-text font-display text-[30px] leading-tight font-extrabold sm:text-[34px]">{lang === "ml" ? "ഗുരുജി" : astro.name}</span>
             </button>
             <p className="mt-1 flex flex-wrap items-center gap-x-2 gap-y-1 text-sm text-[#d8cff2]">
-              <BadgeCheck size={15} className="text-[#e8c877]" aria-label={t(lang, "verified")} />
-              {astro.expertise.join(", ")} · {astro.city} · {astro.exp} {t(lang, "yearsExp")}
+              {astro.expertise.join(", ")} · {astro.city} · ഡിജിറ്റൽ ജ്യോതിഷി
             </p>
             <p className="mt-1.5 flex flex-wrap items-center gap-x-2.5 gap-y-1 text-sm">
-              <Stars rating={astro.rating} size={14} />
-              <b>{astro.rating.toFixed(2)}</b>
-              <span className="text-[#cbbfe8]">{fmtOrders(astro.orders)} {t(lang, "orders")}</span>
+              
               <span className="inline-flex items-center gap-1.5 font-semibold text-emerald-300">
                 <span className="h-2 w-2 animate-pulse rounded-full bg-emerald-400" aria-hidden /> {t(lang, "online")}
               </span>
@@ -275,7 +272,7 @@ function AstrologerCard({ astro, lang, favorite, freeAvailable, subscription, on
             <button type="button" onClick={() => onOpen(astro)} className="text-left" aria-label={`${t(lang, "viewProfile")} ${astro.name}`}>
               <span className="flex items-center gap-1 font-display text-base leading-tight font-bold text-[var(--text)]">
                 {astro.name}
-                <BadgeCheck size={15} className="shrink-0 text-[var(--gold-deep)]" aria-label={t(lang, "verified")} />
+                <span className="text-xs font-bold text-[var(--gold-deep)]">ഡിജിറ്റൽ ജ്യോതിഷി</span>
               </span>
             </button>
             <button
@@ -295,12 +292,10 @@ function AstrologerCard({ astro, lang, favorite, freeAvailable, subscription, on
           )}
           <p className="truncate text-xs text-[var(--dim)]">{astro.languages.map(langNative).join(", ")}</p>
           <div className="mt-1.5 flex flex-wrap items-center gap-x-2 gap-y-1 text-xs text-[var(--dim)]">
-            <span className="inline-flex items-center gap-1 rounded-md bg-amber-50 px-1.5 py-0.5 font-bold text-amber-700 dark:bg-amber-950 dark:text-[#e8c877]">
-              <Star size={12} className="fill-amber-400 text-amber-400" /> {astro.rating.toFixed(2)}
-            </span>
-            <span>{astro.exp} {t(lang, "yearsExp")}</span>
+            
+            
             <span aria-hidden>·</span>
-            <span>{fmtOrders(astro.orders)} {t(lang, "orders")}</span>
+            
             <span aria-hidden>·</span>
             <span className={astro.online ? "font-semibold text-[var(--gold-deep)]" : ""}>
               {astro.online ? t(lang, "online") : `${t(lang, "wait")} ~${astro.wait} ${t(lang, "minutes")}`}
@@ -402,18 +397,18 @@ function PlaceField({ lang, label, value, onChange }: {
             if (e.target.value === "__manual") { setManual(true); return; }
             setManual(false);
             const place = PLACES.find((p) => p.name === e.target.value);
-            if (place) onChange({ label: `${place.name}, ${place.state}`, lat: place.lat, lon: place.lon, tz: "Asia/Kolkata" });
+            if (place) onChange({ label: `${place.nameMl ?? place.name}, ${place.state}`, lat: place.lat, lon: place.lon, tz: place.tz ?? "Asia/Kolkata" });
           }}
         >
           {!matched && !manual && <option value="__custom">{value.label} ({value.lat.toFixed(4)}°, {value.lon.toFixed(4)}°)</option>}
           <optgroup label={lang === "ml" ? "കേരളം" : "Kerala"}>
             {PLACES.filter((p) => p.state === "Kerala").map((p) => (
-              <option key={p.name} value={p.name}>{p.name}, {p.state} · {p.lat.toFixed(2)}°N {p.lon.toFixed(2)}°E</option>
+              <option key={`${p.name}-${p.lat}`} value={p.name}>{p.nameMl ? `${p.nameMl} (${p.name})` : p.name}, {p.state} · {p.lat.toFixed(2)}°N {p.lon.toFixed(2)}°E</option>
             ))}
           </optgroup>
           <optgroup label={lang === "ml" ? "മറ്റ് സ്ഥലങ്ങൾ" : "Other places"}>
             {PLACES.filter((p) => p.state !== "Kerala").map((p) => (
-              <option key={p.name} value={p.name}>{p.name}, {p.state} · {p.lat.toFixed(2)}°N {p.lon.toFixed(2)}°E</option>
+              <option key={`${p.name}-${p.lat}`} value={p.name}>{p.nameMl ? `${p.nameMl} (${p.name})` : p.name}, {p.state} · {p.lat.toFixed(2)}°N {p.lon.toFixed(2)}°E</option>
             ))}
           </optgroup>
           <option value="__manual">{t(lang, "manualCoordinates")}…</option>
@@ -932,8 +927,7 @@ export function App() {
                 </div>
                 <dl className="mt-6 flex flex-wrap gap-x-7 gap-y-2 border-t border-[#c9a227]/25 pt-5 text-sm">
                   <div className="flex items-center gap-1.5">
-                    <BadgeCheck size={16} className="text-[#e8c877]" />
-                    <dt className="sr-only">{t(lang, "verified")}</dt>
+                    <dt className="sr-only">ഡിജിറ്റൽ ജ്യോതിഷി</dt>
                     <dd><b>{lang === "ml" ? "ഗുരുജി" : "Guruji"}</b> <span className="text-[#cbbfe8]">{t(lang, "keralaJyotisham")}</span></dd>
                   </div>
                   <div className="flex items-center gap-1.5">
@@ -1318,7 +1312,7 @@ function AstrologerSheet({ astro, lang, favorite, freeAvailable, subscription, o
             <Avatar astro={astro} size={68} />
             <div>
               <h2 className="flex items-center gap-1 font-display text-xl leading-tight font-extrabold">
-                {astro.name} <BadgeCheck size={17} className="text-[var(--gold-deep)]" aria-label={t(lang, "verified")} />
+                {astro.name} <span className="text-sm font-bold text-[var(--gold-deep)]">ഡിജിറ്റൽ ജ്യോതിഷി</span>
               </h2>
               <p className="text-sm text-[var(--dim)]">{astro.expertise.join(", ")} · {astro.city}</p>
               {astro.id === "a1" && (
@@ -1326,10 +1320,7 @@ function AstrologerSheet({ astro, lang, favorite, freeAvailable, subscription, o
                   <Sparkles size={10} /> {t(lang, "featuredAstrologer")}
                 </p>
               )}
-              <p className="mt-0.5 flex items-center gap-2 text-sm">
-                <Stars rating={astro.rating} /> <b>{astro.rating.toFixed(2)}</b>
-                <span className="text-[var(--dim)]">({fmtOrders(astro.orders)} {t(lang, "orders")})</span>
-              </p>
+              
             </div>
           </div>
           <button type="button" onClick={onClose} aria-label="Close" className="flex h-9 w-9 shrink-0 items-center justify-center rounded-full bg-[var(--surface2)]">
@@ -1338,8 +1329,8 @@ function AstrologerSheet({ astro, lang, favorite, freeAvailable, subscription, o
         </div>
         <div className="mt-4 grid grid-cols-3 gap-2 text-center">
           <div className="rounded-2xl bg-[var(--surface2)] p-3">
-            <p className="font-display text-lg font-extrabold">{astro.exp}</p>
-            <p className="text-xs text-[var(--dim)]">{t(lang, "yearsExp")}</p>
+            <p className="font-display text-lg font-extrabold">ഡിജിറ്റൽ</p>
+            <p className="text-xs text-[var(--dim)]">ജ്യോതിഷി</p>
           </div>
           <div className="rounded-2xl bg-[var(--surface2)] p-3">
             <p className="font-display text-base font-extrabold">
@@ -1366,15 +1357,7 @@ function AstrologerSheet({ astro, lang, favorite, freeAvailable, subscription, o
             <Crown size={15} /> {t(lang, "priorityGuruji")} · Mitra Rajayoga
           </p>
         )}
-        <h3 className="mt-5 font-display font-bold">{t(lang, "reviews")}</h3>
-        <ul className="mt-2 space-y-3">
-          {reviews.map((r, i) => (
-            <li key={i} className="rounded-2xl border border-[var(--border)] p-3">
-              <p className="flex items-center justify-between text-sm"><b>{r.name}</b><Stars rating={r.stars} /></p>
-              <p className="mt-1 text-sm text-[var(--dim)]">{r.text}</p>
-            </li>
-          ))}
-        </ul>
+        
         <div className="sticky bottom-0 mt-5 flex gap-2 bg-[var(--surface)] pb-1 pt-2">
           <button type="button" onClick={onFav} aria-label={`${t(lang, "favorites")} ${astro.name}`} aria-pressed={favorite}
             className="flex h-12 w-12 shrink-0 items-center justify-center rounded-xl border border-[var(--border)]">
@@ -1450,6 +1433,24 @@ function ListenButton({ onSpeak, dark = false }: { onSpeak: () => void; dark?: b
       }`}>
       🔊 കേൾക്കൂ
     </button>
+  );
+}
+
+
+/** Tappable emergency numbers when a safety reply mentions them. */
+function SafetyButtons({ text }: { text: string }) {
+  const nums = ["14416", "112", "181"].filter((n) => new RegExp(`\\b${n}\\b`).test(text));
+  if (!nums.length) return null;
+  const label: Record<string,string> = { "14416": "📞 Tele-MANAS 14416", "112": "📞 112", "181": "📞 181" };
+  return (
+    <span className="flex flex-wrap gap-2">
+      {nums.map((n) => (
+        <a key={n} href={`tel:${n}`} aria-label={`Call ${n}`}
+          className="inline-flex min-h-[44px] items-center rounded-full bg-red-600 px-4 py-2 text-sm font-extrabold text-white">
+          {label[n]}
+        </a>
+      ))}
+    </span>
   );
 }
 
@@ -1678,6 +1679,7 @@ function ChatView({ session, lang, greeting, onEnd, showToast }: {
                 }`}>
                   {m.text}
                 </p>
+                {m.role !== "user" && <SafetyButtons text={m.text} />}
                 {m.role !== "user" && <ListenButton onSpeak={() => speakNow(m.text)} />}
               </div>
             </div>
@@ -1852,9 +1854,7 @@ function CallView({ session, lang, onEnd, showToast }: { session: SessionState; 
       <ZodiacRing size={420} className="absolute top-16 left-1/2 -translate-x-1/2 opacity-35" />
       <p className="relative mt-8 flex flex-wrap items-center justify-center gap-2 text-sm tracking-wide text-[#cbbfe8]">
         {t(lang, "callInProgress")}
-        <span className="inline-flex items-center gap-1.5 rounded-full bg-red-600 px-2.5 py-1 text-[11px] font-extrabold tracking-wide text-white uppercase" aria-label={t(lang, "recording")}>
-          <span className="h-2 w-2 animate-pulse rounded-full bg-white" aria-hidden /> REC · {t(lang, "recording")}
-        </span>
+        
       </p>
       {session.anonymous && (
         <p className="mt-2 flex items-center gap-1.5 rounded-full bg-emerald-700/90 px-3 py-1 text-xs font-semibold text-white">
@@ -1897,7 +1897,7 @@ function CallView({ session, lang, onEnd, showToast }: { session: SessionState; 
               <b>{l.role === "user" ? (lang === "ml" ? "നിങ്ങൾ" : "You") : (lang === "ml" ? "ഗുരുജി" : "Guruji")}:</b> {l.text}
             </p>
             {l.role !== "user" && (
-              <span className="mt-1 inline-block"><ListenButton dark onSpeak={() => speakNow(l.text)} /></span>
+              <span className="mt-1 flex flex-wrap gap-2"><SafetyButtons text={l.text} /><ListenButton dark onSpeak={() => speakNow(l.text)} /></span>
             )}
           </div>
         ))}
@@ -1917,7 +1917,7 @@ function CallView({ session, lang, onEnd, showToast }: { session: SessionState; 
         </p>
       )}
       <p className="mt-3 max-w-sm text-center text-xs leading-relaxed text-indigo-300">
-        <Lock size={11} className="mr-1 inline" />{t(lang, "recordingNote")}
+        <Lock size={11} className="mr-1 inline" />ഈ കോൾ റെക്കോർഡ് ചെയ്യുന്നില്ല.
         {!voiceSupported() && <> {lang === "ml" ? "ഈ ഉപകരണത്തിൽ ശബ്ദം ലഭ്യമല്ല — മറുപടികൾ എഴുത്തായി കാണാം." : "Voice is unavailable on this device — replies appear as text."}</>}
       </p>
       <form className="relative mt-4 flex w-full max-w-md items-center gap-2"
@@ -3242,7 +3242,7 @@ function PriceConfirm({ astro, kind, lang, wallet, freeAvailable, subscription, 
           {kind === "call" && (
             <p className="mt-2 flex items-start gap-1.5 text-xs leading-snug text-[var(--dim)]">
               <span className="mt-0.5 flex shrink-0 items-center gap-1 rounded bg-red-600 px-1.5 py-0.5 text-[10px] font-extrabold text-white uppercase"><span className="h-1.5 w-1.5 rounded-full bg-white" aria-hidden />REC</span>
-              <span>{t(lang, "recordingNote")}</span>
+              <span>ഈ കോൾ റെക്കോർഡ് ചെയ്യുന്നില്ല.</span>
             </p>
           )}
         </div>
@@ -3492,7 +3492,7 @@ function PrivacyView({ lang, state, astrologers, showToast, onWallet, onDeleted,
           <span className="flex items-center gap-1 rounded bg-red-600 px-1.5 py-0.5 text-[10px] font-extrabold text-white uppercase"><span className="h-1.5 w-1.5 rounded-full bg-white" aria-hidden />REC</span>
           {t(lang, "recordings")}
         </h2>
-        <p className="mt-1 text-sm text-[var(--dim)]">{t(lang, "recordingNote")}</p>
+        <p className="mt-1 text-sm text-[var(--dim)]">ഈ കോൾ റെക്കോർഡ് ചെയ്യുന്നില്ല.</p>
         {calls.length === 0 ? (
           <p className="py-6 text-center text-sm text-[var(--dim)]">{t(lang, "recordingsEmpty")}</p>
         ) : (

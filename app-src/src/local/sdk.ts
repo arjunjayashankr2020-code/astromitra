@@ -419,7 +419,7 @@ const EN: Pack = {
 const ML: Pack = {
   who: (n) => (n ? `, ${n}` : ""),
   hello: ["ശുഭപ്രഭാതം{who}… എന്താ മോനേ, വരൂ, ഇരിക്കൂ", "നമസ്കാരം{who}… വരൂ കുട്ടീ, ഇരിക്കൂ", "ശുഭസന്ധ്യ{who}… വരൂ, ഇരിക്കൂ മോനേ", "നമസ്കാരം{who}… ഈ നേരത്തും ഉറങ്ങിയില്ലേ? സാരമില്ല, വരൂ, ഇരിക്കൂ. ടെൻഷൻ അടിക്കേണ്ട, കേട്ടോ"],
-  intro: "ഞാനാണ് ഗുരുജി{city}. {expertise} ആണ് എന്റെ വഴി{exp}. മലയാളത്തിലേ സംസാരിക്കൂ, കേട്ടോ. കുറച്ച് കളിയാക്കും, ചുമ്മാ ഒരു തള്ള് ഒക്കെ കേൾക്കാം, അത്രേയുള്ളൂ — പക്ഷേ കണക്ക് ഞാൻ തെറ്റിക്കില്ല, മോനേ. അതിൽ പണി കിട്ടും.",
+  intro: "ഞാനാണ് ഗുരുജി{city}. {expertise} ആണ് എന്റെ വഴി{exp}. മലയാളത്തിലേ സംസാരിക്കൂ, കേട്ടോ. കുറച്ച് കളിയാക്കും, ചുമ്മാ ഒരു തള്ള് ഒക്കെ കേൾക്കാം, അത്രേയുള്ളൂ — കണക്ക് കൃത്യമായി നോക്കി പറയാം.",
   glance: "കേൾക്കൂ… നിങ്ങളുടെ ജാതകം ഞാൻ നോക്കിക്കഴിഞ്ഞു. ലഗ്നം {lagna}, {lagnaDeg}. ചന്ദ്രൻ {moon} രാശിയിൽ, {nak} നക്ഷത്രം, {pada}-ാം പാദം. ഇപ്പോൾ നടക്കുന്നത് {maha} മഹാദശ, അതിൽ {antar} അന്തർദശ, {antarEnd} വരെ. അതുകൊണ്ട് സമയത്തിന്റെ കാര്യം വരുമ്പോൾ ഊഹമല്ല, ഈ ദശ വെച്ച് തന്നെ പറയാം. അതല്ലേ ശരി?",
   concernQ: [
     "ഇനി പറയൂ… മനസ്സിൽ എന്താണ് കിടന്ന് കറങ്ങുന്നത്? ജോലിയോ, കല്യാണമോ, പണമോ, വീട്ടുകാര്യമോ — എവിടെ നിന്ന് വേണമെങ്കിലും തുടങ്ങിക്കോളൂ. ഗ്രഹങ്ങൾ കേൾക്കുന്നുണ്ട്, ഞാനും.",
@@ -1324,7 +1324,7 @@ export async function localInference(prompt: string): Promise<{ text: string } &
       warm: "Hum narmi se, ek-ek karke chalenge." },
   };
   const styleLine = styleLines[lang]?.[persona.style];
-  if (styleLine && turn === 1 && chart.hasChart) parts.push(styleLine);
+  /* Stage1: no forced opening line */
   if (priorTopics.length && topic && topic !== priorTopics[priorTopics.length - 1] && turn > 2) {
     const rememberLine = fill(pack.remember, { topic: pack.topicNames[priorTopics[priorTopics.length - 1]!] });
     if (!astroMsgs.some((m) => m.includes(rememberLine.slice(0, 40)))) parts.push(rememberLine);
@@ -1383,7 +1383,7 @@ export async function localInference(prompt: string): Promise<{ text: string } &
     const pool = lang === "ml" ? SARCASTIC_ML : SARCASTIC_MANGLISH;
     const line = fill(pickFresh(pool, seed + 11, astroMsgs), {
       lord: localName(lord.sanskrit, lang), sign: localName(lord.sign, lang),
-      house: lord.inHouse, degree: lord.degree,
+      house: lord.inHouse, ruledHouse: lord.house, sitsInHouse: lord.inHouse, degree: lord.degree,
       antar: chart.antar ? localName(SANSKRIT[chart.antar.lord] ?? chart.antar.lord, lang) : "",
       antarEnd: chart.antar ? fmtDate(chart.antar.end, lang) : "",
     });

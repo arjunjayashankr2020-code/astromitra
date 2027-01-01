@@ -13,8 +13,9 @@
  * Traditions differ in details (Ganam/Rasi/Sthree Deergham especially);
  * the basis of every result is shown so families can judge.
  * Interpretations are traditional belief, labelled as such in the UI. */
+import * as A from "astronomy-engine";
 import {
-  describeLongitude, mangalDosha, norm360, panchangFor, siderealLongitude,
+  describeLongitude, localToUtc, mangalDosha, panchangFor, siderealLongitude,
   NAKSHATRA_NAMES, RASHI_NAMES, SIGN_LORDS, type Chart,
 } from "./astro";
 
@@ -64,9 +65,24 @@ export const rashiIndexOf = (name: string) => Math.max(0, (RASHI_NAMES as readon
 export const nakshatraIndexOf = (name: string) => Math.max(0, (NAKSHATRA_NAMES as readonly string[]).indexOf(name));
 
 /* ---------------- Kollavarsham (Malayalam era) ----------------
- * Solar calendar: month begins when the sidereal Sun enters a rashi.
- * Chingam (Sun in Simha/Leo) opens the year; era year = CE year of
- * Chingam 1 minus 825. Medam 1 (Sun into Mesha/Aries) is Vishu. */
+ * Solar calendar: a month is the sidereal Sun's stay in one rashi.
+ * Month-start (Kerala/Malabar rule): if the sankranti (Sun's entry
+ * into the rashi) falls within the first three-fifths of the daytime
+ * (sunrise -> sunset; end of madhyahna, ~13:35 IST near the
+ * equinoxes in Thiruvananthapuram), that civil day is day 1 of the
+ * new month; a later sankranti (afternoon/evening/night) makes the
+ * NEXT day day 1. A sankranti after midnight but before sunrise is
+ * before that day's three-fifths point, so that day is day 1.
+ * Chingam (Sun in Simha/Leo) opens the year. The era's year 1 began
+ * at Chingam 1 of 825 CE, so era year = (CE year of the Chingam 1
+ * that opened the current Kollam year) - 824 — NOT -825 (that is the
+ * offset only when subtracting from a Jan..Karkidakam CE year
+ * directly). E.g. Chingam 1, 17 Aug 2026 opened 1202, so
+ * 1 Jan 2027 is 1202 Dhanu 17.
+ * Vishu is the first sunrise after the Mesha sankranti (Vishukkani
+ * at dawn); it is usually Medam 1 but can be Medam 2 when the
+ * sankranti falls after sunrise yet before the three-fifths point
+ * (e.g. 2026: Medam 1 = 14 Apr, Vishu = 15 Apr). */
 export const KOLLAVARSHAM_MONTHS = [
   { ml: "ചിങ്ങം", en: "Chingam", sign: 4 }, { ml: "കന്നി", en: "Kanni", sign: 5 },
   { ml: "തുലാം", en: "Thulam", sign: 6 }, { ml: "വൃശ്ചികം", en: "Vrischikam", sign: 7 },
@@ -99,81 +115,217 @@ const localDateStr = (d: Date, timeZone: string) =>
   new Intl.DateTimeFormat("en-CA", { timeZone, year: "numeric", month: "2-digit", day: "2-digit" }).format(d);
 const dayDiff = (a: string, b: string) =>
   Math.round((Date.parse(`${a}T00:00:00Z`) - Date.parse(`${b}T00:00:00Z`)) / 86400000);
+const addDays = (dateStr: string, n: number) =>
+  new Date(Date.parse(`${dateStr}T00:00:00Z`) + n * 86400000).toISOString().slice(0, 10);
+
+/* Printed Kerala calendars are reckoned for Thiruvananthapuram; it is
+ * the default reference place for sunrise/sunset (month-start cutoff
+ * and panchangam). Callers may pass the user's own place instead. */
+export const KERALA_REFERENCE_PLACE = {
+  lat: 8.5241, lon: 76.9366, place: "Thiruvananthapuram",
+} as const;
+export interface KeralaPlaceOptions { lat?: number; lon?: number; place?: string }
+const placeOf = (opts?: KeralaPlaceOptions) => ({
+  lat: opts?.lat ?? KERALA_REFERENCE_PLACE.lat,
+  lon: opts?.lon ?? KERALA_REFERENCE_PLACE.lon,
+  place: opts?.place ?? KERALA_REFERENCE_PLACE.place,
+});
+
+/** Sunrise/sunset instants of a civil date (upper limb + refraction,
+ * same convention as panchangFor in astro.ts). */
+function sunriseSunset(dateStr: string, timeZone: string, lat: number, lon: number) {
+  const observer = new A.Observer(lat, lon, 0);
+  const sunriseT = A.SearchRiseSet(A.Body.Sun, observer, +1, localToUtc(dateStr, "00:00", timeZone), 2);
+  const sunrise = sunriseT ? sunriseT.date : null;
+  const sunsetT = sunrise ? A.SearchRiseSet(A.Body.Sun, observer, -1, sunrise, 2) : null;
+  return { sunrise, sunset: sunsetT ? sunsetT.date : null };
+}
+
+/** Civil date on which the month opened by a sankranti instant begins,
+ * by the Kerala three-fifths-of-daytime rule. */
+function monthStartForEntry(entry: Date, timeZone: string, opts?: KeralaPlaceOptions): string {
+  const { lat, lon } = placeOf(opts);
+  const entryDate = localDateStr(entry, timeZone);
+  const { sunrise, sunset } = sunriseSunset(entryDate, timeZone, lat, lon);
+  if (!sunrise || !sunset) return entryDate; // polar day/night: no cutoff defined
+  const cutoff = sunrise.getTime() + (3 / 5) * (sunset.getTime() - sunrise.getTime());
+  return entry.getTime() <= cutoff ? entryDate : addDays(entryDate, 1);
+}
+
+/** Month-start civil date for the sankranti into `signIndex` that
+ * happened at/before `approx` (approx must be within that month). */
+function monthStartOfSign(signIndex: number, approx: Date, timeZone: string, opts?: KeralaPlaceOptions) {
+  const entry = sunSignEntry(signIndex, approx);
+  return { entry, start: monthStartForEntry(entry, timeZone, opts) };
+}
 
 export interface Kollavarsham {
   year: number; monthMl: string; monthEn: string; day: number;
   labelMl: string; labelEn: string;
 }
-export function kollavarshamFor(dateStr: string, timeZone = "Asia/Kolkata"): Kollavarsham {
-  // Reference: local noon of the civil date (month/day are civil-date based).
-  const ref = new Date(`${dateStr}T12:00:00Z`);
-  const sunSign = describeLongitude(siderealLongitude("Sun", ref)).signIndex;
-  const month = KOLLAVARSHAM_MONTHS.find((m) => m.sign === sunSign) ?? KOLLAVARSHAM_MONTHS[0];
-  const entry = sunSignEntry(sunSign, ref);
-  const day = Math.max(1, dayDiff(dateStr, localDateStr(entry, timeZone)) + 1);
-  // Year increments at Chingam 1 (Sun into Simha, ~17 Aug).
+export function kollavarshamFor(
+  dateStr: string, timeZone = "Asia/Kolkata", opts?: KeralaPlaceOptions,
+): Kollavarsham {
+  // The month owning this civil date is the one whose (three-fifths
+  // rule) start is the latest start on/before it. Candidates: the
+  // sign the Sun is in at the end of the day (its month may only
+  // start tomorrow if today's sankranti was after the cutoff) and
+  // the previous sign.
+  const endOfDay = localToUtc(dateStr, "23:59", timeZone);
+  const sunSign = describeLongitude(siderealLongitude("Sun", endOfDay)).signIndex;
+  const current = monthStartOfSign(sunSign, endOfDay, timeZone, opts);
+  const prevSign = (sunSign + 11) % 12;
+  const previous = monthStartOfSign(
+    prevSign, new Date(current.entry.getTime() - 86400000), timeZone, opts,
+  );
+  const chosen = current.start <= dateStr
+    ? { sign: sunSign, start: current.start }
+    : { sign: prevSign, start: previous.start };
+  const month = KOLLAVARSHAM_MONTHS.find((m) => m.sign === chosen.sign) ?? KOLLAVARSHAM_MONTHS[0];
+  const day = Math.max(1, dayDiff(dateStr, chosen.start) + 1);
+  // Year increments at Chingam 1; era year = CE year of that Chingam 1
+  // minus 824 (year 1 began Chingam 1, 825 CE).
   const ceYear = Number(dateStr.slice(0, 4));
-  const chingamThisYear = sunSignEntry(4, new Date(Date.UTC(ceYear, 8, 15, 12)));
-  const yearStartCe = localDateStr(chingamThisYear, timeZone) <= dateStr ? ceYear : ceYear - 1;
-  const year = yearStartCe - 825;
+  const yearStartCe = chingam1Date(ceYear, timeZone, opts) <= dateStr ? ceYear : ceYear - 1;
+  const year = yearStartCe - 824;
   return {
     year, monthMl: month.ml, monthEn: month.en, day,
     labelMl: `കൊല്ലവർഷം ${year} ${month.ml} ${day}`,
     labelEn: `Kollavarsham ${year}, ${month.en} ${day}`,
   };
 }
-/** Civil date (in timeZone) of Vishu (Medam 1) / Chingam 1 for a CE year. */
-export function vishuDate(ceYear: number, timeZone = "Asia/Kolkata"): string {
-  return localDateStr(sunSignEntry(0, new Date(Date.UTC(ceYear, 4, 15, 12))), timeZone);
+/** Civil date (in timeZone) of Medam 1 (three-fifths rule) for a CE year. */
+export function medam1Date(
+  ceYear: number, timeZone = "Asia/Kolkata", opts?: KeralaPlaceOptions,
+): string {
+  return monthStartOfSign(0, new Date(Date.UTC(ceYear, 4, 15, 12)), timeZone, opts).start;
 }
-export function chingam1Date(ceYear: number, timeZone = "Asia/Kolkata"): string {
-  return localDateStr(sunSignEntry(4, new Date(Date.UTC(ceYear, 8, 15, 12))), timeZone);
+/** Civil date of Vishu for a CE year: first sunrise after the Mesha
+ * sankranti (Vishukkani at dawn). Usually Medam 1; Medam 2 when the
+ * sankranti is after sunrise but before the three-fifths cutoff. */
+export function vishuDate(
+  ceYear: number, timeZone = "Asia/Kolkata", opts?: KeralaPlaceOptions,
+): string {
+  const { lat, lon } = placeOf(opts);
+  const entry = sunSignEntry(0, new Date(Date.UTC(ceYear, 4, 15, 12)));
+  const entryDate = localDateStr(entry, timeZone);
+  const { sunrise } = sunriseSunset(entryDate, timeZone, lat, lon);
+  if (!sunrise) return medam1Date(ceYear, timeZone, opts);
+  return entry.getTime() <= sunrise.getTime() ? entryDate : addDays(entryDate, 1);
+}
+/** Civil date (in timeZone) of Chingam 1 (three-fifths rule) for a CE year. */
+export function chingam1Date(
+  ceYear: number, timeZone = "Asia/Kolkata", opts?: KeralaPlaceOptions,
+): string {
+  return monthStartOfSign(4, new Date(Date.UTC(ceYear, 8, 15, 12)), timeZone, opts).start;
 }
 
-/* ---------------- Malayalam panchangam ---------------- */
+/* ---------------- Malayalam panchangam ----------------
+ * Single sunrise source: star (naal) and tithi, in Malayalam AND
+ * English, are all derived from the one panchangFor() result for
+ * this date/place (tithi/nakshatra prevailing at sunrise), so the
+ * ML and EN labels can never disagree the way a noon-based ML
+ * label and a sunrise-based EN label did. */
+const TITHI_BASE_NAMES = [
+  "Pratipada", "Dwitiya", "Tritiya", "Chaturthi", "Panchami", "Shashthi",
+  "Saptami", "Ashtami", "Navami", "Dashami", "Ekadashi", "Dwadashi",
+  "Trayodashi", "Chaturdashi",
+] as const;
+/** All 30 tithis in order, as panchangFor names them. */
+const TITHI_SEQUENCE: string[] = Array.from({ length: 30 }, (_, i) =>
+  `${i < 15 ? "Shukla" : "Krishna"} Paksha ${
+    i === 14 ? "Purnima" : i === 29 ? "Amavasya" : TITHI_BASE_NAMES[i % 15]}`);
+const tithiMlOf = (tithiEn: string) => {
+  const base = tithiEn.split(" ").pop() ?? tithiEn;
+  const pakshaMl = tithiEn.startsWith("Krishna") ? "കൃഷ്ണപക്ഷം" : "ശുക്ലപക്ഷം";
+  return `${pakshaMl} ${TITHI_ML[base] ?? base}`;
+};
+
 export interface KeralaPanchangam {
   kollavarsham: Kollavarsham;
   varaMl: string; varaEn: string;
   tithiMl: string;
+  /* nakshatraEn is the English/Sanskrit star name from panchangFor
+   * (e.g. "Chitra"); nakshatraMlEn keeps the Malayalam
+   * transliteration (e.g. "Chithira"). */
   nakshatraMl: string; nakshatraEn: string;
   moonSignMl: string; sunSignMl: string;
   njattuvelaMl: string; njattuvelaEn: string; njattuvelaNoteMl: string; njattuvelaNoteEn: string;
   vishu: string; chingam1: string;
   festivalMl: string | null; festivalEn: string | null;
+  /* Optional additions (Stage 1): sunrise-source EN tithi, the
+   * Malayalam transliteration of the star, sunrise/sunset, Medam 1,
+   * and — when the star/tithi changes later the same civil day —
+   * the next star/tithi with its change time. Ends-at fields are
+   * always set (ISO + local label from panchangFor); next* fields
+   * are null when the change falls on a later civil day. */
+  tithiEn?: string;
+  nakshatraMlEn?: string;
+  sunrise?: string | null; sunset?: string | null;
+  medam1?: string;
+  nakshatraEndsAt?: string; nakshatraEndsAtLocal?: string;
+  nextNakshatraMl?: string | null; nextNakshatraEn?: string | null;
+  nextNakshatraMlEn?: string | null;
+  tithiEndsAt?: string; tithiEndsAtLocal?: string;
+  nextTithiMl?: string | null; nextTithiEn?: string | null;
 }
-export function keralaPanchangam(dateStr: string, timeZone = "Asia/Kolkata"): KeralaPanchangam {
-  const ref = new Date(`${dateStr}T12:00:00Z`);
+export function keralaPanchangam(
+  dateStr: string, timeZone = "Asia/Kolkata", opts?: KeralaPlaceOptions,
+): KeralaPanchangam {
+  const { lat, lon, place } = placeOf(opts);
   const [y = 2000, mo = 1, dd = 1] = dateStr.split("-").map(Number);
   const weekday = new Date(Date.UTC(y, mo - 1, dd)).getUTCDay();
-  const sun = describeLongitude(siderealLongitude("Sun", ref));
-  const moon = describeLongitude(siderealLongitude("Moon", ref));
-  const elong = norm360(siderealLongitude("Moon", ref) - siderealLongitude("Sun", ref));
-  // Tithi at local noon for the Malayalam label; the precise sunrise
-  // tithi + end time come from panchangFor in the same response.
-  const tithiIdx = Math.floor(elong / 12);
-  const tithiNames = ["Pratipada","Dwitiya","Tritiya","Chaturthi","Panchami","Shashthi","Saptami","Ashtami","Navami","Dashami","Ekadashi","Dwadashi","Trayodashi","Chaturdashi"];
-  const tithiEn = tithiIdx === 14 ? "Purnima" : tithiIdx === 29 ? "Amavasya" : (tithiNames[tithiIdx % 15] ?? "Pratipada");
-  const pakshaMl = tithiIdx < 15 ? "വെളുത്ത പക്ഷം (ശുക്ലപക്ഷം)" : "കറുത്ത പക്ഷം (കൃഷ്ണപക്ഷം)";
-  const vishu = vishuDate(y, timeZone);
-  const chingam1 = chingam1Date(y, timeZone);
+  // THE sunrise source for star + tithi (ML and EN alike).
+  const p = panchangFor(dateStr, lat, lon, timeZone, place);
+  const nakIdx = nakshatraIndexOf(p.nakshatra.name);
+  const nextNakIdx = (nakIdx + 1) % 27;
+  const tithiIdx = Math.max(0, TITHI_SEQUENCE.indexOf(p.tithi.name));
+  const nextTithiEn = TITHI_SEQUENCE[(tithiIdx + 1) % 30] ?? p.tithi.name;
+  const changesToday = (endsAtIso: string) =>
+    localDateStr(new Date(endsAtIso), timeZone) === dateStr;
+  // Njattuvela: Sun's nakshatra at (the same) sunrise.
+  const sunriseRef = p.sunrise
+    ? localToUtc(dateStr, p.sunrise, timeZone)
+    : localToUtc(dateStr, "06:00", timeZone);
+  const sun = describeLongitude(siderealLongitude("Sun", sunriseRef));
+  const vishu = vishuDate(y, timeZone, opts);
+  const medam1 = medam1Date(y, timeZone, opts);
+  const chingam1 = chingam1Date(y, timeZone, opts);
+  const vishuMedamDay = kollavarshamFor(vishu, timeZone, opts).day;
   const njattuvelaEn = NAKSHATRA_ML_EN[sun.nakshatraIndex] ?? "Ashwathi";
   return {
-    kollavarsham: kollavarshamFor(dateStr, timeZone),
+    kollavarsham: kollavarshamFor(dateStr, timeZone, opts),
     varaMl: VARA_ML[weekday] ?? VARA_ML[0],
     varaEn: VARA_ML_EN[weekday] ?? VARA_ML_EN[0],
-    tithiMl: `${pakshaMl} ${TITHI_ML[tithiEn] ?? tithiEn}`,
-    nakshatraMl: nakshatraMl(moon.nakshatraIndex),
-    nakshatraEn: NAKSHATRA_ML_EN[moon.nakshatraIndex] ?? "Ashwathi",
-    moonSignMl: rashiMl(moon.signIndex),
-    sunSignMl: rashiMl(sun.signIndex),
+    tithiMl: tithiMlOf(p.tithi.name),
+    tithiEn: p.tithi.name,
+    nakshatraMl: nakshatraMl(nakIdx),
+    nakshatraEn: p.nakshatra.name,
+    nakshatraMlEn: NAKSHATRA_ML_EN[nakIdx] ?? "Ashwathi",
+    moonSignMl: rashiMl(rashiIndexOf(p.moonSign)),
+    sunSignMl: rashiMl(rashiIndexOf(p.sunSign)),
     njattuvelaMl: nakshatraMl(sun.nakshatraIndex),
     njattuvelaEn,
     njattuvelaNoteMl: "സൂര്യൻ ഇപ്പോൾ സഞ്ചരിക്കുന്ന നക്ഷത്രമാണ് ഞാറ്റുവേല — കേരളത്തിലെ കൃഷി-മഴക്കാല കണക്കുകളുടെ അടിസ്ഥാനം (ഉദാ: തിരുവാതിര ഞാറ്റുവേല).",
     njattuvelaNoteEn: "Njattuvela is the nakshatra the Sun is transiting — Kerala's traditional farming/monsoon reckoning (e.g. Thiruvathira njattuvela).",
-    vishu, chingam1,
-    festivalMl: dateStr === vishu ? "വിഷു (മേടം 1) — സൂര്യൻ മേടരാശിയിൽ പ്രവേശിക്കുന്നു"
+    vishu, medam1, chingam1,
+    sunrise: p.sunrise, sunset: p.sunset,
+    nakshatraEndsAt: p.nakshatra.endsAt,
+    nakshatraEndsAtLocal: p.nakshatra.endsAtLocal,
+    nextNakshatraMl: changesToday(p.nakshatra.endsAt) ? nakshatraMl(nextNakIdx) : null,
+    nextNakshatraEn: changesToday(p.nakshatra.endsAt)
+      ? (NAKSHATRA_NAMES[nextNakIdx] ?? null) : null,
+    nextNakshatraMlEn: changesToday(p.nakshatra.endsAt)
+      ? (NAKSHATRA_ML_EN[nextNakIdx] ?? null) : null,
+    tithiEndsAt: p.tithi.endsAt,
+    tithiEndsAtLocal: p.tithi.endsAtLocal,
+    nextTithiMl: changesToday(p.tithi.endsAt) ? tithiMlOf(nextTithiEn) : null,
+    nextTithiEn: changesToday(p.tithi.endsAt) ? nextTithiEn : null,
+    festivalMl: dateStr === vishu
+      ? `വിഷു (മേടം ${vishuMedamDay}) — സൂര്യൻ മേടരാശിയിൽ പ്രവേശിച്ച ശേഷമുള്ള ആദ്യ സൂര്യോദയം, വിഷുക്കണി`
       : dateStr === chingam1 ? "ചിങ്ങം 1 — കൊല്ലവർഷം പുതുവർഷം" : null,
-    festivalEn: dateStr === vishu ? "Vishu (Medam 1) — Sun enters Mesha"
+    festivalEn: dateStr === vishu
+      ? `Vishu (Medam ${vishuMedamDay}) — first sunrise after the Sun enters Mesha, Vishukkani`
       : dateStr === chingam1 ? "Chingam 1 — Kollavarsham New Year" : null,
   };
 }

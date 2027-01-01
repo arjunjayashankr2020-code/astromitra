@@ -44,6 +44,7 @@ export const sessions = sqliteTable("sessions", {
   coverage: text("coverage").notNull().default(""),
   guest: integer("guest").notNull().default(0),
   guestKey: text("guest_key").notNull().default(""),
+  stateJson: text("state_json").notNull().default(""),
 });
 
 export const subscriptions = sqliteTable("subscriptions", {

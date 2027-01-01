@@ -18,6 +18,7 @@ import {
   dasaPorutham, detailedReadingMl, horoscopeMl, keralaPanchangam, kollavarshamFor,
   nakshatraMl, papaSamyam, rashiMl, thalakkuri,
 } from "./kerala";
+import { gurujiReply, type GurujiState } from "./guruji";
 
 const langEnum = z.enum(["en","hi","ml","ta","te","kn","bn","mr","gu","pa"]);
 
@@ -739,23 +740,11 @@ export const Actions = {
       if (isFree) await db.update(schema.profile).set({ freeUsed: 1 }).where(eq(schema.profile.id, p.id));
       let greeting: string | null = null;
       if (args.kind === "chat") {
-        const lang = langName(args.language);
         const natalChart = p.anonymous === 1 ? null : profileChart(p);
-        const profileLine = p.anonymous === 1
-          ? `The seeker is in ANONYMOUS mode and goes by the display name "${p.displayName || "Guest"}". You must NOT ask for or refer to their real name, phone number, or past consultations. Only use birth details if they share them in this chat; politely invite them to share date, time and place of birth here if they wish. Do NOT invent any chart positions. Missing birth details: date of birth, exact birth time, birth place.`
-          : natalChart
-            ? `The seeker's name is ${p.name || "not shared"}. Their precisely calculated sidereal chart (Lahiri) is:\n${chatFacts(natalChart)}\nRefer only to these computed positions; never invent other placements or dates.`
-            : "The seeker has not shared complete birth details yet, so no chart can be calculated. Politely ask for them, and do NOT invent any rashi, lagna, dasha or planetary positions. Missing birth details: date of birth, exact birth time, birth place.";
-        try {
-          const r = await ctx.inference.complete(
-            `You are ${astro.name}, a ${astro.expertise.join(" and ")} astrologer from ${astro.city} with ${astro.exp} years of experience, greeting a seeker who just started a chat on AstroMitra. ${personaLine(astro)} ${clockLine(args.language)} ${profileLine} You are Guruji from Palakkad, Kerala. You speak ONLY Malayalam (Malayalam script), whatever language the seeker or UI uses. Write like Guruji starting a consultation: witty, dry, playfully sarcastic Malayalam. MALAYALAM QUALITY (most important): write natural spoken Kerala Malayalam (സംസാരഭാഷ), the way a senior Palakkad guruji actually talks to a youngster — never bookish translated English, never word-by-word English sentence structure. Short punchy lines, rhetorical questions, proverbs, respectful teasing: 'കേൾക്കൂ…', 'അതല്ലേ ഞാൻ പറഞ്ഞത്', 'അല്ലേ?', 'കേട്ടോ', 'സാരമില്ല', 'പതുക്കെ'. Correct Malayalam grammar and idiom; no random English words except loanwords Malayalis really use (ജോലി, ഫോൺ, ഡോക്ടർ). Write for the ear as much as the eye: commas and ellipses where Guruji would pause, because replies are also spoken aloud slowly in a deep elder voice. Manglish replies must be equally natural spoken Manglish as Malayalis type it (kelkku, saramilla, alle, ketto), not formal transliteration. ${SLANG_LINE} Start like a real elder: greeting, 'വരൂ, ഇരിക്കൂ', then the chart glance — tease the situation and common excuses, never the person's caste/gender/illness/grief; drop sarcasm and be kind for serious distress. A natural time-of-day greeting using the seeker's name if known, one personal line showing you have glanced at their chart (only facts given above, with the exact Lagna/Moon/dasha), and one easy opening question. 2-4 short sentences in 2-3 short paragraphs, no bullet points. Do not bring up being an AI unprompted and never claim to be human; if ever directly asked, honestly say you are AstroMitra's digital astrologer agent.`,
-            { schema: z.object({ text: z.string() }) },
-          );
-          greeting = r.text;
-        } catch {
-          greeting = null;
-        }
-        if (greeting) await db.insert(schema.messages).values({ sessionId: s.id, role: "astro", text: greeting });
+        greeting = natalChart
+          ? `നമസ്കാരം, വരൂ ഇരിക്കൂ. ലഗ്നം ${rashiMl(natalChart.lagna.signIndex)}, നക്ഷത്രം ${nakshatraMl(natalChart.moon.nakshatraIndex)}. പറയൂ, എന്താണ് കാര്യം?`
+          : "നമസ്കാരം, വരൂ ഇരിക്കൂ. ജാതകം നോക്കാൻ ജനന തീയതി, സമയം, സ്ഥലം പറയൂ. അതല്ലെങ്കിൽ എന്താണ് അറിയേണ്ടത് എന്ന് പറയൂ.";
+        await db.insert(schema.messages).values({ sessionId: s.id, role: "astro", text: greeting });
       }
       ctx.invalidateQueries();
       return { ok: true, sessionId: s.id, isFree, pricePerMin: astro.price, error: null, greeting, freeMinutes: settings.freeMinutes, planName, planMinutesRemaining, coverage };
@@ -775,9 +764,10 @@ export const Actions = {
       const astro = (await effectiveAstrologers(ctx)).find((a) => a.id === s.astrologerId);
       const p = await getProfile(ctx, key);
       await db.insert(schema.messages).values({ sessionId: args.sessionId, role: "user", text: args.text });
-      const history = await db.select().from(schema.messages)
+      const historyDesc = await db.select().from(schema.messages)
         .where(eq(schema.messages.sessionId, args.sessionId))
-        .orderBy(asc(schema.messages.id)).limit(30);
+        .orderBy(desc(schema.messages.id)).limit(40);
+      const history = [...historyDesc].reverse();
       const transcript = history.map((m) =>
         `${m.role === "user" ? "Seeker" : "Astrologer"}: ${m.text.replace(/\s*\n\s*/g, " / ")}`).join("\n");
       const lang = langName(args.language);
@@ -794,18 +784,28 @@ export const Actions = {
           `${p.anonymous === 1 ? " The seeker is ANONYMOUS: never ask for their real name, phone number or past chats." : ""} ` +
           `No chart has been calculated yet. ${missingLine} Ask naturally for only the missing details before giving chart-based answers, and do NOT invent any rashi, lagna, dasha or planetary positions. General guidance without chart claims is fine.`;
       try {
-        const r = await ctx.inference.complete(
-          `You are ${astro?.name ?? "an astrologer"}, a ${astro?.expertise.join(" and ") ?? "Vedic"} astrologer (${astro?.exp ?? 10} years experience) chatting on AstroMitra. ${astro ? personaLine(astro) : ""} ${clockLine(args.language)} ${chartLine}
-Conversation so far:
-${transcript}
-Reply as Guruji in a real consultation. LANGUAGE RULE: you speak ONLY Malayalam. If the seeker wrote Manglish (romanised Malayalam), reply in Manglish; otherwise reply in simple clear Malayalam script — even if they wrote English or Hindi, still answer in Malayalam. PERSONA: witty, dry, sarcastic Malayalam astrologer. MALAYALAM QUALITY (most important): write natural spoken Kerala Malayalam (സംസാരഭാഷ), the way a senior Palakkad guruji actually talks to a youngster — never bookish translated English, never word-by-word English sentence structure. Short punchy lines, rhetorical questions, proverbs, respectful teasing: 'കേൾക്കൂ…', 'അതല്ലേ ഞാൻ പറഞ്ഞത്', 'അല്ലേ?', 'കേട്ടോ', 'സാരമില്ല', 'പതുക്കെ'. Correct Malayalam grammar and idiom; no random English words except loanwords Malayalis really use (ജോലി, ഫോൺ, ഡോക്ടർ). Write for the ear as much as the eye: commas and ellipses where Guruji would pause, because replies are also spoken aloud slowly in a deep elder voice. Manglish replies must be equally natural spoken Manglish as Malayalis type it (kelkku, saramilla, alle, ketto), not formal transliteration. ${SLANG_LINE} PERSONA DETAIL: who teases the seeker playfully while explaining the chart precisely; sarcasm aims at the situation, common excuses and planet drama, never abusive, never mocking caste/gender/illness/grief/crisis — drop sarcasm and be kind for serious distress, health or self-harm. Every sarcastic line still carries an exact chart fact (house lord/degree/dasha date/transit) and ends with a practical step and one follow-up. Vary jokes, never repeat a line. Answer the actual question first: a factual question (lagna/rashi/nakshatra/dasha) gets a short exact answer; a timing question gets the dasha/antardasha window with its real dates, never an invented event date; a yes/no worry gets a balanced traditional reading, never a guarantee.
-HOW TO SOUND HUMAN: react to what they actually said first (acknowledge the feeling/situation in your own words, use their name occasionally, not every message); vary sentence length; use natural contractions and occasional gentle fillers of your region/tradition; remember and refer back to earlier messages in this conversation; ask ONE follow-up question at a time and sometimes ask before predicting, like a real astrologer clarifying; explain the chart reasoning simply ("see, your 10th lord is..." style) citing only the computed facts given; give timing as periods, not false exact-day promises; offer at most one simple Kerala remedy (lamp, temple visit, charity, routine), and not in every message; split longer replies into 2-3 short paragraphs separated by a blank line, like chat messages; never sound like a report, a list, or a template, and never repeat the same opening twice.
-Length: match the moment — 1-3 sentences for a simple/factual follow-up, up to ~170 words for a serious question, in 2-3 short paragraphs. Flow: acknowledge, analyse from the cited facts, timing, one practical step, one gentle follow-up. Be empathetic and confident, no fear-selling, no death/longevity prediction, no medical/legal/financial guarantees (doctor/lawyer/adviser first where relevant), remedies practical and optional, and do not repeat a disclaimer in every message. Do not bring up being an AI unprompted; if directly asked whether you are human/AI, honestly say you are AstroMitra's digital astrologer agent trained on traditional Jyotish, then continue helping.`,
-          { schema: z.object({ text: z.string() }) },
-        );
-        await db.insert(schema.messages).values({ sessionId: args.sessionId, role: "astro", text: r.text });
+        let sessionState: GurujiState = {};
+        try { sessionState = JSON.parse((s as any).stateJson || "{}") as GurujiState; } catch { sessionState = {}; }
+        const profileBirth = p.dob ? `${p.dob}${p.tob ? ` ${p.tob}` : ""}${p.pob ? `, ${p.pob}` : ""}` : undefined;
+        const out = gurujiReply({
+          text: args.text,
+          chart: natalChart,
+          profileBirth,
+          state: sessionState,
+          priorReplies: history.filter((m) => m.role === "astro").map((m) => m.text),
+        });
+        if (out.pauseTimer && !out.state.pausedAt) out.state.pausedAt = Date.now();
+        if (!out.pauseTimer && out.state.pausedAt) {
+          out.state.pausedSeconds = (out.state.pausedSeconds ?? 0) +
+            Math.floor((Date.now() - out.state.pausedAt) / 1000);
+          out.state.pausedAt = null;
+        }
+        await db.update(schema.sessions)
+          .set({ stateJson: JSON.stringify(out.state) } as any)
+          .where(eq(schema.sessions.id, args.sessionId));
+        await db.insert(schema.messages).values({ sessionId: args.sessionId, role: "astro", text: out.reply });
         ctx.invalidateQueries();
-        return { ok: true, reply: r.text, error: null };
+        return { ok: true, reply: out.reply, error: null, safety: out.safety ?? null, pauseTimer: !!out.pauseTimer } as any;
       } catch {
         return { ok: false, reply: "", error: "reply_failed" };
       }
@@ -852,7 +852,13 @@ Length: match the moment — 1-3 sentences for a simple/factual follow-up, up to
       if (!own || own.endedAt) return { ok: false, minutes: own?.minutes ?? 0, cost: own?.cost ?? 0, wallet: p.wallet, planMinutesUsed: own?.planMinutes ?? 0, planMinutesRemaining: subscriptionOut(await getSubscription(ctx, key))?.minutesRemaining ?? 0, planName: subscriptionOut(await getSubscription(ctx, key))?.planName ?? null };
       const astro = (await effectiveAstrologers(ctx)).find((a) => a.id === own.astrologerId);
       const settings = await getSettings(ctx);
-      const serverSeconds = Math.max(0, Math.floor((Date.now() - own.startedAt.getTime()) / 1000));
+      let pausedSeconds = 0;
+      try {
+        const st = JSON.parse((own as any).stateJson || "{}");
+        pausedSeconds = (st.pausedSeconds ?? 0) +
+          (st.pausedAt ? Math.floor((Date.now() - st.pausedAt) / 1000) : 0);
+      } catch { pausedSeconds = 0; }
+      const serverSeconds = Math.max(0, Math.floor((Date.now() - own.startedAt.getTime()) / 1000) - pausedSeconds);
       const seconds = Math.max(serverSeconds, Math.min(args.elapsedSeconds, serverSeconds + 120));
       const minutes = Math.max(1, Math.ceil(seconds / 60));
       // Coverage order: free trial minutes, then included plan minutes,

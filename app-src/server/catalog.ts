@@ -24,10 +24,10 @@ export const langName = (code: string) =>
    APK install ever needed. TO SHIP AN UPDATE POPUP: bump `version` here
    and rewrite `whatsNew` in the same edit that ships the change. */
 export const APP_RELEASE = {
-  version: "0.11.2",
+  version: "0.12.0",
   whatsNew: {
-    ml: "കേൾക്കൂ മോനേ, ഇത്തവണ ഗുരുജി ശരിക്കും സംസാരിക്കും — ശബ്ദം ഇപ്പോൾ യഥാർത്ഥ മലയാളം ഓഡിയോ ആയാണ് വരുന്നത്, ഫോണിൽ മലയാളം ശബ്ദം ഇല്ലെങ്കിലും iPhone-ലും Android-ലും കേൾക്കാം (ഇന്റർനെറ്റ് വേണം). ചാറ്റ്/കോൾ തുറക്കുമ്പോൾ ആശംസ തയ്യാറാക്കി വെക്കും, ആദ്യത്തെ അമർത്തലിൽ തന്നെ കേൾക്കാം; ഓരോ മറുപടിയുടെയും താഴെ 🔊 കേൾക്കൂ ബട്ടണും ഉണ്ട്. ശബ്ദം ഉണ്ടാക്കാൻ മറുപടിയുടെ എഴുത്ത് Google-ന്റെ ശബ്ദസേവനത്തിലേക്ക് അയക്കുന്ന കാര്യം സ്വകാര്യതാ പേജിൽ വ്യക്തമായി പറഞ്ഞിട്ടുണ്ട് — വേണ്ടെങ്കിൽ 'ഫോണിലെ ശബ്ദം മാത്രം' ഓണാക്കാം.",
-    en: "Kelkku mone — this time Guruji really talks: his voice is now real Malayalam audio, audible on iPhone and Android even with no Malayalam voice installed (internet needed). The greeting is preloaded when chat/call opens and plays on the first tap; every reply keeps its 🔊 കേൾക്കൂ button. The privacy page now discloses that reply text is sent to Google's voice service to make the audio, with a 'device voice only' switch if you prefer nothing to leave the phone.",
+    ml: "ഗുരുജി ഇനി ചോദിച്ചതിന് തന്നെ മറുപടി പറയും — ഹായ് എന്ന് പറഞ്ഞാൽ ഹായ്, ജോലി ചോദിച്ചാൽ ജോലി. സുരക്ഷ ആദ്യം: മനസ്സ് തളർന്നാൽ Tele-MANAS 14416, 112 ബട്ടണുകൾ. കൊല്ലവർഷം, പഞ്ചാംഗം, വിഷു തീയതികൾ ശരിയാക്കി. മലയാളത്തിൽ ജനനവിവരങ്ങൾ പറയാം, രാത്രി/രാവിലെ തിരിച്ചറിയും. വ്യാജ റേറ്റിംഗ് ഒഴിവാക്കി — ഗുരുജി ഡിജിറ്റൽ ജ്യോതിഷിയാണ്.",
+    en: "Guruji now answers what you actually asked — short, in spoken Malayalam. Safety first with tappable 14416/112. Kollavarsham, panchangam and Vishu dates corrected. Birth details understood in Malayalam, night/morning recognised. Fake ratings removed — Guruji is labelled a digital astrologer.",
     hi: "AstroMitra अब पूरी तरह केरल-मलयालम ऐप है: डिफ़ॉल्ट मलयालम, केरल ज्योतिष, दक्षिण भारतीय कुंडली, कोल्लवर्षम पंचांग, दशा पोरुत्तम। गुरूजी केवल मलयालम में चैट और आवाज़ में बात करते हैं।",
     ta: "AstroMitra இப்போது முழுமையான கேரள மலையாள செயலி: இயல்பாக மலையாளம், கேரள ஜோதிடம், தென்னிந்திய ஜாதகம், கொல்லவர்ஷம் பஞ்சாங்கம், தசா பொருத்தம். குருஜி மலையாளத்தில் மட்டும் அரட்டை மற்றும் குரலில் பேசுகிறார்.",
     te: "AstroMitra ఇప్పుడు పూర్తి కేరళ మలయాళం యాప్: డిఫాల్ట్ మలయాళం, కేరళ జ్యోతిషం, దక్షిణ భారత జాతకం, కొల్లవర్షం పంచాంగం, దశ పొరుత్తం. గురూజీ మలయాళంలోనే చాట్ మరియు వాయిస్‌లో మాట్లాడతారు.",
@@ -62,7 +62,7 @@ export interface Astrologer {
    astrologer/agent who speaks to customers — chat and voice, only in
    Malayalam (Manglish when the customer writes Manglish). Demo profile. */
 export const ASTROLOGERS: Astrologer[] = [
-  { id: "a1", name: "Guruji", initials: "G", color: "#8a6a1c", expertise: ["Kerala Jyotisham", "Vedic"], topics: ["Career", "Marriage", "Finance", "Love", "Health", "Property", "Education"], languages: ["ml"], exp: 18, rating: 4.98, orders: 78420, price: 32, oldPrice: 64, online: true, wait: 0, city: "Palakkad, Kerala", about: "പാലക്കാട്ട് നിന്നുള്ള ഗുരുജി — കേരള ജ്യോതിഷ പാരമ്പര്യത്തിൽ നിന്ന്. ജാതകം കൃത്യമായി കണക്കാക്കി, ദശയും ഗോചരവും വെച്ച്, മലയാളത്തിൽ മാത്രം സംസാരിക്കും; കുറച്ച് കളിയാക്കും, പക്ഷേ കണക്ക് ഒരിക്കലും തെറ്റിക്കില്ല. (ഡെമോ പ്രൊഫൈൽ) Guruji from Palakkad, Kerala, rooted in Kerala Jyotisham. Speaks only Malayalam, in chat and voice — witty, a little sarcastic, always precise. (Demo profile)" },
+  { id: "a1", name: "Guruji", initials: "G", color: "#8a6a1c", expertise: ["Kerala Jyotisham", "Vedic"], topics: ["Career", "Marriage", "Finance", "Love", "Health", "Property", "Education"], languages: ["ml"], exp: 0, rating: 0, orders: 0, price: 32, oldPrice: 64, online: true, wait: 0, city: "Palakkad, Kerala", about: "പാലക്കാട്ട് നിന്നുള്ള ഗുരുജി — കേരള ജ്യോതിഷ പാരമ്പര്യത്തിൽ നിന്ന്. ജാതകം കൃത്യമായി കണക്കാക്കി, ദശയും ഗോചരവും വെച്ച്, മലയാളത്തിൽ മാത്രം സംസാരിക്കും; കുറച്ച് കളിയാക്കും, കണക്ക് കൃത്യമായി നോക്കി പറയാം. ഡിജിറ്റൽ ജ്യോതിഷി. Guruji from Palakkad, Kerala, rooted in Kerala Jyotisham. Speaks only Malayalam, in chat and voice — witty, a little sarcastic. Digital astrologer." },
 ];
 
 export interface Product {
@@ -176,8 +176,9 @@ export const PLANETS = ["Surya ☉","Chandra ☽","Mangal ♂","Budh ☿","Guru 
 /* Birth places with city-centre coordinates (WGS-84) for precise Lagna and
    Panchang calculation. All use Asia/Kolkata; the UI also allows manual
    latitude/longitude and other IANA timezones for births elsewhere. */
-export interface Place { name: string; state: string; lat: number; lon: number }
-export const PLACES: Place[] = [
+import { PLACES as KERALA_GULF_PLACES } from "../src/local/places";
+export interface Place { name: string; nameMl?: string; state: string; lat: number; lon: number; tz?: string }
+const INDIA_PLACES: Place[] = [
   { name: "Palakkad", state: "Kerala", lat: 10.7867, lon: 76.6548 },
   { name: "Thiruvananthapuram", state: "Kerala", lat: 8.5241, lon: 76.9366 },
   { name: "Kochi", state: "Kerala", lat: 9.9312, lon: 76.2673 },
@@ -257,3 +258,9 @@ export const PLACES: Place[] = [
   { name: "Aurangabad", state: "Maharashtra", lat: 19.8762, lon: 75.3433 },
   { name: "Kochi (Ernakulam)", state: "Kerala", lat: 9.9816, lon: 76.2999 },
 ];
+/* Kerala districts/taluks/towns + Gulf cities (own tz) first. */
+export const PLACES: Place[] = [
+  ...KERALA_GULF_PLACES.map((p) => ({ name: p.name, nameMl: p.nameMl, state: p.state, lat: p.lat, lon: p.lon, tz: p.tz })),
+  ...INDIA_PLACES.filter((p) => p.state !== "Kerala"),
+];
+

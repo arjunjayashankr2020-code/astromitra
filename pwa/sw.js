@@ -17,7 +17,7 @@
    - Navigations: network-first, cache/offline page as fallback.
    - Data/actions/account responses: NEVER cached — always network-only,
      so personal data can never be served stale or leak between users. */
-const CACHE = "astromitra-v0.11.2";
+const CACHE = "astromitra-v0.12.0";
 
 const OFFLINE_HTML = `<!doctype html><html lang="ml"><head><meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
