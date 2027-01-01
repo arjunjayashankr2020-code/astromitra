@@ -1,8 +1,8 @@
 // Marketplace catalog for AstroMitra (original brand, feature-competitive with AstroTalk).
 export const LANGUAGES = [
+  { code: "ml", native: "മലയാളം", english: "Malayalam" },
   { code: "en", native: "English", english: "English" },
   { code: "hi", native: "हिन्दी", english: "Hindi" },
-  { code: "ml", native: "മലയാളം", english: "Malayalam" },
   { code: "ta", native: "தமிழ்", english: "Tamil" },
   { code: "te", native: "తెలుగు", english: "Telugu" },
   { code: "kn", native: "ಕನ್ನಡ", english: "Kannada" },
@@ -24,18 +24,18 @@ export const langName = (code: string) =>
    APK install ever needed. TO SHIP AN UPDATE POPUP: bump `version` here
    and rewrite `whatsNew` in the same edit that ships the change. */
 export const APP_RELEASE = {
-  version: "0.9.8",
+  version: "0.9.9",
   whatsNew: {
-    en: "Chat is now more precise and human: every astrologer answers your actual question from your exact chart — house lord, degree, dasha dates and today's transits — remembers your concern, matches your language (including Malayalam/Hindi as you write it), and asks for birth details instead of guessing.",
-    hi: "चैट अब ज़्यादा सटीक और मानवीय है: हर ज्योतिषी आपके असली सवाल का जवाब आपकी सटीक कुंडली से देता है — भाव स्वामी, अंश, दशा तिथियाँ और आज का गोचर — आपकी चिंता याद रखता है, आपकी भाषा में बोलता है, और अनुमान के बजाय जन्म विवरण पूछता है।",
-    ml: "ചാറ്റ് ഇപ്പോൾ കൂടുതൽ കൃത്യവും മാനുഷികവുമാണ്: ഓരോ ജ്യോതിഷിയും നിങ്ങളുടെ യഥാർത്ഥ ചോദ്യത്തിന് കൃത്യമായ ജാതകത്തിൽ നിന്ന് ഉത്തരം നൽകുന്നു — ഭാവാധിപൻ, ഡിഗ്രി, ദശ തീയതികൾ, ഇന്നത്തെ ഗോചരം — നിങ്ങളുടെ ആശങ്ക ഓർക്കുന്നു, നിങ്ങളുടെ ഭാഷയിൽ സംസാരിക്കുന്നു, ഊഹിക്കുന്നതിന് പകരം ജനന വിവരങ്ങൾ ചോദിക്കുന്നു.",
-    ta: "அரட்டை இப்போது மிகவும் துல்லியமாகவும் மனிதாபிமானமாகவும் உள்ளது: ஒவ்வொரு ஜோதிடரும் உங்கள் உண்மையான கேள்விக்கு துல்லியமான ஜாதகத்திலிருந்து பதிலளிக்கிறார் — பாவாதிபதி, டிகிரி, தசை தேதிகள், இன்றைய கோச்சாரம் — உங்கள் கவலையை நினைவில் வைத்து, உங்கள் மொழியில் பேசி, ஊகிக்காமல் பிறப்பு விவரங்களைக் கேட்கிறார்.",
-    te: "చాట్ ఇప్పుడు మరింత ఖచ్చితంగా, మానవీయంగా ఉంది: ప్రతి జ్యోతిష్యుడు మీ అసలు ప్రశ్నకు ఖచ్చితమైన జాతకం నుండి సమాధానం ఇస్తాడు — భావాధిపతి, డిగ్రీ, దశ తేదీలు, నేటి గోచారం — మీ ఆందోళనను గుర్తుంచుకుని, మీ భాషలో మాట్లాడి, ఊహించకుండా జన్మ వివరాలు అడుగుతాడు.",
-    kn: "ಚಾಟ್ ಈಗ ಹೆಚ್ಚು ನಿಖರ ಮತ್ತು ಮಾನವೀಯವಾಗಿದೆ: ಪ್ರತಿ ಜ್ಯೋತಿಷಿ ನಿಮ್ಮ ನಿಜವಾದ ಪ್ರಶ್ನೆಗೆ ನಿಖರ ಜಾತಕದಿಂದ ಉತ್ತರಿಸುತ್ತಾರೆ — ಭಾವಾಧಿಪತಿ, ಡಿಗ್ರಿ, ದಶೆ ದಿನಾಂಕಗಳು, ಇಂದಿನ ಗೋಚಾರ — ನಿಮ್ಮ ಆತಂಕ ನೆನಪಿಟ್ಟು, ನಿಮ್ಮ ಭಾಷೆಯಲ್ಲಿ ಮಾತನಾಡಿ, ಊಹಿಸದೆ ಜನ್ಮ ವಿವರ ಕೇಳುತ್ತಾರೆ.",
-    bn: "চ্যাট এখন আরও নির্ভুল ও মানবিক: প্রতিটি জ্যোতিষী আপনার আসল প্রশ্নের উত্তর সঠিক কুণ্ডলী থেকে দেন — ভাব অধিপতি, ডিগ্রি, দশার তারিখ ও আজকের গোচর — আপনার উদ্বেগ মনে রেখে, আপনার ভাষায় কথা বলে, অনুমান না করে জন্ম বিবরণ জিজ্ঞেস করেন।",
-    mr: "चॅट आता अधिक अचूक आणि मानवी आहे: प्रत्येक ज्योतिषी तुमच्या खऱ्या प्रश्नाचे उत्तर अचूक कुंडलीवरून देतो — भाव स्वामी, अंश, दशा तारखा व आजचे गोचर — तुमची चिंता लक्षात ठेवून, तुमच्या भाषेत बोलून, अंदाजाऐवजी जन्म तपशील विचारतो.",
-    gu: "ચેટ હવે વધુ ચોક્કસ અને માનવીય છે: દરેક જ્યોતિષી તમારા સાચા પ્રશ્નનો જવાબ ચોક્કસ કુંડળીથી આપે છે — ભાવ સ્વામી, ડિગ્રી, દશા તારીખો અને આજનું ગોચર — તમારી ચિંતા યાદ રાખી, તમારી ભાષામાં બોલી, અંદાજને બદલે જન્મ વિગતો પૂછે છે.",
-    pa: "ਚੈਟ ਹੁਣ ਵੱਧ ਸਹੀ ਅਤੇ ਮਨੁੱਖੀ ਹੈ: ਹਰ ਜੋਤਸ਼ੀ ਤੁਹਾਡੇ ਅਸਲ ਸਵਾਲ ਦਾ ਜਵਾਬ ਸਹੀ ਕੁੰਡਲੀ ਤੋਂ ਦਿੰਦਾ ਹੈ — ਭਾਵ ਸਵਾਮੀ, ਡਿਗਰੀ, ਦਸ਼ਾ ਤਾਰੀਖਾਂ ਅਤੇ ਅੱਜ ਦਾ ਗੋਚਰ — ਤੁਹਾਡੀ ਚਿੰਤਾ ਯਾਦ ਰੱਖ ਕੇ, ਤੁਹਾਡੀ ਭਾਸ਼ਾ ਵਿੱਚ ਬੋਲ ਕੇ, ਅੰਦਾਜ਼ੇ ਦੀ ਬਜਾਏ ਜਨਮ ਵੇਰਵੇ ਪੁੱਛਦਾ ਹੈ.",
+    ml: "AstroMitra ഇനി പൂർണ്ണമായും കേരള-മലയാളം ആപ്പ്: ആദ്യം തുറക്കുമ്പോൾ മലയാളം, കേരള ജ്യോതിഷം, തെക്കൻ (കേരള) ജാതകചക്രം, കൊല്ലവർഷം പഞ്ചാംഗം, ദശപ്പൊരുത്തം + പാപസാമ്യം + ചൊവ്വാദോഷം, തലക്കുറി. നിങ്ങളോട് സംസാരിക്കുന്നത് ഗുരുജി മാത്രം — പാലക്കാട്ട് നിന്ന്, മലയാളത്തിൽ മാത്രം, ചാറ്റിലും ശബ്ദത്തിലും (വോയ്സ്), കുറച്ച് കളിയാക്കലോടെ പക്ഷേ കണക്ക് കൃത്യമായി.",
+    en: "AstroMitra is now a complete Kerala Malayalam app: Malayalam by default, Kerala Jyotisham, South Indian (Kerala) chart, Kollavarsham panchangam, Dasa Porutham + papa samyam + chovva dosham, thalakkuri. Guruji from Palakkad speaks with you — only in Malayalam, in chat and voice, witty and sarcastic but always precise.",
+    hi: "AstroMitra अब पूरी तरह केरल-मलयालम ऐप है: डिफ़ॉल्ट मलयालम, केरल ज्योतिष, दक्षिण भारतीय कुंडली, कोल्लवर्षम पंचांग, दशा पोरुत्तम। गुरूजी केवल मलयालम में चैट और आवाज़ में बात करते हैं।",
+    ta: "AstroMitra இப்போது முழுமையான கேரள மலையாள செயலி: இயல்பாக மலையாளம், கேரள ஜோதிடம், தென்னிந்திய ஜாதகம், கொல்லவர்ஷம் பஞ்சாங்கம், தசா பொருத்தம். குருஜி மலையாளத்தில் மட்டும் அரட்டை மற்றும் குரலில் பேசுகிறார்.",
+    te: "AstroMitra ఇప్పుడు పూర్తి కేరళ మలయాళం యాప్: డిఫాల్ట్ మలయాళం, కేరళ జ్యోతిషం, దక్షిణ భారత జాతకం, కొల్లవర్షం పంచాంగం, దశ పొరుత్తం. గురూజీ మలయాళంలోనే చాట్ మరియు వాయిస్‌లో మాట్లాడతారు.",
+    kn: "AstroMitra ಈಗ ಸಂಪೂರ್ಣ ಕೇರಳ ಮಲಯಾಳಂ ಆ್ಯಪ್: ಪೂರ್ವನಿಯೋಜಿತ ಮಲಯಾಳಂ, ಕೇರಳ ಜ್ಯೋತಿಷ, ದಕ್ಷಿಣ ಭಾರತ ಜಾತಕ, ಕೊಲ್ಲವರ್ಷಂ ಪಂಚಾಂಗ, ದಶ ಪೊರುತಂ. ಗುರೂಜಿ ಮಲಯಾಳಂನಲ್ಲೇ ಚಾಟ್ ಮತ್ತು ಧ್ವನಿಯಲ್ಲಿ ಮಾತನಾಡುತ್ತಾರೆ.",
+    bn: "AstroMitra এখন সম্পূর্ণ কেরল-মালয়ালম অ্যাপ: ডিফল্ট মালয়ালম, কেরল জ্যোতিষ, দক্ষিণ ভারতীয় কুণ্ডলী, কোল্লবর্ষম পঞ্চাঙ্গ, দশা পোরুত্তম। গুরুজি শুধু মালয়ালমে চ্যাট ও ভয়েসে কথা বলেন।",
+    mr: "AstroMitra आता संपूर्ण केरळ-मल्याळम अ‍ॅप: डीफॉल्ट मल्याळम, केरळ ज्योतिष, दक्षिण भारतीय कुंडली, कोल्लवर्षम पंचांग, दशा पोरुत्तम. गुरुजी फक्त मल्याळममध्ये चॅट व आवाजात बोलतात.",
+    gu: "AstroMitra હવે સંપૂર્ણ કેરળ-મલયાલમ એપ: ડિફોલ્ટ મલયાલમ, કેરળ જ્યોતિષ, દક્ષિણ ભારતીય કુંડળી, કોલ્લવર્ષમ પંચાંગ, દશા પોરુત્તમ. ગુરુજી ફક્ત મલયાલમમાં ચેટ અને અવાજમાં બોલે છે.",
+    pa: "AstroMitra ਹੁਣ ਪੂਰੀ ਕੇਰਲ-ਮਲਿਆਲਮ ਐਪ: ਡਿਫਾਲਟ ਮਲਿਆਲਮ, ਕੇਰਲ ਜੋਤਿਸ਼, ਦੱਖਣੀ ਭਾਰਤੀ ਕੁੰਡਲੀ, ਕੋੱਲਵਰਸ਼ਮ ਪੰਚਾਂਗ, ਦਸ਼ਾ ਪੋਰੁੱਤਮ। ਗੁਰੂਜੀ ਸਿਰਫ਼ ਮਲਿਆਲਮ ਵਿੱਚ ਚੈਟ ਅਤੇ ਆਵਾਜ਼ ਵਿੱਚ ਬੋਲਦੇ ਹਨ।",
   } as Record<LangCode, string>,
 };
 
@@ -58,25 +58,11 @@ export interface Astrologer {
   about: string;
 }
 
+/* Kerala Malayalam edition: Guruji (Palakkad, Kerala) is the ONLY
+   astrologer/agent who speaks to customers — chat and voice, only in
+   Malayalam (Manglish when the customer writes Manglish). Demo profile. */
 export const ASTROLOGERS: Astrologer[] = [
-  { id: "a1", name: "Vaishnav Panicker", initials: "VP", color: "#8a6a1c", expertise: ["Vedic", "KP Astrology"], topics: ["Career", "Marriage", "Finance"], languages: ["ml", "hi", "en"], exp: 18, rating: 4.98, orders: 78420, price: 32, oldPrice: 64, online: true, wait: 0, city: "Palakkad, Kerala", about: "Featured Vedic astrologer from Palakkad, Kerala, rooted in Kerala's jyotisham tradition. Known for precise dasha-based career and marriage timing predictions, in Malayalam, Hindi and English." },
-  { id: "a2", name: "Dr. Meera Nair", initials: "MN", color: "#DB2777", expertise: ["Vedic", "Nadi"], topics: ["Love", "Marriage", "Health"], languages: ["ml", "en", "ta"], exp: 15, rating: 4.95, orders: 61430, price: 41, oldPrice: 82, online: true, wait: 2, city: "Kochi", about: "Nadi and Vedic specialist from Kerala. Gentle, detailed readings on relationships and family harmony." },
-  { id: "a3", name: "Tarot Ananya", initials: "TA", color: "#9333EA", expertise: ["Tarot", "Psychic"], topics: ["Love", "Career"], languages: ["en", "hi", "bn"], exp: 9, rating: 4.88, orders: 38920, price: 27, oldPrice: 54, online: true, wait: 0, city: "Kolkata", about: "Intuitive tarot reader for love, breakups and career crossroads. Direct answers, no sugar-coating." },
-  { id: "a4", name: "Pandit Suresh Joshi", initials: "SJ", color: "#EA580C", expertise: ["Vedic", "Lal Kitab"], topics: ["Finance", "Career", "Property"], languages: ["mr", "hi", "en"], exp: 22, rating: 4.92, orders: 52140, price: 45, oldPrice: 90, online: true, wait: 4, city: "Pune", about: "Lal Kitab remedies expert. Simple, practical upay for money, property and business growth." },
-  { id: "a5", name: "Jyotishi Karthik Iyer", initials: "KI", color: "#0F766E", expertise: ["Vedic", "Prashna"], topics: ["Marriage", "Career", "Education"], languages: ["ta", "en", "te"], exp: 14, rating: 4.9, orders: 29870, price: 36, oldPrice: 72, online: true, wait: 1, city: "Chennai", about: "Prashna (horary) specialist — ask one burning question and get a chart-based answer in minutes." },
-  { id: "a6", name: "Astro Priya Sharma", initials: "PS", color: "#E11D48", expertise: ["Vedic", "Numerology"], topics: ["Love", "Marriage", "Health"], languages: ["hi", "pa", "en"], exp: 11, rating: 4.86, orders: 41260, price: 24, oldPrice: 48, online: true, wait: 0, city: "Delhi", about: "Relationship astrologer combining kundli matching with numerology for love and marriage decisions." },
-  { id: "a7", name: "Guru Venkatesh Rao", initials: "VR", color: "#B45309", expertise: ["Vedic", "Vastu"], topics: ["Property", "Finance", "Career"], languages: ["te", "kn", "en"], exp: 20, rating: 4.93, orders: 33780, price: 48, oldPrice: 96, online: false, wait: 18, city: "Hyderabad", about: "Vastu + jyotish consultant for homes, offices and land purchases across the Deccan." },
-  { id: "a8", name: "Smt. Lakshmi Devi", initials: "LD", color: "#7C2D12", expertise: ["Vedic", "Palmistry"], topics: ["Health", "Marriage", "Finance"], languages: ["kn", "ta", "en"], exp: 25, rating: 4.97, orders: 72050, price: 52, oldPrice: 104, online: true, wait: 6, city: "Mysuru", about: "25 years of palmistry and Vedic practice. Known for calm, accurate guidance for families." },
-  { id: "a9", name: "Numerologist Arjun Mehta", initials: "AM", color: "#1D4ED8", expertise: ["Numerology", "Western"], topics: ["Career", "Finance", "Love"], languages: ["gu", "hi", "en"], exp: 10, rating: 4.84, orders: 21430, price: 29, oldPrice: 58, online: true, wait: 0, city: "Ahmedabad", about: "Name, mobile and business numerology. Lucky dates and name corrections that actually fit your life." },
-  { id: "a10", name: "Acharya Debabrata Sen", initials: "DS", color: "#065F46", expertise: ["Vedic", "KP Astrology"], topics: ["Education", "Career", "Health"], languages: ["bn", "en", "hi"], exp: 16, rating: 4.91, orders: 27640, price: 34, oldPrice: 68, online: true, wait: 3, city: "Siliguri", about: "KP system expert for exam, job-change and foreign-settlement timing questions." },
-  { id: "a11", name: "Tarot Simran Kaur", initials: "SK", color: "#BE185D", expertise: ["Tarot", "Psychic"], topics: ["Love", "Marriage"], languages: ["pa", "hi", "en"], exp: 8, rating: 4.89, orders: 19870, price: 22, oldPrice: 44, online: true, wait: 0, city: "Ludhiana", about: "Warm tarot readings in Punjabi and Hindi for love, patch-ups and marriage proposals." },
-  { id: "a12", name: "Pandit Narayan Bhatt", initials: "NB", color: "#854D0E", expertise: ["Vedic", "Nadi"], topics: ["Career", "Finance", "Property"], languages: ["kn", "ml", "en"], exp: 19, rating: 4.9, orders: 31020, price: 39, oldPrice: 78, online: false, wait: 25, city: "Udupi", about: "Traditional coastal Karnataka jyotishi. Dasha, gochar and remedy guidance in Kannada and Malayalam." },
-  { id: "a13", name: "Astro Kavitha Reddy", initials: "KR", color: "#9D174D", expertise: ["Vedic", "Western"], topics: ["Love", "Career", "Health"], languages: ["te", "en", "hi"], exp: 12, rating: 4.87, orders: 25410, price: 31, oldPrice: 62, online: true, wait: 1, city: "Vijayawada", about: "Modern, practical astrology for working women — career breaks, relationships and wellbeing." },
-  { id: "a14", name: "Acharya Vikram Singh", initials: "VS", color: "#3730A3", expertise: ["Vedic", "Lal Kitab"], topics: ["Finance", "Career"], languages: ["hi", "en"], exp: 13, rating: 4.85, orders: 44190, price: 26, oldPrice: 52, online: true, wait: 0, city: "Jaipur", about: "Stock-market muhurat, business partnerships and debt-relief remedies in simple Hindi." },
-  { id: "a15", name: "Jyotishacharya Sunita Patil", initials: "SP", color: "#C2410C", expertise: ["Vedic", "Vastu"], topics: ["Marriage", "Property", "Health"], languages: ["mr", "hi", "en"], exp: 17, rating: 4.94, orders: 36540, price: 38, oldPrice: 76, online: true, wait: 5, city: "Nashik", about: "Marriage compatibility and home vastu specialist, trusted by families across Maharashtra." },
-  { id: "a16", name: "Dr. Rajan Pillai", initials: "RP", color: "#155E75", expertise: ["Nadi", "Vedic"], topics: ["Health", "Career", "Education"], languages: ["ml", "ta", "en"], exp: 21, rating: 4.96, orders: 29810, price: 55, oldPrice: 110, online: true, wait: 8, city: "Thiruvananthapuram", about: "Nadi jyotisham scholar. Deep, unhurried readings on health, destiny and life purpose." },
-  { id: "a17", name: "Astro Hetal Shah", initials: "HS", color: "#A21CAF", expertise: ["Numerology", "Tarot"], topics: ["Love", "Finance"], languages: ["gu", "en", "hi"], exp: 7, rating: 4.82, orders: 15230, price: 21, oldPrice: 42, online: true, wait: 0, city: "Surat", about: "Quick tarot + numerology answers in Gujarati for love and money questions." },
-  { id: "a18", name: "Pandit Harpreet Gill", initials: "HG", color: "#166534", expertise: ["Vedic", "Palmistry"], topics: ["Career", "Property", "Marriage"], languages: ["pa", "hi", "en"], exp: 15, rating: 4.9, orders: 22960, price: 33, oldPrice: 66, online: false, wait: 30, city: "Amritsar", about: "Palmistry and kundli guidance for career, land and family decisions in Punjabi." },
+  { id: "a1", name: "Guruji", initials: "G", color: "#8a6a1c", expertise: ["Kerala Jyotisham", "Vedic"], topics: ["Career", "Marriage", "Finance", "Love", "Health", "Property", "Education"], languages: ["ml"], exp: 18, rating: 4.98, orders: 78420, price: 32, oldPrice: 64, online: true, wait: 0, city: "Palakkad, Kerala", about: "പാലക്കാട്ട് നിന്നുള്ള ഗുരുജി — കേരള ജ്യോതിഷ പാരമ്പര്യത്തിൽ നിന്ന്. ജാതകം കൃത്യമായി കണക്കാക്കി, ദശയും ഗോചരവും വെച്ച്, മലയാളത്തിൽ മാത്രം സംസാരിക്കും; കുറച്ച് കളിയാക്കും, പക്ഷേ കണക്ക് ഒരിക്കലും തെറ്റിക്കില്ല. (ഡെമോ പ്രൊഫൈൽ) Guruji from Palakkad, Kerala, rooted in Kerala Jyotisham. Speaks only Malayalam, in chat and voice — witty, a little sarcastic, always precise. (Demo profile)" },
 ];
 
 export interface Product {
@@ -93,6 +79,8 @@ export interface Product {
 }
 
 export const PRODUCTS: Product[] = [
+  { id: "k1", name: "Nilavilakku Brass Lamp (Kerala)", hindi: "നിലവിളക്ക്", price: 1299, oldPrice: 2199, rating: 4.9, emoji: "🪔", tag: "Kerala", desc: "Traditional Kerala nilavilakku for evening deepam at home." },
+  { id: "k2", name: "Kerala Jyotisham Panchangam (Malayalam)", hindi: "പഞ്ചാംഗം", price: 299, oldPrice: 499, rating: 4.8, emoji: "📅", tag: "Malayalam", desc: "Kollavarsham calendar with Malayalam panchangam, njattuvela and muhurat." },
   { id: "p1", name: "5 Mukhi Rudraksha Mala (108 beads)", hindi: "रुद्राक्ष माला", price: 499, oldPrice: 999, rating: 4.8, emoji: "📿", tag: "Bestseller", desc: "Lab-certified, energised for peace and focus." },
   { id: "p2", name: "Natural Yellow Sapphire (Pukhraj) 3.25 ct", hindi: "पुखराज", price: 4999, oldPrice: 8999, rating: 4.9, emoji: "💛", tag: "Certified", desc: "For Jupiter strength — career, wisdom, marriage.", sponsored: true },
   { id: "p3", name: "7 Chakra Healing Bracelet", hindi: "चक्र ब्रेसलेट", price: 399, oldPrice: 799, rating: 4.7, emoji: "🌈", tag: "Trending", desc: "Amethyst, lapis, turquoise and more, hand-knotted." },
@@ -104,18 +92,18 @@ export const PRODUCTS: Product[] = [
 ];
 
 export const SIGNS = [
-  { id: "aries", en: "Aries", vedic: "Mesha", symbol: "♈", dates: "Mar 21 – Apr 19" },
-  { id: "taurus", en: "Taurus", vedic: "Vrishabha", symbol: "♉", dates: "Apr 20 – May 20" },
-  { id: "gemini", en: "Gemini", vedic: "Mithuna", symbol: "♊", dates: "May 21 – Jun 20" },
-  { id: "cancer", en: "Cancer", vedic: "Karka", symbol: "♋", dates: "Jun 21 – Jul 22" },
-  { id: "leo", en: "Leo", vedic: "Simha", symbol: "♌", dates: "Jul 23 – Aug 22" },
-  { id: "virgo", en: "Virgo", vedic: "Kanya", symbol: "♍", dates: "Aug 23 – Sep 22" },
-  { id: "libra", en: "Libra", vedic: "Tula", symbol: "♎", dates: "Sep 23 – Oct 22" },
-  { id: "scorpio", en: "Scorpio", vedic: "Vrishchika", symbol: "♏", dates: "Oct 23 – Nov 21" },
-  { id: "sagittarius", en: "Sagittarius", vedic: "Dhanu", symbol: "♐", dates: "Nov 22 – Dec 21" },
-  { id: "capricorn", en: "Capricorn", vedic: "Makara", symbol: "♑", dates: "Dec 22 – Jan 19" },
-  { id: "aquarius", en: "Aquarius", vedic: "Kumbha", symbol: "♒", dates: "Jan 20 – Feb 18" },
-  { id: "pisces", en: "Pisces", vedic: "Meena", symbol: "♓", dates: "Feb 19 – Mar 20" },
+  { id: "aries", en: "Aries", vedic: "Mesha", symbol: "♈", ml: "മേടം", dates: "Mar 21 – Apr 19" },
+  { id: "taurus", en: "Taurus", vedic: "Vrishabha", symbol: "♉", ml: "ഇടവം", dates: "Apr 20 – May 20" },
+  { id: "gemini", en: "Gemini", vedic: "Mithuna", symbol: "♊", ml: "മിഥുനം", dates: "May 21 – Jun 20" },
+  { id: "cancer", en: "Cancer", vedic: "Karka", symbol: "♋", ml: "കർക്കടകം", dates: "Jun 21 – Jul 22" },
+  { id: "leo", en: "Leo", vedic: "Simha", symbol: "♌", ml: "ചിങ്ങം", dates: "Jul 23 – Aug 22" },
+  { id: "virgo", en: "Virgo", vedic: "Kanya", symbol: "♍", ml: "കന്നി", dates: "Aug 23 – Sep 22" },
+  { id: "libra", en: "Libra", vedic: "Tula", symbol: "♎", ml: "തുലാം", dates: "Sep 23 – Oct 22" },
+  { id: "scorpio", en: "Scorpio", vedic: "Vrishchika", symbol: "♏", ml: "വൃശ്ചികം", dates: "Oct 23 – Nov 21" },
+  { id: "sagittarius", en: "Sagittarius", vedic: "Dhanu", symbol: "♐", ml: "ധനു", dates: "Nov 22 – Dec 21" },
+  { id: "capricorn", en: "Capricorn", vedic: "Makara", symbol: "♑", ml: "മകരം", dates: "Dec 22 – Jan 19" },
+  { id: "aquarius", en: "Aquarius", vedic: "Kumbha", symbol: "♒", ml: "കുംഭം", dates: "Jan 20 – Feb 18" },
+  { id: "pisces", en: "Pisces", vedic: "Meena", symbol: "♓", ml: "മീനം", dates: "Feb 19 – Mar 20" },
 ];
 
 /* Subscription-first revenue model (replaces per-minute wallet-first).
@@ -200,6 +188,14 @@ export const PLACES: Place[] = [
   { name: "Kottayam", state: "Kerala", lat: 9.5916, lon: 76.5222 },
   { name: "Alappuzha", state: "Kerala", lat: 9.4981, lon: 76.3388 },
   { name: "Malappuram", state: "Kerala", lat: 11.051, lon: 76.0711 },
+  { name: "Wayanad (Kalpetta)", state: "Kerala", lat: 11.6086, lon: 76.083 },
+  { name: "Pathanamthitta", state: "Kerala", lat: 9.2648, lon: 76.787 },
+  { name: "Idukki (Thodupuzha)", state: "Kerala", lat: 9.8959, lon: 76.7184 },
+  { name: "Kasaragod", state: "Kerala", lat: 12.4996, lon: 74.9869 },
+  { name: "Ernakulam", state: "Kerala", lat: 9.9816, lon: 76.2999 },
+  { name: "Guruvayur", state: "Kerala", lat: 10.5944, lon: 76.0419 },
+  { name: "Kottakkal", state: "Kerala", lat: 10.9995, lon: 75.9916 },
+  { name: "Ottapalam", state: "Kerala", lat: 10.7725, lon: 76.3783 },
   { name: "Delhi", state: "Delhi", lat: 28.6139, lon: 77.209 },
   { name: "Mumbai", state: "Maharashtra", lat: 19.076, lon: 72.8777 },
   { name: "Pune", state: "Maharashtra", lat: 18.5204, lon: 73.8567 },

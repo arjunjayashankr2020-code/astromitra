@@ -7,7 +7,7 @@ import {
   AlertTriangle, BadgeCheck, Calculator, CalendarDays, Check, ChevronDown, Clock, Crown, Download,
   EyeOff, Gem, Globe, Heart, History, Home, IndianRupee, Layers, Lock, MessageCircle, Mic,
   MicOff, Moon, Phone, PhoneOff, Plus, Radio, ScrollText, Search, Send, ShieldCheck,
-  ShoppingBag, Sparkles, Star, Sun, Trash2, User, Volume2, Wallet, X,
+  ShoppingBag, Sparkles, Star, Sun, Trash2, User, Volume2, VolumeX, Wallet, X,
 } from "lucide-react";
 import type { Actions } from "../server/actions";
 import { api, type ApiResponse } from "./api";
@@ -22,6 +22,8 @@ import {
 import { logoUrl } from "./assets/logo";
 import { DemoNoteCard, FeedbackSheet, ReviewBanner, ReviewChecklist, rt, type ReviewTask } from "./review";
 import { AppAboutCard, PwaManager } from "./pwa";
+import { listenMalayalam, recognitionSupported, speakMalayalam, stopSpeaking, ttsSupported, type RecognitionHandle } from "./voice";
+import { DEVAPRASHNAM_INFO, KERALA_REMEDIES, RASHI_ML } from "../server/kerala";
 
 const FIELDS = actionFields<typeof Actions>();
 type State = ApiResponse<typeof api, "getState">;
@@ -152,7 +154,8 @@ function SplashScreen({ onSkip }: { onSkip: () => void }) {
       <div className="splash-in relative z-10 flex flex-col items-center">
         <LogoMark size={124} glow />
         <p className="gold-text mt-6 font-display text-[42px] leading-none font-extrabold tracking-tight">AstroMitra</p>
-        <p className="font-serif-it mt-2.5 text-[18px] text-[#e8dcbb]">Your trusted friend in the stars</p>
+        <p className="font-serif-it mt-2.5 text-[18px] text-[#e8dcbb]">കേരളത്തിന്റെ സ്വന്തം മലയാള ജ്യോതിഷം</p>
+        <p className="mt-1 text-[13px] text-[#cbbfe8]">ഗുരുജി നിങ്ങളോട് മലയാളത്തിൽ സംസാരിക്കും</p>
         <div className="gold-rule mt-6 w-28" aria-hidden />
         <div className="mt-6 h-1 w-36 overflow-hidden rounded-full bg-white/15" role="progressbar" aria-label="Loading">
           <div className="splash-bar h-full w-full rounded-full bg-gradient-to-r from-[#8a6a1c] via-[#e8c877] to-[#f6e9c4]" />
@@ -162,7 +165,7 @@ function SplashScreen({ onSkip }: { onSkip: () => void }) {
   );
 }
 
-/* Featured demo astrologer: Vaishnav Panicker (Palakkad, Kerala) */
+/* Featured demo astrologer: Guruji (Palakkad, Kerala) */
 function FeaturedAstrologer({ astro, lang, favorite, freeAvailable, subscription, onChat, onCall, onOpen, onFav }: CardProps) {
   return (
     <section className="lux-panel rise relative mt-4 overflow-hidden rounded-[28px] p-6 text-white sm:p-8" style={{ animationDelay: "90ms" }}
@@ -176,6 +179,10 @@ function FeaturedAstrologer({ astro, lang, favorite, freeAvailable, subscription
           <Sparkles size={12} /> {t(lang, "featuredAstrologer")}
         </p>
         <p className="font-serif-it mt-2.5 text-[17px] text-[#e8dcbb]">{t(lang, "featuredSub")}</p>
+        <p className="mt-2 flex flex-wrap gap-1.5">
+          <span className="inline-flex items-center gap-1 rounded-full bg-white/10 px-2.5 py-0.5 text-[11px] font-bold ring-1 ring-white/25"><Volume2 size={11} /> {t(lang, "gurujiOnlyMl")} · {t(lang, "voiceReply")}</span>
+          <span className="inline-flex items-center gap-1 rounded-full bg-white/10 px-2.5 py-0.5 text-[11px] font-bold ring-1 ring-white/25">{t(lang, "demoProfile")}</span>
+        </p>
         <div className="mt-5 flex flex-wrap items-center gap-5">
           <button type="button" onClick={() => onOpen(astro)} aria-label={`${t(lang, "viewProfile")} ${astro.name}`} className="relative shrink-0">
             <span className="orbit absolute -inset-2.5 rounded-full border border-dashed border-[#c9a227]/50" aria-hidden>
@@ -185,7 +192,7 @@ function FeaturedAstrologer({ astro, lang, favorite, freeAvailable, subscription
           </button>
           <div className="min-w-0 flex-1 basis-56">
             <button type="button" onClick={() => onOpen(astro)} aria-label={`${t(lang, "viewProfile")} ${astro.name}`} className="text-left">
-              <span className="gold-text font-display text-[30px] leading-tight font-extrabold sm:text-[34px]">{astro.name}</span>
+              <span className="gold-text font-display text-[30px] leading-tight font-extrabold sm:text-[34px]">{lang === "ml" ? "ഗുരുജി" : astro.name}</span>
             </button>
             <p className="mt-1 flex flex-wrap items-center gap-x-2 gap-y-1 text-sm text-[#d8cff2]">
               <BadgeCheck size={15} className="text-[#e8c877]" aria-label={t(lang, "verified")} />
@@ -223,7 +230,7 @@ function FeaturedAstrologer({ astro, lang, favorite, freeAvailable, subscription
               <span className="block text-[11px] font-semibold text-[#e8c877]">{t(lang, "extraMinutes")} · {t(lang, "walletTopUp")}</span></>
             ) : (
               <><span className="gold-text font-display text-xl font-extrabold">{t(lang, "inPlansFrom")} ₹299{t(lang, "perMonth")}</span>
-              <span className="block text-[11px] font-semibold text-[#e8c877]">{t(lang, "priorityVaishnav")}</span></>
+              <span className="block text-[11px] font-semibold text-[#e8c877]">{t(lang, "priorityGuruji")}</span></>
             )}
           </div>
           <button type="button" onClick={() => onFav(astro)} aria-label={`${t(lang, "favorites")} ${astro.name}`} aria-pressed={favorite}
@@ -394,9 +401,16 @@ function PlaceField({ lang, label, value, onChange }: {
           }}
         >
           {!matched && !manual && <option value="__custom">{value.label} ({value.lat.toFixed(4)}°, {value.lon.toFixed(4)}°)</option>}
-          {PLACES.map((p) => (
-            <option key={p.name} value={p.name}>{p.name}, {p.state} · {p.lat.toFixed(2)}°N {p.lon.toFixed(2)}°E</option>
-          ))}
+          <optgroup label={lang === "ml" ? "കേരളം" : "Kerala"}>
+            {PLACES.filter((p) => p.state === "Kerala").map((p) => (
+              <option key={p.name} value={p.name}>{p.name}, {p.state} · {p.lat.toFixed(2)}°N {p.lon.toFixed(2)}°E</option>
+            ))}
+          </optgroup>
+          <optgroup label={lang === "ml" ? "മറ്റ് സ്ഥലങ്ങൾ" : "Other places"}>
+            {PLACES.filter((p) => p.state !== "Kerala").map((p) => (
+              <option key={p.name} value={p.name}>{p.name}, {p.state} · {p.lat.toFixed(2)}°N {p.lon.toFixed(2)}°E</option>
+            ))}
+          </optgroup>
           <option value="__manual">{t(lang, "manualCoordinates")}…</option>
         </select>
       </Field>
@@ -449,18 +463,20 @@ function PanchangCard({ lang, compact = false, place, date }: {
   });
   const d = q.data;
   const rows: Array<[string, string, typeof Sun]> = d ? [
-    [t(lang, "tithi"), `${d.tithi.name} · ${t(lang, "endsAt")} ${d.tithi.endsAtLocal}`, Moon],
-    [t(lang, "nakshatra"), `${d.nakshatra.name} ${t(lang, "pada")} ${d.nakshatra.pada} · ${t(lang, "endsAt")} ${d.nakshatra.endsAtLocal}`, Sparkles],
+    [t(lang, "kollavarsham"), lang === "ml" ? d.kerala.kollavarsham.labelMl : d.kerala.kollavarsham.labelEn, CalendarDays],
+    [t(lang, "vara"), lang === "ml" ? `${d.kerala.varaMl} · ${d.vara}` : `${d.kerala.varaEn} · ${d.vara}`, CalendarDays],
+    [t(lang, "tithi"), `${lang === "ml" ? d.kerala.tithiMl : d.tithi.name} · ${t(lang, "endsAt")} ${d.tithi.endsAtLocal}`, Moon],
+    [t(lang, "nakshatra"), `${lang === "ml" ? d.kerala.nakshatraMl : d.kerala.nakshatraEn} (${d.nakshatra.name}) ${t(lang, "pada")} ${d.nakshatra.pada} · ${t(lang, "endsAt")} ${d.nakshatra.endsAtLocal}`, Sparkles],
+    [t(lang, "njattuvela"), lang === "ml" ? `${d.kerala.njattuvelaMl} ഞാറ്റുവേല` : `${d.kerala.njattuvelaEn} njattuvela`, Sun],
     [t(lang, "yoga"), `${d.yoga.name} · ${t(lang, "endsAt")} ${d.yoga.endsAtLocal}`, Sun],
     [t(lang, "karana"), `${d.karana.name} · ${t(lang, "endsAt")} ${d.karana.endsAtLocal}`, CalendarDays],
-    [t(lang, "vara"), d.vara, CalendarDays],
     [t(lang, "sunrise"), d.sunrise ?? "—", Sun],
     [t(lang, "sunset"), d.sunset ?? "—", Moon],
     [t(lang, "rahuKaal"), d.rahuKaal ?? "—", Clock],
     [t(lang, "yamaganda"), d.yamaganda ?? "—", Clock],
     [t(lang, "gulika"), d.gulika ?? "—", Clock],
     [t(lang, "abhijit"), d.abhijit ?? "—", Sparkles],
-    [t(lang, "rashi"), `${t(lang, "nakshatra")} ☽ ${d.moonSign} · ☉ ${d.sunSign}`, Moon],
+    [t(lang, "rashi"), lang === "ml" ? `☽ ${d.kerala.moonSignMl} · ☉ ${d.kerala.sunSignMl}` : `☽ ${d.moonSign} · ☉ ${d.sunSign}`, Moon],
   ] : [];
   return (
     <div className="h-full rounded-[var(--radius)] border border-[var(--gold)]/40 bg-[var(--gold-tint)] p-4 shadow-[var(--shadow-card)]">
@@ -487,6 +503,15 @@ function PanchangCard({ lang, compact = false, place, date }: {
               </div>
             ))}
           </dl>
+          {(lang === "ml" ? d.kerala.festivalMl : d.kerala.festivalEn) && (
+            <p className="mt-3 rounded-xl bg-[var(--surface)] px-3 py-2 text-sm font-bold text-[var(--gold-deep)] ring-1 ring-[var(--gold)]/40">
+              🎉 {lang === "ml" ? d.kerala.festivalMl : d.kerala.festivalEn}
+            </p>
+          )}
+          <p className="mt-2 text-xs leading-relaxed text-[var(--dim)]">
+            {lang === "ml" ? d.kerala.njattuvelaNoteMl : d.kerala.njattuvelaNoteEn}
+            {" "}വിഷു / Vishu: {d.kerala.vishu} · ചിങ്ങം 1 / Chingam 1: {d.kerala.chingam1}
+          </p>
           <p className="mt-2 text-xs text-[var(--dim)]">
             {t(lang, "avoidRahu")} · Lahiri ayanamsa {formatDeg(d.ayanamsa)} · {place.lat.toFixed(2)}°, {place.lon.toFixed(2)}°
           </p>
@@ -527,10 +552,16 @@ export function App() {
     link.href = logoUrl;
   }, []);
   const queryClient = useQueryClient();
+  useEffect(() => { document.documentElement.lang = "ml"; }, []);
   const stateQ = useQuery({ queryKey: ["state"], queryFn: () => api.getState({}) });
   const state: State | undefined = stateQ.data;
   const [localLang, setLocalLang] = useState<LangCode | null>(null);
-  const lang: LangCode = localLang ?? ((state?.profile.language as LangCode | undefined) ?? "en");
+  /* Kerala Malayalam edition: Malayalam is the default on first open.
+     A language the user explicitly chose (flag below) is respected. */
+  const langChosen = typeof window !== "undefined" &&
+    (() => { try { return localStorage.getItem("astromitra-lang-chosen") === "1"; } catch { return false; } })();
+  const lang: LangCode = localLang ??
+    (langChosen ? ((state?.profile.language as LangCode | undefined) ?? "ml") : "ml");
   const [view, setView] = useState<View>("home");
   const [role, setRole] = useState<Role>("user");
   const [service, setService] = useState<Service>("kundli");
@@ -583,6 +614,7 @@ export function App() {
     onError: () => showToast(t(lang, "errorRetry")),
   });
   const chooseLang = (code: LangCode) => {
+    try { localStorage.setItem("astromitra-lang-chosen", "1"); } catch { /* private mode */ }
     setLocalLang(code);
     setLangSheet(false);
     setLangMut.mutate(code);
@@ -636,7 +668,7 @@ export function App() {
   const favorites = useMemo(() => new Set(state?.favorites ?? []), [state]);
   const freeAvailable = state ? !state.profile.freeUsed : true;
   const subscription: Subscription | null = state?.subscription ?? null;
-  const featured = astrologers.find((a) => a.id === "a1"); // Vaishnav Panicker
+  const featured = astrologers.find((a) => a.id === "a1"); // Guruji
   const wallet = state?.profile.wallet ?? 0;
 
   const filtered = useMemo(() => {
@@ -890,7 +922,7 @@ export function App() {
                   <div className="flex items-center gap-1.5">
                     <BadgeCheck size={16} className="text-[#e8c877]" />
                     <dt className="sr-only">{t(lang, "verified")}</dt>
-                    <dd><b>{astrologers.length}</b> <span className="text-[#cbbfe8]">{t(lang, "astrologers")}</span></dd>
+                    <dd><b>{lang === "ml" ? "ഗുരുജി" : "Guruji"}</b> <span className="text-[#cbbfe8]">{t(lang, "keralaJyotisham")}</span></dd>
                   </div>
                   <div className="flex items-center gap-1.5">
                     <span className="h-2 w-2 rounded-full bg-green-400" aria-hidden />
@@ -987,34 +1019,28 @@ export function App() {
               ))}
             </div>
 
-            {/* Live */}
+            {/* Guruji speaks: chat + voice, only Malayalam */}
             <SectionTitle title={t(lang, "live")} />
-            <div className="grid grid-cols-2 gap-3 sm:grid-cols-3 lg:grid-cols-5">
-              {astrologers.filter((a) => a.online).slice(0, 5).map((a, i) => (
-                <button
-                  key={a.id} type="button" onClick={() => setProfileAstro(a)}
-                  aria-label={`${t(lang, "joinLive")} ${a.name}`}
-                  style={{ animationDelay: `${i * 80}ms` }} className="card rise flex flex-col items-start p-3.5 text-left"
-                >
-                  <span className="flex w-full items-center justify-between">
-                    <Avatar astro={a} size={48} />
-                    <span className="flex items-center gap-1 rounded-md bg-[var(--ink)] px-1.5 py-0.5 text-[10px] font-extrabold tracking-[0.12em] text-[var(--gold-soft)] uppercase ring-1 ring-[var(--gold)]/50">
-                      <Radio size={11} /> {t(lang, "liveNow")}
-                    </span>
-                  </span>
-                  <span className="mt-2.5 w-full truncate font-display text-sm font-bold">{a.name}</span>
-                  <span className="w-full truncate text-xs text-[var(--dim)]">{a.expertise.join(", ")}</span>
-                  <span className="w-full truncate text-xs text-[var(--dim)]">{a.languages.map(langNative).join(", ")}</span>
-                  <span className="mt-2.5 flex w-full items-center justify-between border-t border-[var(--border)] pt-2.5">
-                    <span className="text-xs font-bold text-[var(--gold-deep)]">
-                      {freeAvailable ? "FREE" : subscription && subscription.minutesRemaining > 0 ? t(lang, "includedInPlan") : `${t(lang, "inPlansFrom")} ₹299${t(lang, "perMonth")}`}
-                    </span>
-                    <span className="flex items-center gap-1 text-xs font-bold text-[var(--accent)]">
-                      <Star size={12} className="fill-amber-400 text-amber-400" /> {a.rating.toFixed(1)}
-                    </span>
-                  </span>
-                </button>
-              ))}
+            <div className="card flex flex-wrap items-center gap-4 p-5">
+              <span className="flex h-12 w-12 shrink-0 items-center justify-center rounded-full bg-[var(--ink)] text-[#e8c877] ring-1 ring-[var(--gold)]/50">
+                <Volume2 size={22} />
+              </span>
+              <div className="min-w-0 flex-1">
+                <p className="font-display text-lg font-extrabold">{lang === "ml" ? "ഗുരുജി" : "Guruji"} · {t(lang, "liveNow")}</p>
+                <p className="text-sm text-[var(--dim)]">{t(lang, "gurujiOnlyMl")} — {t(lang, "chat")} + {t(lang, "voiceReply")} + {t(lang, "voiceInput")}. {t(lang, "demoProfile")}.</p>
+              </div>
+              {featured && (
+                <div className="flex gap-2">
+                  <button type="button" onClick={() => startSession(featured, "chat")} aria-label={t(lang, "chatWithGuruji")}
+                    className="flex h-11 items-center gap-2 rounded-full border-[1.5px] border-[var(--gold)] px-5 font-display font-bold text-[var(--gold-deep)]">
+                    <MessageCircle size={17} /> {t(lang, "chat")}
+                  </button>
+                  <button type="button" onClick={() => startSession(featured, "call")} aria-label={t(lang, "callGuruji")}
+                    className="btn-gold flex h-11 items-center gap-2 rounded-full px-5 font-display font-extrabold">
+                    <Phone size={17} /> {t(lang, "call")}
+                  </button>
+                </div>
+              )}
             </div>
 
             {/* Panchang + horoscope strip */}
@@ -1032,111 +1058,56 @@ export function App() {
                       className="flex flex-col items-center rounded-xl py-1.5 hover:bg-[var(--surface2)]"
                     >
                       <span className="text-xl transition-transform duration-300 hover:scale-125" aria-hidden>{s.symbol}</span>
-                      <span className="text-[10px] font-semibold text-[var(--dim)]">{s.vedic}</span>
+                      <span className="text-[10px] font-semibold text-[var(--dim)]">{lang === "ml" ? s.ml : s.vedic}</span>
                     </button>
                   ))}
                 </div>
               </div>
             </div>
 
-            {/* Top astrologers */}
-            <SectionTitle title={t(lang, "topAstrologers")} actionLabel={t(lang, "seeAll")} onAction={() => goView("astrologers")} />
-            <div className="grid gap-3 md:grid-cols-2">
-              {astrologers.filter((a) => a.online && a.id !== "a1").sort((a, b) => b.orders - a.orders).slice(0, 6).map((a, i) => (
-                <AstrologerCard key={a.id} astro={a} index={i} favorite={favorites.has(a.id)} {...cardProps} />
-              ))}
+            {/* Kerala tradition: devaprashnam info + calm remedies */}
+            <SectionTitle title={t(lang, "keralaJyotisham")} />
+            <div className="grid gap-3 lg:grid-cols-2">
+              <div className="card p-5">
+                <h3 className="font-display font-extrabold">🪔 {lang === "ml" ? DEVAPRASHNAM_INFO.titleMl : DEVAPRASHNAM_INFO.titleEn}</h3>
+                <p className="mt-2 text-sm leading-relaxed text-[var(--dim)]">{lang === "ml" ? DEVAPRASHNAM_INFO.bodyMl : DEVAPRASHNAM_INFO.bodyEn}</p>
+              </div>
+              <div className="card p-5">
+                <h3 className="font-display font-extrabold">🌴 {lang === "ml" ? KERALA_REMEDIES.titleMl : KERALA_REMEDIES.titleEn}</h3>
+                <p className="mt-2 text-sm leading-relaxed text-[var(--dim)]">{lang === "ml" ? KERALA_REMEDIES.bodyMl : KERALA_REMEDIES.bodyEn}</p>
+              </div>
             </div>
           </>
         )}
 
         {state && role === "user" && view === "astrologers" && (
           <>
-            <h1 className="mt-6 font-display text-[30px] font-bold">{t(lang, "astrologers")}</h1><div className="gold-rule mt-2 w-16 !opacity-80" aria-hidden />
-            <label className="mt-3 flex h-[52px] items-center gap-2.5 rounded-full border border-[var(--gold)]/45 bg-[var(--surface)] px-5 shadow-[var(--shadow-card)]">
-              <Search size={18} className="shrink-0 text-[var(--dim)]" />
-              <input
-                aria-label={t(lang, "searchAstro")} placeholder={t(lang, "searchAstro")}
-                value={search} onChange={(e) => setSearch(e.target.value)}
-                className="w-full bg-transparent py-1.5 text-base outline-none placeholder:text-[var(--dim)]"
-              />
-              {search && (
-                <button type="button" onClick={() => setSearch("")} aria-label={t(lang, "clearFilters")} className="flex h-8 w-8 items-center justify-center">
-                  <X size={16} />
-                </button>
-              )}
-            </label>
-            <div className="mt-3 flex flex-wrap gap-2">
-              {["all", ...TOPICS].map((tp) => (
+            <h1 className="mt-6 font-display text-[30px] font-bold">{lang === "ml" ? "ഗുരുജി" : "Guruji"}</h1>
+            <div className="gold-rule mt-2 w-16 !opacity-80" aria-hidden />
+            <p className="mt-2 text-sm text-[var(--dim)]">{t(lang, "featuredSub")} · {t(lang, "demoProfile")}</p>
+            {featured
+              ? <FeaturedAstrologer astro={featured} favorite={favorites.has(featured.id)} {...cardProps} />
+              : <p className="py-14 text-center text-[var(--dim)]">{t(lang, "loading")}</p>}
+            <div className="mt-4 flex flex-wrap gap-2">
+              {TOPICS.map((tp) => (
                 <button
-                  key={tp} type="button" aria-pressed={topic === tp} onClick={() => setTopic(tp)}
-                  className={`flex h-9 shrink-0 items-center rounded-full px-4 text-sm font-semibold ${topic === tp ? "bg-[var(--accent)] text-white" : "border border-[var(--border)] bg-[var(--surface)]"}`}
+                  key={tp} type="button"
+                  onClick={() => featured && startSession(featured, "chat")}
+                  aria-label={`${t(lang, "chatWithGuruji")} · ${topicLabel(lang, tp)}`}
+                  className="flex h-9 shrink-0 items-center rounded-full border border-[var(--border)] bg-[var(--surface)] px-4 text-sm font-semibold"
                 >
-                  {tp === "all" ? t(lang, "all") : topicLabel(lang, tp)}
+                  {topicLabel(lang, tp)}
                 </button>
               ))}
             </div>
-            <div className="mt-2 flex flex-wrap gap-2" aria-label={t(lang, "language")}>
-              <button
-                type="button" aria-pressed={langFilter === "all"} onClick={() => setLangFilter("all")}
-                className={`flex shrink-0 items-center gap-1 rounded-full px-3 py-1.5 text-sm font-semibold ${langFilter === "all" ? "bg-gradient-to-b from-[#e8c877] to-[#c9a227] text-[#1a1206]" : "border border-[var(--border)] bg-[var(--surface)]"}`}
-              >
-                <Globe size={14} /> {t(lang, "all")}
-              </button>
-              {LANGUAGES.map((l) => (
-                <button
-                  key={l.code} type="button" aria-pressed={langFilter === l.code} onClick={() => setLangFilter(l.code)}
-                  aria-label={`${t(lang, "language")}: ${l.english}`}
-                  className={`shrink-0 rounded-full px-3 py-1.5 text-sm font-semibold ${langFilter === l.code ? "bg-gradient-to-b from-[#e8c877] to-[#c9a227] text-[#1a1206]" : "border border-[var(--border)] bg-[var(--surface)]"}`}
-                >
-                  {l.native}
-                </button>
-              ))}
+            <div className="card mt-4 p-5">
+              <h2 className="font-display font-extrabold">🌴 {t(lang, "keralaJyotisham")}</h2>
+              <p className="mt-2 text-sm leading-relaxed text-[var(--dim)]">
+                {lang === "ml"
+                  ? "പാലക്കാട്ട് നിന്നുള്ള ഗുരുജി മലയാളത്തിൽ മാത്രം സംസാരിക്കും — ചാറ്റിലും ശബ്ദത്തിലും. മംഗ്ലീഷിൽ എഴുതിയാൽ മംഗ്ലീഷിൽ മറുപടി; ഇംഗ്ലീഷിലോ ഹിന്ദിയിലോ ചോദിച്ചാലും മറുപടി മലയാളത്തിൽ തന്നെ. കുറച്ച് കളിയാക്കും, പക്ഷേ ജാതകക്കണക്ക് കൃത്യമായിരിക്കും."
+                  : "Guruji from Palakkad speaks only Malayalam — in chat and voice. Write Manglish and he replies in Manglish; ask in English or Hindi and he still answers in Malayalam. Witty and a little sarcastic, always precise."}
+              </p>
             </div>
-            <div className="mt-3 flex flex-wrap items-center gap-2">
-              <button
-                type="button" aria-pressed={onlineOnly} onClick={() => setOnlineOnly(!onlineOnly)}
-                className={`rounded-full px-3 py-1.5 text-sm font-semibold ${onlineOnly ? "bg-[var(--ink)] text-[var(--gold-soft)]" : "border border-[var(--border)] bg-[var(--surface)]"}`}
-              >
-                ● {t(lang, "onlineOnly")}
-              </button>
-              <button
-                type="button" aria-pressed={myLangOnly} onClick={() => setMyLangOnly(!myLangOnly)}
-                className={`rounded-full px-3 py-1.5 text-sm font-semibold ${myLangOnly ? "bg-[var(--accent)] text-white" : "border border-[var(--border)] bg-[var(--surface)]"}`}
-              >
-                {t(lang, "myLanguage")} ({langNative(lang)})
-              </button>
-              <label className="ml-auto flex items-center gap-1.5 text-sm text-[var(--dim)]">
-                {t(lang, "sortBy")}
-                <select
-                  aria-label={t(lang, "sortBy")} value={sort} onChange={(e) => setSort(e.target.value)}
-                  className="rounded-full border border-[var(--border)] bg-[var(--surface)] px-2 py-1.5 text-sm font-semibold text-[var(--text)]"
-                >
-                  <option value="popular">{t(lang, "sortPopular")}</option>
-                  <option value="priceLow">{t(lang, "sortPriceLow")}</option>
-                  <option value="priceHigh">{t(lang, "sortPriceHigh")}</option>
-                  <option value="rating">{t(lang, "sortRating")}</option>
-                  <option value="exp">{t(lang, "sortExp")}</option>
-                </select>
-              </label>
-            </div>
-            {filtered.length === 0 ? (
-              <div className="py-14 text-center">
-                <p className="text-[var(--dim)]">{t(lang, "noResults")}</p>
-                <button
-                  type="button"
-                  onClick={() => { setSearch(""); setTopic("all"); setLangFilter("all"); setOnlineOnly(false); setMyLangOnly(false); }}
-                  className="mt-3 h-11 rounded-xl bg-[var(--accent)] px-5 font-bold text-white"
-                >
-                  {t(lang, "clearFilters")}
-                </button>
-              </div>
-            ) : (
-              <div className="mt-4 grid gap-3 md:grid-cols-2">
-                {filtered.map((a, i) => (
-                  <AstrologerCard key={a.id} astro={a} index={i} favorite={favorites.has(a.id)} {...cardProps} />
-                ))}
-              </div>
-            )}
           </>
         )}
 
@@ -1380,7 +1351,7 @@ function AstrologerSheet({ astro, lang, favorite, freeAvailable, subscription, o
         {freeAvailable && <p className="mt-3 rounded-xl bg-[var(--gold-tint)] px-3 py-2 text-sm font-semibold text-[var(--gold-deep)] ring-1 ring-[var(--gold)]/35">🎉 {t(lang, "firstFreeApplied")}</p>}
         {astro.id === "a1" && subscription?.planId !== "rajayoga" && (
           <p className="mt-3 flex items-center gap-1.5 rounded-xl bg-[var(--gold-tint)] px-3 py-2 text-sm font-semibold text-[var(--gold-deep)] ring-1 ring-[var(--gold)]/35">
-            <Crown size={15} /> {t(lang, "priorityVaishnav")} · Mitra Rajayoga
+            <Crown size={15} /> {t(lang, "priorityGuruji")} · Mitra Rajayoga
           </p>
         )}
         <h3 className="mt-5 font-display font-bold">{t(lang, "reviews")}</h3>
@@ -1454,9 +1425,27 @@ function ChatView({ session, lang, greeting, onEnd, showToast }: {
   /* Typing rhythm must never outlive the chat view (0.9.7 black-screen
      regression guard): cancel pending bubbles on unmount/end. */
   const aliveRef = useRef(true);
+  const [voiceOn, setVoiceOn] = useState(true);
+  const [speaking, setSpeaking] = useState(false);
+  const [listening, setListening] = useState(false);
+  const recRef = useRef<RecognitionHandle | null>(null);
+  const voiceOnRef = useRef(true);
+  voiceOnRef.current = voiceOn;
+  const speak = (text: string) => {
+    if (!voiceOnRef.current) return;
+    speakMalayalam(text, {
+      onStart: () => aliveRef.current && setSpeaking(true),
+      onEnd: () => aliveRef.current && setSpeaking(false),
+    });
+  };
   useEffect(() => {
     aliveRef.current = true;
-    return () => { aliveRef.current = false; };
+    if (greeting) {
+      const id = window.setTimeout(() => speak(greeting), 350);
+      return () => { aliveRef.current = false; window.clearTimeout(id); stopSpeaking(); recRef.current?.stop(); };
+    }
+    return () => { aliveRef.current = false; stopSpeaking(); recRef.current?.stop(); };
+    // eslint-disable-next-line react-hooks/exhaustive-deps
   }, []);
   useEffect(() => { scrollRef.current?.scrollTo({ top: scrollRef.current.scrollHeight, behavior: "smooth" }); }, [messages, astroTyping]);
   const sendMut = useMutation({
@@ -1477,6 +1466,7 @@ function ChatView({ session, lang, greeting, onEnd, showToast }: {
         if (!aliveRef.current) return;
         setAstroTyping(false);
         setMessages((m) => [...m, { role: "astro", text: bubble }]);
+        speak(bubble);
         await new Promise((r) => setTimeout(r, 220 + (bubble.length % 5) * 50));
       }
       if (aliveRef.current) setAstroTyping(false);
@@ -1499,7 +1489,9 @@ function ChatView({ session, lang, greeting, onEnd, showToast }: {
         <div className="mx-auto flex max-w-3xl items-center gap-3 px-3 pt-safe pb-3">
           <Avatar astro={session.astro} size={44} />
           <div className="min-w-0 flex-1 leading-tight">
-            <p className="truncate font-display font-bold">{session.astro.name}</p>
+            <p className="truncate font-display font-bold">{lang === "ml" ? "ഗുരുജി" : session.astro.name}
+              {speaking && <span className="ml-2 text-xs font-semibold text-[#e8c877]">🔊 {t(lang, "speaking")}</span>}
+            </p>
             <p className="text-xs text-[#cbbfe8]">
               {session.isFree ? t(lang, "freeSession")
                 : session.planName && session.planMinutesRemaining > 0 ? `${t(lang, "coveredBy")} ${session.planName}`
@@ -1509,7 +1501,12 @@ function ChatView({ session, lang, greeting, onEnd, showToast }: {
               {" · "}{Math.ceil(burn.remaining / 60)} {t(lang, "minutesLeft")}
             </p>
           </div>
-          <button type="button" onClick={onEnd} aria-label={t(lang, "endChat")}
+          <button type="button" aria-label={t(lang, "voiceReply")} aria-pressed={voiceOn}
+            onClick={() => { if (voiceOn) stopSpeaking(); setVoiceOn(!voiceOn); }}
+            className={`flex h-10 w-10 shrink-0 items-center justify-center rounded-full ${voiceOn ? "bg-[#c9a227] text-[#1a1206]" : "bg-white/15 text-white"}`}>
+            {voiceOn ? <Volume2 size={18} /> : <VolumeX size={18} />}
+          </button>
+          <button type="button" onClick={() => { stopSpeaking(); recRef.current?.stop(); onEnd(); }} aria-label={t(lang, "endChat")}
             className="rounded-full bg-red-600 px-4 py-2 font-display text-sm font-bold text-white">
             {t(lang, "endChat")}
           </button>
@@ -1563,10 +1560,30 @@ function ChatView({ session, lang, greeting, onEnd, showToast }: {
           <form className="flex items-center gap-2" onSubmit={(e) => { e.preventDefault(); send(input); }}>
             <input
               {...FIELDS.sendMessage.text}
-              aria-label={t(lang, "typeMessage")} placeholder={t(lang, "typeMessage")}
+              aria-label={t(lang, "typeMessage")} placeholder={listening ? t(lang, "listening") : t(lang, "typeMessage")}
               value={input} onChange={(e) => setInput(e.target.value)}
               className="w-full rounded-full border border-[var(--border)] bg-[var(--bg)] px-4 py-2.5 text-base outline-none"
             />
+            {recognitionSupported() && (
+              <button type="button" aria-label={t(lang, "voiceInput")} aria-pressed={listening}
+                onClick={() => {
+                  if (listening) { recRef.current?.stop(); setListening(false); return; }
+                  stopSpeaking();
+                  const handle = listenMalayalam({
+                    onResult: (transcript, isFinal) => {
+                      setInput(transcript);
+                      if (isFinal) { setListening(false); send(transcript); }
+                    },
+                    onEnd: () => setListening(false),
+                    onError: () => { setListening(false); showToast(t(lang, "errorRetry")); },
+                  });
+                  if (handle) { recRef.current = handle; setListening(true); }
+                  else showToast(t(lang, "errorRetry"));
+                }}
+                className={`flex h-11 w-11 shrink-0 items-center justify-center rounded-full ${listening ? "animate-pulse bg-red-600 text-white" : "border border-[var(--gold)] text-[var(--gold-deep)]"}`}>
+                <Mic size={19} />
+              </button>
+            )}
             <button type="submit" disabled={!input.trim() || sendMut.isPending} aria-label={t(lang, "send")}
               className="btn-gold flex h-11 w-11 shrink-0 items-center justify-center rounded-full shadow-[0_8px_20px_rgba(201,162,39,.45)] disabled:opacity-40">
               <Send size={19} />
@@ -1582,9 +1599,68 @@ function CallView({ session, lang, onEnd }: { session: SessionState; lang: LangC
   const elapsed = useElapsed(session.startedAt);
   const burn = useBurn(session, elapsed, onEnd);
   const [muted, setMuted] = useState(false);
-  const [speaker, setSpeaker] = useState(false);
+  const [speaker, setSpeaker] = useState(true);
+  const [speaking, setSpeaking] = useState(false);
+  const [listening, setListening] = useState(false);
+  const [thinking, setThinking] = useState(false);
+  const [lines, setLines] = useState<Array<{ role: string; text: string }>>([]);
+  const [typed, setTyped] = useState("");
+  const recRef = useRef<RecognitionHandle | null>(null);
+  const aliveRef = useRef(true);
+  const speakerRef = useRef(true);
+  speakerRef.current = speaker;
+  const greetingText = t(lang, "callGreeting").replace("{name}", session.astro.name);
+  const speak = (text: string) => {
+    if (!speakerRef.current) return;
+    speakMalayalam(text, {
+      onStart: () => aliveRef.current && setSpeaking(true),
+      onEnd: () => aliveRef.current && setSpeaking(false),
+    });
+  };
+  useEffect(() => {
+    aliveRef.current = true;
+    setLines([{ role: "astro", text: greetingText }]);
+    const id = window.setTimeout(() => speak(greetingText), 400);
+    return () => { aliveRef.current = false; window.clearTimeout(id); stopSpeaking(); recRef.current?.stop(); };
+    // eslint-disable-next-line react-hooks/exhaustive-deps
+  }, []);
+  const askMut = useMutation({
+    mutationFn: (text: string) => api.sendMessage({ sessionId: session.id, text, language: lang }),
+    onSuccess: (res) => {
+      setThinking(false);
+      if (!aliveRef.current) return;
+      const reply = res.ok && res.reply.trim() ? res.reply : t(lang, "chatRetryBubble");
+      setLines((l) => [...l, { role: "astro", text: reply }]);
+      speak(reply);
+    },
+    onError: () => {
+      setThinking(false);
+      if (aliveRef.current) setLines((l) => [...l, { role: "astro", text: t(lang, "chatRetryBubble") }]);
+    },
+  });
+  const ask = (text: string) => {
+    const value = text.trim();
+    if (!value || askMut.isPending) return;
+    stopSpeaking();
+    setLines((l) => [...l, { role: "user", text: value }]);
+    setTyped("");
+    setThinking(true);
+    askMut.mutate(value);
+  };
+  const toggleMic = () => {
+    if (listening) { recRef.current?.stop(); setListening(false); return; }
+    if (muted) setMuted(false);
+    stopSpeaking();
+    const handle = listenMalayalam({
+      onResult: (transcript, isFinal) => { if (isFinal) { setListening(false); ask(transcript); } },
+      onEnd: () => setListening(false),
+      onError: () => setListening(false),
+    });
+    if (handle) { recRef.current = handle; setListening(true); }
+  };
+  const endCall = () => { stopSpeaking(); recRef.current?.stop(); onEnd(); };
   return (
-    <div className="lux-panel fixed inset-0 z-50 flex flex-col items-center overflow-hidden px-6 pt-safe pb-safe text-white"
+    <div className="lux-panel fixed inset-0 z-50 flex flex-col items-center overflow-y-auto px-6 pt-safe pb-safe text-white"
       role="dialog" aria-modal="true" aria-label={`${t(lang, "call")} ${session.astro.name}`}>
       <Starfield />
       <ZodiacRing size={420} className="absolute top-16 left-1/2 -translate-x-1/2 opacity-35" />
@@ -1599,23 +1675,30 @@ function CallView({ session, lang, onEnd }: { session: SessionState; lang: LangC
           <EyeOff size={13} /> {t(lang, "youAreAnonymous")} {session.displayName} · {t(lang, "astroCantSee")}
         </p>
       )}
-      <div className="relative mt-10">
-        <span className="pulse-ring absolute inset-0 rounded-full bg-[#c9a227]/40" aria-hidden />
+      <div className="relative mt-8">
+        <span className={`absolute inset-0 rounded-full bg-[#c9a227]/40 ${speaking ? "animate-ping" : "pulse-ring"}`} aria-hidden />
         <span className="orbit absolute -inset-4 rounded-full border border-dashed border-[#c9a227]/50" aria-hidden>
           <span className="absolute top-0 left-1/2 h-2.5 w-2.5 -translate-x-1/2 -translate-y-1/2 rounded-full bg-[#e8c877] shadow-[0_0_12px_rgba(232,200,119,.95)]" />
         </span>
-        <span className="orbit-rev absolute -inset-9 rounded-full border border-[#c9a227]/25" aria-hidden>
-          <span className="absolute bottom-0 left-1/2 h-2 w-2 -translate-x-1/2 translate-y-1/2 rounded-full bg-[#cbbfe8] shadow-[0_0_10px_rgba(203,191,232,.9)]" />
-        </span>
         <Avatar astro={session.astro} size={132} />
       </div>
-      <h2 className="gold-text relative mt-8 text-center font-display text-[28px] font-extrabold">{session.astro.name}</h2>
-      <p className="mt-1 text-[#cbbfe8]">{session.astro.expertise.join(", ")} · {session.astro.languages.map(langNative).join(", ")}</p>
-      <p className="mt-3 max-w-sm text-center text-[15px] leading-relaxed text-[#e8ddff]">
-        {t(lang, "callGreeting").replace("{name}", session.astro.name)}
+      <h2 className="gold-text relative mt-6 text-center font-display text-[28px] font-extrabold">{lang === "ml" ? "ഗുരുജി" : session.astro.name}</h2>
+      <p className="mt-1 text-[#cbbfe8]">{session.astro.expertise.join(", ")} · {session.astro.city} · {t(lang, "gurujiOnlyMl")}</p>
+      <p className="mt-2 flex h-6 items-center gap-2 text-sm font-semibold text-[#e8c877]" role="status" aria-label={speaking ? t(lang, "speaking") : listening ? t(lang, "listening") : t(lang, "callInProgress")}>
+        {speaking ? <>🔊 {t(lang, "speaking")}</>
+          : listening ? <>🎙 {t(lang, "listening")}</>
+          : thinking ? <>{t(lang, "astrologerTyping")}</>
+          : <>{t(lang, "tapToSpeak")}</>}
       </p>
-      <p className="mt-4 font-display text-3xl font-bold tabular-nums" aria-label={mmss(elapsed)}>{mmss(elapsed)}</p>
-      <p className="mt-1 text-sm text-[#cbbfe8]">
+      <div className="relative mt-3 max-h-44 w-full max-w-md space-y-2 overflow-y-auto rounded-3xl bg-black/25 p-3 ring-1 ring-white/15">
+        {lines.map((l, i) => (
+          <p key={i} className={`text-sm leading-relaxed ${l.role === "user" ? "text-right text-[#cbbfe8]" : "text-[#f3e5c0]"}`}>
+            <b>{l.role === "user" ? (lang === "ml" ? "നിങ്ങൾ" : "You") : (lang === "ml" ? "ഗുരുജി" : "Guruji")}:</b> {l.text}
+          </p>
+        ))}
+      </div>
+      <p className="mt-3 font-display text-3xl font-bold tabular-nums" aria-label={mmss(elapsed)}>{mmss(elapsed)}</p>
+      <p className="mt-1 text-center text-sm text-[#cbbfe8]">
         {session.isFree ? t(lang, "firstFreeApplied")
           : session.planName && session.planMinutesRemaining > 0 ? `${t(lang, "coveredBy")} ${session.planName}`
           : `${t(lang, "extraMinutes")} ₹${session.astro.price}${t(lang, "perMin")} ${t(lang, "inclGst")}`}
@@ -1630,19 +1713,38 @@ function CallView({ session, lang, onEnd }: { session: SessionState; lang: LangC
       )}
       <p className="mt-3 max-w-sm text-center text-xs leading-relaxed text-indigo-300">
         <Lock size={11} className="mr-1 inline" />{t(lang, "recordingNote")}
+        {!ttsSupported() && <> {lang === "ml" ? "ഈ ഉപകരണത്തിൽ ശബ്ദം ലഭ്യമല്ല — മറുപടികൾ എഴുത്തായി കാണാം." : "Voice is unavailable on this device — replies appear as text."}</>}
       </p>
-      <div className="mt-auto flex items-center gap-5 pb-10">
-        <button type="button" onClick={() => setMuted(!muted)} aria-label={t(lang, "mute")} aria-pressed={muted}
+      <form className="relative mt-4 flex w-full max-w-md items-center gap-2"
+        onSubmit={(e) => { e.preventDefault(); ask(typed); }}>
+        <input aria-label={t(lang, "typeMessage")} placeholder={t(lang, "typeMessage")}
+          value={typed} onChange={(e) => setTyped(e.target.value)}
+          className="w-full rounded-full border border-white/25 bg-black/30 px-4 py-2.5 text-base text-white outline-none placeholder:text-[#a79cc9]" />
+        <button type="submit" disabled={!typed.trim() || askMut.isPending} aria-label={t(lang, "send")}
+          className="btn-gold flex h-11 w-11 shrink-0 items-center justify-center rounded-full disabled:opacity-40">
+          <Send size={18} />
+        </button>
+      </form>
+      <div className="mt-auto flex items-center gap-5 pt-6 pb-10">
+        <button type="button" onClick={() => { setMuted(!muted); if (!muted) { recRef.current?.stop(); setListening(false); } }}
+          aria-label={t(lang, "mute")} aria-pressed={muted}
           className={`flex h-14 w-14 items-center justify-center rounded-full ${muted ? "bg-gradient-to-b from-[#e8c877] to-[#c9a227] text-[#1a1206]" : "bg-white/15"}`}>
           {muted ? <MicOff size={24} /> : <Mic size={24} />}
         </button>
-        <button type="button" onClick={onEnd} aria-label={t(lang, "endCall")}
+        {recognitionSupported() && (
+          <button type="button" onClick={toggleMic} aria-label={t(lang, "voiceInput")} aria-pressed={listening}
+            className={`flex h-14 w-14 items-center justify-center rounded-full ${listening ? "animate-pulse bg-red-600 text-white" : "bg-[#c9a227] text-[#1a1206]"}`}>
+            <Mic size={24} />
+          </button>
+        )}
+        <button type="button" onClick={endCall} aria-label={t(lang, "endCall")}
           className="flex h-16 w-16 items-center justify-center rounded-full bg-red-600 shadow-xl">
           <PhoneOff size={28} />
         </button>
-        <button type="button" onClick={() => setSpeaker(!speaker)} aria-label={t(lang, "speaker")} aria-pressed={speaker}
+        <button type="button" onClick={() => { if (speaker) stopSpeaking(); setSpeaker(!speaker); }}
+          aria-label={t(lang, "speaker")} aria-pressed={speaker}
           className={`flex h-14 w-14 items-center justify-center rounded-full ${speaker ? "bg-gradient-to-b from-[#e8c877] to-[#c9a227] text-[#1a1206]" : "bg-white/15"}`}>
-          <Volume2 size={24} />
+          {speaker ? <Volume2 size={24} /> : <VolumeX size={24} />}
         </button>
       </div>
     </div>
@@ -1819,14 +1921,69 @@ function Field({ label, children }: { label: string; children: React.ReactNode }
   );
 }
 
-function KundliChart({ houses }: { houses: Array<{ house: number; sign: string; planets: string[] }> }) {
+const GRAHA_ML_SHORT: Record<string, string> = {
+  Surya: "സൂര്യൻ", Chandra: "ചന്ദ്രൻ", Mangal: "ചൊവ്വ", Budh: "ബുധൻ", Guru: "വ്യാഴം",
+  Shukra: "ശുക്രൻ", Shani: "ശനി", Rahu: "രാഹു", Ketu: "കേതു",
+};
+const planetMl = (p: string) => {
+  const m = /^([^ ]+) (\w+)(.*)$/.exec(p);
+  return m ? `${m[1]} ${GRAHA_ML_SHORT[m[2] ?? ""] ?? m[2]}${m[3] ?? ""}` : p;
+};
+
+/* South Indian (Kerala) chart — fixed rashi cells, Lagna marked.
+   Cell order (row-major): Meena Mesha Vrishabha Mithuna / Kumbha ·
+   Karka / Makara · Simha / Dhanu Vrishchika Tula Kanya. */
+function SouthKundliChart({ houses, lang }: {
+  houses: Array<{ house: number; sign: string; planets: string[] }>; lang: LangCode;
+}) {
+  const signOrder = [11, 0, 1, 2, 10, null, null, 3, 9, null, null, 4, 8, 7, 6, 5];
+  const signNames = ["Mesha","Vrishabha","Mithuna","Karka","Simha","Kanya","Tula","Vrishchika","Dhanu","Makara","Kumbha","Meena"];
+  const bySign = new Map(houses.map((h) => [h.sign, h]));
+  return (
+    <div className="mx-auto grid w-full max-w-sm grid-cols-4 overflow-hidden rounded-lg border-2 border-[var(--gold)] bg-[var(--surface2)]"
+      role="img" aria-label={t(lang, "southChart")}>
+      {signOrder.map((signIdx, i) => {
+        if (signIdx === null) {
+          return i === 5 ? (
+            <div key={i} className="col-span-2 row-span-2 flex flex-col items-center justify-center border border-[var(--gold)]/50 p-2 text-center">
+              <span className="text-2xl text-[var(--gold-deep)]" aria-hidden>☸</span>
+              <span className="font-display text-sm font-extrabold">{lang === "ml" ? "ജാതകചക്രം" : "Jathaka Chakram"}</span>
+              <span className="text-[11px] text-[var(--dim)]">{t(lang, "keralaJyotisham")}</span>
+            </div>
+          ) : null;
+        }
+        const sign = signNames[signIdx] ?? "Mesha";
+        const h = bySign.get(sign);
+        const isLagna = h?.house === 1;
+        return (
+          <div key={i} className={`min-h-20 border border-[var(--gold)]/50 p-1.5 ${isLagna ? "bg-[var(--gold-tint)]" : ""}`}>
+            <p className="text-[10px] font-bold text-[var(--dim)]">
+              {lang === "ml" ? RASHI_ML[signIdx] : sign}
+              {isLagna ? <span className="ml-1 rounded bg-[var(--gold)] px-1 text-[9px] font-extrabold text-[#1a1206]">{lang === "ml" ? "ലഗ്നം" : "Lagna"}</span> : null}
+              {h ? <span className="float-right">{h.house}</span> : null}
+            </p>
+            {(h?.planets ?? []).map((pl) => (
+              <p key={pl} className="text-[11px] leading-tight font-semibold">{lang === "ml" ? planetMl(pl) : pl}</p>
+            ))}
+          </div>
+        );
+      })}
+    </div>
+  );
+}
+
+function KundliChart({ houses, lang = "ml", style = "south" }: {
+  houses: Array<{ house: number; sign: string; planets: string[] }>;
+  lang?: LangCode; style?: "south" | "north";
+}) {
+  if (style === "south") return <SouthKundliChart houses={houses} lang={lang} />;
   // North-Indian diamond chart house centres in a 300x300 box.
   const pos: Array<[number, number]> = [
     [150, 78], [78, 38], [38, 78], [78, 150], [38, 222], [78, 262],
     [150, 222], [222, 262], [262, 222], [222, 150], [262, 78], [222, 38],
   ];
   return (
-    <svg viewBox="0 0 300 300" className="kundli-draw mx-auto w-full max-w-sm" role="img" aria-label="Janam Kundli chart">
+    <svg viewBox="0 0 300 300" className="kundli-draw mx-auto w-full max-w-sm" role="img" aria-label={t(lang, "northChart")}>
       <rect className="kd-line" x="4" y="4" width="292" height="292" fill="var(--surface2)" stroke="var(--gold)" strokeWidth="2.5" rx="6" />
       <path className="kd-line kd-line-2" d="M4 4 L296 296 M296 4 L4 296 M150 4 L296 150 L150 296 L4 150 Z" fill="none" stroke="var(--gold)" strokeWidth="1.6" />
       {houses.map((h, i) => {
@@ -1836,9 +1993,9 @@ function KundliChart({ houses }: { houses: Array<{ house: number; sign: string; 
             <text className="kd-planet" style={{ animationDelay: `${0.5 + i * 0.12}s` }} x={x} y={y - 12} textAnchor="middle" fontSize="10" fill="var(--dim)" fontWeight="700">
               {h.house} · {h.sign.slice(0, 4)}
             </text>
-            {h.planets.map((p, j) => (
-              <text key={p} className="kd-planet" style={{ animationDelay: `${0.9 + i * 0.12 + j * 0.08}s` }} x={x} y={y + 2 + j * 13} textAnchor="middle" fontSize="11.5" fill="var(--text)" fontWeight="600">
-                {p}
+            {h.planets.map((pl, j) => (
+              <text key={pl} className="kd-planet" style={{ animationDelay: `${0.9 + i * 0.12 + j * 0.08}s` }} x={x} y={y + 2 + j * 13} textAnchor="middle" fontSize="11.5" fill="var(--text)" fontWeight="600">
+                {pl}
               </text>
             ))}
           </g>
@@ -1863,6 +2020,8 @@ function MethodView({ lang }: { lang: LangCode }) {
     ["Rahu & Ketu", "Rahu is the mean lunar node; Ketu is exactly opposite (Rahu + 180°)."],
     ["Vimshottari dasha", "120-year cycle (Ketu 7, Venus 20, Sun 6, Moon 10, Mars 7, Rahu 18, Jupiter 16, Saturn 19, Mercury 17). Balance at birth from the Moon's fraction through its nakshatra; 365.25-day year. Mahadasha and Antardasha dates are shown."],
     ["Panchang", "Sunrise/sunset: upper limb of the Sun with standard refraction, for your place. Tithi = 12° steps of Moon–Sun elongation; nakshatra = 13°20′ of Moon's sidereal longitude; yoga = 13°20′ of Sun+Moon sidereal sum; karana = 6° half-tithi; vara runs sunrise to sunrise. End times are found by bisection to about a second. Rahu Kaal, Yamaganda and Gulika are the traditional eighths of daylight; Abhijit is the 8th of 15 daytime muhurtas."],
+    ["Kerala Jyotisham", "Malayalam rashi/nakshatra names, South Indian (Kerala) fixed-rashi chart by default, Kollavarsham solar calendar (month from the sidereal Sun's rashi; Chingam 1 opens the year, Medam 1 is Vishu), njattuvela (the nakshatra the Sun transits), Malayalam panchangam, thalakkuri chart summary, and Dasa Porutham marriage matching with papa samyam and chovva dosham. Devaprashnam/prashnam are explained honestly as belief traditions; AstroMitra does not perform them."],
+    ["Porutham rules", "Counts run from the girl's birth star to the boy's (her star = 1). Dinam: count mod 9 in 2/4/6/8/0. Mahendram at 4/7/10/13/16/19/22/25. Sthree Deergham beyond 13 (8–13 middling). Ganam, Yoni (enemy pairs fail), Rashi (6/8 and 2/12 avoided), Rashi Adhipathi (lord friendship), Vasyam, Rajju (same group = dosham, decisive) and Vedha pairs (incl. Mrigashira–Chitra–Dhanishta). Papa samyam: papagrahas in houses 1/2/4/7/8/12 from Lagna (Mars 1, Sun/Saturn/Rahu/Ketu 0.5); balanced when the boy's total is equal or greater. Chovva dosham: Mars in 1/2/4/7/8/12 from Lagna with classical cancellations. Traditions differ in details; every basis is shown."],
     ["Kundli matching", "Ashtakoota 36-guna from both Moons (Muhurta Chintamani ch. 6 tables): Varna 1, Vashya 2, Tara 3, Yoni 4, Graha Maitri 5, Gana 6, Bhakoot 7, Nadi 8 — with the basis of every koota, dosha flags and classical cancellations (parihara). Mangal dosha is checked from Lagna and from Moon."],
     ["Horoscope & chat", "Readings are derived from the actual current transits (gochara houses from your Moon sign), Sade Sati phase and your current dasha. The underlying placements are shown beside the interpretation, and astrologer replies must cite your computed chart — or ask for birth details instead of inventing."],
     ["Accuracy limits", "Planetary longitudes are typically within a fraction of an arcminute of Swiss Ephemeris; Lagna depends most on birth-time accuracy (4 minutes ≈ 1°). City coordinates are city-centre; use manual coordinates for a village birthplace. Different almanacs can differ by about a minute on tithi end times."],
@@ -1891,6 +2050,7 @@ function ServicesView({ lang, service, setService, state, showToast }: {
   lang: LangCode; service: Service; setService: (s: Service) => void; state: State; showToast: (m: string) => void;
 }) {
   const queryClient = useQueryClient();
+  useEffect(() => { document.documentElement.lang = "ml"; }, []);
   const tabs: Array<[Service, string, typeof ScrollText]> = [
     ["kundli", t(lang, "kundli"), ScrollText],
     ["matching", t(lang, "kundliMatching"), Heart],
@@ -1905,6 +2065,7 @@ function ServicesView({ lang, service, setService, state, showToast }: {
   const [kTob, setKTob] = useState(state.profile.tob || "06:30:00");
   const [kPlace, setKPlace] = useState<PlaceValue>(() => placeFromProfile(state));
   const [chartTab, setChartTab] = useState<"D1" | "D9">("D1");
+  const [chartStyle, setChartStyle] = useState<"south" | "north">("south");
   const kundliMut = useMutation({
     mutationFn: () => api.generateKundli({
       name: kName.trim(), dob: kDob, tob: kTob, pob: kPlace.label,
@@ -2004,9 +2165,9 @@ function ServicesView({ lang, service, setService, state, showToast }: {
             <div className="reveal mt-6">
               <div className="grid grid-cols-3 gap-2 text-center">
                 {([
-                  [`${t(lang, "lagna")} · ${formatDeg(k.lagnaDegree)}`, k.lagna],
-                  [`${t(lang, "rashi")} (☽)`, k.rashi],
-                  [`${t(lang, "nakshatra")} ${t(lang, "pada")} ${k.pada}`, k.nakshatra],
+                  [`${t(lang, "lagna")} · ${formatDeg(k.lagnaDegree)}`, lang === "ml" ? k.lagnaMl : k.lagna],
+                  [`${t(lang, "rashi")} (☽)`, lang === "ml" ? k.rashiMl : k.rashi],
+                  [`${t(lang, "nakshatra")} ${t(lang, "pada")} ${k.pada}`, lang === "ml" ? k.nakshatraMl : k.nakshatra],
                 ] as const).map(([label, value]) => (
                   <div key={label} className="rounded-2xl bg-[var(--surface2)] p-3">
                     <p className="font-display font-extrabold">{value}</p>
@@ -2027,7 +2188,27 @@ function ServicesView({ lang, service, setService, state, showToast }: {
                   </button>
                 ))}
               </div>
-              <div className="mt-3"><KundliChart key={chartTab} houses={chartTab === "D1" ? k.houses : k.housesD9} /></div>
+              <div className="mt-3 flex justify-center gap-2" role="tablist" aria-label={t(lang, "southChart")}>
+                {(["south", "north"] as const).map((st) => (
+                  <button key={st} type="button" role="tab" aria-selected={chartStyle === st} onClick={() => setChartStyle(st)}
+                    className={`rounded-full px-4 py-2 text-sm font-bold ${chartStyle === st ? "bg-[var(--accent)] text-white" : "border border-[var(--border)] bg-[var(--surface)]"}`}>
+                    {st === "south" ? t(lang, "southChart") : t(lang, "northChart")}
+                  </button>
+                ))}
+              </div>
+              <div className="mt-3"><KundliChart key={`${chartTab}-${chartStyle}`} lang={lang} style={chartStyle} houses={chartTab === "D1" ? k.houses : k.housesD9} /></div>
+
+              <div className="mt-5 rounded-3xl border border-[var(--gold)]/45 bg-[var(--gold-tint)] p-4">
+                <h3 className="font-display font-extrabold">🌴 {t(lang, "thalakkuri")}</h3>
+                <p className="mt-1 text-xs font-semibold text-[var(--dim)]">{k.kollavarshamBirth}</p>
+                <ul className="mt-2 space-y-1.5 text-sm leading-relaxed">
+                  {(lang === "ml" ? k.thalakkuri.linesMl : k.thalakkuri.linesEn).map((line) => (
+                    <li key={line}>• {line}</li>
+                  ))}
+                  <li>• {lang === "ml" ? k.thalakkuri.dashaBalanceMl : k.thalakkuri.dashaBalanceEn}</li>
+                  <li>• {lang === "ml" ? k.thalakkuri.currentDashaMl : k.thalakkuri.currentDashaEn}</li>
+                </ul>
+              </div>
 
               <h3 className="mt-6 font-display font-extrabold">{t(lang, "planetaryPositions")}</h3>
               <div className="mt-2 overflow-x-auto">
@@ -2167,7 +2348,10 @@ function ServicesView({ lang, service, setService, state, showToast }: {
         <section className="card mt-4 p-5">
           <h2 className="font-display text-lg font-extrabold">💞 {t(lang, "kundliMatching")}</h2>
           <p className="mt-1 text-sm text-[var(--dim)]">
-            Ashtakoota 36-guna from both calculated Moons. {t(lang, "exactBirthNote")}
+            {lang === "ml"
+              ? "കേരള ദശപ്പൊരുത്തം (10 പൊരുത്തം) + പാപസാമ്യം + ചൊവ്വാദോഷം, ഒപ്പം അഷ്ടകൂടം 36 ഗുണവും — രണ്ട് ജാതകങ്ങളും കൃത്യമായി കണക്കാക്കി."
+              : "Kerala Dasa Porutham (10 porutham) + papa samyam + chovva dosham, alongside Ashtakoota 36 guna — both charts calculated precisely."}
+            {" "}{t(lang, "exactBirthNote")}
           </p>
           <form className="mt-4 grid gap-4 sm:grid-cols-2" onSubmit={(e) => { e.preventDefault(); matchMut.mutate(); }}>
             <fieldset className="grid content-start gap-3">
@@ -2214,6 +2398,45 @@ function ServicesView({ lang, service, setService, state, showToast }: {
                 </div>
                 <p className="mt-1 text-xs text-[var(--dim)]">18 = usual minimum · 25+ = good</p>
               </div>
+              {/* Kerala Dasa Porutham */}
+              <div className="mt-6 rounded-3xl border border-[var(--gold)]/45 bg-[var(--gold-tint)] p-4">
+                <h3 className="text-center font-display text-lg font-extrabold">🌴 {t(lang, "porutham")}</h3>
+                <p className="pop-in mt-1 text-center font-display text-4xl font-extrabold text-[var(--gold-deep)]">
+                  {matchMut.data.porutham.score}<span className="text-lg text-[var(--dim)]">/10</span>
+                </p>
+                <p className="text-center text-xs text-[var(--dim)]">
+                  {lang === "ml" ? "7+ നല്ലത് · 5–6 ശരാശരി · രജ്ജുവും വേധവും നിർണ്ണായകം" : "7+ good · 5–6 average · Rajju & Vedha decisive"}
+                </p>
+                <ul className="mt-4 space-y-2.5">
+                  {matchMut.data.porutham.items.map((item) => (
+                    <li key={item.key} className="rounded-2xl bg-[var(--surface)] p-3 text-sm">
+                      <div className="flex flex-wrap items-center gap-2">
+                        <b>{lang === "ml" ? item.nameMl : item.nameEn}</b>
+                        {item.essential && <span className="rounded-full bg-[var(--ink)] px-2 py-0.5 text-[10px] font-extrabold tracking-wide text-[var(--gold-soft)] uppercase">{lang === "ml" ? "പ്രധാനം" : "Essential"}</span>}
+                        <span className={`ml-auto rounded-full px-2.5 py-0.5 text-xs font-extrabold ${
+                          item.status === "good" ? "bg-emerald-100 text-emerald-800 dark:bg-emerald-950 dark:text-emerald-200"
+                          : item.status === "medium" ? "bg-amber-100 text-amber-800 dark:bg-amber-950 dark:text-amber-200"
+                          : "bg-rose-100 text-rose-800 dark:bg-rose-950 dark:text-rose-200"}`}>
+                          {item.status === "good" ? `✓ ${t(lang, "poruthamGood")}` : item.status === "medium" ? `◐ ${t(lang, "poruthamMedium")}` : `✕ ${t(lang, "poruthamBad")}`}
+                        </span>
+                      </div>
+                      <p className="mt-1 text-xs leading-relaxed text-[var(--dim)]">{lang === "ml" ? item.basisMl : item.basisEn}</p>
+                    </li>
+                  ))}
+                </ul>
+                <p className="mt-3 text-sm leading-relaxed">{lang === "ml" ? matchMut.data.porutham.verdictMl : matchMut.data.porutham.verdictEn}</p>
+                <div className="mt-3 rounded-2xl bg-[var(--surface)] p-3.5 text-sm">
+                  <h4 className="font-display font-extrabold">{t(lang, "papaSamyam")} · {t(lang, "chovvaDosham")}</h4>
+                  <p className="mt-1 leading-relaxed">{lang === "ml" ? matchMut.data.papa.verdictMl : matchMut.data.papa.verdictEn}</p>
+                  <p className="mt-1.5 text-xs text-[var(--dim)]">
+                    {boyName}: {matchMut.data.papa.boyDetail.map((d) => `${lang === "ml" ? d.grahaMl : d.graha} (${d.house}, ${d.points})`).join(", ") || "—"}
+                    {" · "}{girlName}: {matchMut.data.papa.girlDetail.map((d) => `${lang === "ml" ? d.grahaMl : d.graha} (${d.house}, ${d.points})`).join(", ") || "—"}
+                  </p>
+                  <p className="mt-1.5">♂ {boyName}: {lang === "ml" ? matchMut.data.papa.boyChovvaMl : matchMut.data.papa.boyChovvaEn}</p>
+                  <p>♂ {girlName}: {lang === "ml" ? matchMut.data.papa.girlChovvaMl : matchMut.data.papa.girlChovvaEn}</p>
+                </div>
+              </div>
+              <h3 className="mt-6 text-center font-display font-extrabold">{t(lang, "ashtakoota")}</h3>
               <ul className="mt-5 space-y-3">
                 {matchMut.data.kootas.map((koota, i) => (
                   <li key={koota.name} style={{ animationDelay: `${i * 80}ms` }} className="rise text-sm">
@@ -2266,6 +2489,16 @@ function ServicesView({ lang, service, setService, state, showToast }: {
               className="mt-2 text-sm font-semibold text-[var(--gold-deep)]">
               {t(lang, "calculationMethod")} →
             </button>
+          </div>
+          <div className="mt-3 grid gap-3 lg:grid-cols-2">
+            <div className="card p-5">
+              <h2 className="font-display font-extrabold">🪔 {lang === "ml" ? DEVAPRASHNAM_INFO.titleMl : DEVAPRASHNAM_INFO.titleEn}</h2>
+              <p className="mt-2 text-sm leading-relaxed text-[var(--dim)]">{lang === "ml" ? DEVAPRASHNAM_INFO.bodyMl : DEVAPRASHNAM_INFO.bodyEn}</p>
+            </div>
+            <div className="card p-5">
+              <h2 className="font-display font-extrabold">🌴 {lang === "ml" ? KERALA_REMEDIES.titleMl : KERALA_REMEDIES.titleEn}</h2>
+              <p className="mt-2 text-sm leading-relaxed text-[var(--dim)]">{lang === "ml" ? KERALA_REMEDIES.bodyMl : KERALA_REMEDIES.bodyEn}</p>
+            </div>
           </div>
         </section>
       )}
@@ -2428,6 +2661,7 @@ function CartDrawer({ lang, cart, setCart, wallet, subscription, onClose, onRech
   wallet: number; subscription: Subscription | null; onClose: () => void; onRecharge: () => void; showToast: (m: string) => void;
 }) {
   const queryClient = useQueryClient();
+  useEffect(() => { document.documentElement.lang = "ml"; }, []);
   const items = PRODUCTS.filter((p) => (cart[p.id] ?? 0) > 0);
   const subtotal = items.reduce((a, p) => a + p.price * (cart[p.id] ?? 0), 0);
   const discountPct = subscription?.storeDiscountPct ?? 0;
@@ -2511,6 +2745,7 @@ function WalletView({ lang, state, subscription, showToast, onPlans }: {
   showToast: (m: string) => void; onPlans: () => void;
 }) {
   const queryClient = useQueryClient();
+  useEffect(() => { document.documentElement.lang = "ml"; }, []);
   const packs = [
     { amount: 99, bonus: 10 }, { amount: 199, bonus: 30 }, { amount: 499, bonus: 100 },
     { amount: 999, bonus: 250 }, { amount: 1999, bonus: 600 },
@@ -2593,6 +2828,7 @@ function MeView({ lang, state, astrologers, favorites, showToast, onChat, onCall
   token: string | null; account: Account | null; onLogin: () => void; onSignedOut: () => void;
 }) {
   const queryClient = useQueryClient();
+  useEffect(() => { document.documentElement.lang = "ml"; }, []);
   const [name, setName] = useState(state.profile.name);
   const [dob, setDob] = useState(state.profile.dob);
   const [tob, setTob] = useState(state.profile.tob);
@@ -2868,6 +3104,7 @@ function PrivacyView({ lang, state, astrologers, showToast, onWallet, onDeleted,
   token: string | null;
 }) {
   const queryClient = useQueryClient();
+  useEffect(() => { document.documentElement.lang = "ml"; }, []);
   const [anonymous, setAnonymous] = useState(state.profile.anonymous);
   const [displayName, setDisplayName] = useState(state.profile.displayName);
   const [confirmDelete, setConfirmDelete] = useState(false);

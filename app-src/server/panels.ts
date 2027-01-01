@@ -69,7 +69,9 @@ export async function effectiveAstrologers(ctx: Ctx): Promise<Astrologer[]> {
       topics: o.topics ? csv(o.topics) : a.topics,
     };
   };
-  return [...ASTROLOGERS.map(apply), ...apps.map((a) => apply(approvedToAstrologer(a)))];
+  // Kerala edition: Guruji (a1) is the only customer-facing astrologer.
+  void apps;
+  return ASTROLOGERS.filter((a) => a.id === "a1").map(apply);
 }
 
 async function seedPanelDemo(ctx: Ctx) {
@@ -78,27 +80,27 @@ async function seedPanelDemo(ctx: Ctx) {
   const h = 3600_000;
   await db.batch([
     db.insert(schema.panelRequests).values([
-      { astrologerId: "a2", kind: "chat", displayName: "StarSeeker", topic: "Marriage", language: "ml", sharedDetail: "Shared in session: DOB 14 Mar 1996, Kochi", createdAt: new Date(now - 2 * 60_000) },
-      { astrologerId: "a2", kind: "call", displayName: "Guest-4821", topic: "Love", language: "en", sharedDetail: "Shared in session: partner's rashi is Simha", createdAt: new Date(now - 5 * 60_000) },
-      { astrologerId: "a2", kind: "chat", displayName: "MoonChild", topic: "Health", language: "ta", sharedDetail: "", createdAt: new Date(now - 9 * 60_000) },
+      { astrologerId: "a1", kind: "chat", displayName: "StarSeeker", topic: "Marriage", language: "ml", sharedDetail: "Shared in session: DOB 14 Mar 1996, Kochi", createdAt: new Date(now - 2 * 60_000) },
+      { astrologerId: "a1", kind: "call", displayName: "Guest-4821", topic: "Love", language: "en", sharedDetail: "Shared in session: partner's rashi is Simha", createdAt: new Date(now - 5 * 60_000) },
+      { astrologerId: "a1", kind: "chat", displayName: "MoonChild", topic: "Health", language: "ta", sharedDetail: "", createdAt: new Date(now - 9 * 60_000) },
       { astrologerId: "a1", kind: "chat", displayName: "KashiYatri", topic: "Career", language: "hi", sharedDetail: "Shared in session: DOB 2 Nov 1991, Lucknow", createdAt: new Date(now - 4 * 60_000) },
-      { astrologerId: "a6", kind: "call", displayName: "Guest-9910", topic: "Love", language: "pa", sharedDetail: "", createdAt: new Date(now - 7 * 60_000) },
+      { astrologerId: "a1", kind: "call", displayName: "Guest-9910", topic: "Love", language: "pa", sharedDetail: "", createdAt: new Date(now - 7 * 60_000) },
     ]),
     db.insert(schema.panelSessions).values([
-      { astrologerId: "a2", displayName: "StarSeeker", kind: "chat", minutes: 14, gross: 574, rating: 5, review: "Explained my dasha so clearly in Malayalam. Very calm, no fear tactics.", createdAt: new Date(now - 2 * h) },
-      { astrologerId: "a2", displayName: "Guest-2214", kind: "call", minutes: 9, gross: 369, rating: 5, review: "Marriage timing guidance matched our family plans.", createdAt: new Date(now - 4 * h) },
-      { astrologerId: "a2", displayName: "LotusPath", kind: "chat", minutes: 21, gross: 861, rating: 4, review: "Detailed reading, simple remedies. Will consult again.", createdAt: new Date(now - 6 * h) },
-      { astrologerId: "a2", displayName: "Guest-7302", kind: "chat", minutes: 11, gross: 451, rating: 5, review: "Patient and precise about my job change.", createdAt: new Date(now - 26 * h) },
-      { astrologerId: "a2", displayName: "RiverStone", kind: "call", minutes: 16, gross: 656, rating: 5, review: "Felt heard. Practical upay, nothing expensive pushed.", createdAt: new Date(now - 30 * h) },
+      { astrologerId: "a1", displayName: "StarSeeker", kind: "chat", minutes: 14, gross: 574, rating: 5, review: "Explained my dasha so clearly in Malayalam. Very calm, no fear tactics.", createdAt: new Date(now - 2 * h) },
+      { astrologerId: "a1", displayName: "Guest-2214", kind: "call", minutes: 9, gross: 369, rating: 5, review: "Marriage timing guidance matched our family plans.", createdAt: new Date(now - 4 * h) },
+      { astrologerId: "a1", displayName: "LotusPath", kind: "chat", minutes: 21, gross: 861, rating: 4, review: "Detailed reading, simple remedies. Will consult again.", createdAt: new Date(now - 6 * h) },
+      { astrologerId: "a1", displayName: "Guest-7302", kind: "chat", minutes: 11, gross: 451, rating: 5, review: "Patient and precise about my job change.", createdAt: new Date(now - 26 * h) },
+      { astrologerId: "a1", displayName: "RiverStone", kind: "call", minutes: 16, gross: 656, rating: 5, review: "Felt heard. Practical upay, nothing expensive pushed.", createdAt: new Date(now - 30 * h) },
       { astrologerId: "a1", displayName: "Guest-1044", kind: "chat", minutes: 12, gross: 384, rating: 5, review: "Career dasha explained step by step.", createdAt: new Date(now - 3 * h) },
     ]),
     db.insert(schema.payouts).values([
-      { astrologerId: "a2", amount: 12480, periodLabel: "This week · pending settlement", status: "pending", createdAt: new Date(now - 24 * h) },
-      { astrologerId: "a2", amount: 18920, periodLabel: "Last week", status: "paid", createdAt: new Date(now - 8 * 24 * h), paidAt: new Date(now - 7 * 24 * h) },
-      { astrologerId: "a2", amount: 16240, periodLabel: "Two weeks ago", status: "paid", createdAt: new Date(now - 15 * 24 * h), paidAt: new Date(now - 14 * 24 * h) },
+      { astrologerId: "a1", amount: 12480, periodLabel: "This week · pending settlement", status: "pending", createdAt: new Date(now - 24 * h) },
+      { astrologerId: "a1", amount: 18920, periodLabel: "Last week", status: "paid", createdAt: new Date(now - 8 * 24 * h), paidAt: new Date(now - 7 * 24 * h) },
+      { astrologerId: "a1", amount: 16240, periodLabel: "Two weeks ago", status: "paid", createdAt: new Date(now - 15 * 24 * h), paidAt: new Date(now - 14 * 24 * h) },
       { astrologerId: "a1", amount: 9840, periodLabel: "This week · pending settlement", status: "pending", createdAt: new Date(now - 24 * h) },
-      { astrologerId: "a8", amount: 21360, periodLabel: "This week · pending settlement", status: "pending", createdAt: new Date(now - 24 * h) },
-      { astrologerId: "a4", amount: 11220, periodLabel: "Last week", status: "paid", createdAt: new Date(now - 8 * 24 * h), paidAt: new Date(now - 7 * 24 * h) },
+      { astrologerId: "a1", amount: 21360, periodLabel: "This week · pending settlement", status: "pending", createdAt: new Date(now - 24 * h) },
+      { astrologerId: "a1", amount: 11220, periodLabel: "Last week", status: "paid", createdAt: new Date(now - 8 * 24 * h), paidAt: new Date(now - 7 * 24 * h) },
     ]),
     db.insert(schema.applications).values([
       { name: "Jyotishi Anitha Varma", city: "Palakkad", expertise: "Vedic,Prashna", topics: "Marriage,Career,Health", languages: "ml,en,ta", exp: 12, price: 34, checklist: JSON.stringify({ idProof: true, credentials: true, interview: true, bank: false, privacyTraining: true }), createdAt: new Date(now - 20 * h) },
@@ -107,9 +109,9 @@ async function seedPanelDemo(ctx: Ctx) {
       { name: "Acharya Subrata Banerjee", city: "Howrah", expertise: "Vedic,KP Astrology", topics: "Education,Career,Finance", languages: "bn,en,hi", exp: 17, price: 38, checklist: JSON.stringify({ idProof: true, credentials: true, interview: true, bank: true, privacyTraining: true }), createdAt: new Date(now - 3 * h) },
     ]),
     db.insert(schema.disputes).values([
-      { displayName: "Guest-4821", astrologerId: "a3", amount: 243, reason: "Chat disconnected twice but plan minutes kept counting.", createdAt: new Date(now - 5 * h) },
-      { displayName: "StarSeeker", astrologerId: "a14", amount: 156, reason: "Astrologer pushed an expensive remedy after saying it was free advice.", createdAt: new Date(now - 28 * h) },
-      { displayName: "MoonChild", astrologerId: "a11", amount: 110, reason: "Call audio was unclear; wants plan minutes restored.", createdAt: new Date(now - 50 * h) },
+      { displayName: "Guest-4821", astrologerId: "a1", amount: 243, reason: "Chat disconnected twice but plan minutes kept counting.", createdAt: new Date(now - 5 * h) },
+      { displayName: "StarSeeker", astrologerId: "a1", amount: 156, reason: "Astrologer pushed an expensive remedy after saying it was free advice.", createdAt: new Date(now - 28 * h) },
+      { displayName: "MoonChild", astrologerId: "a1", amount: 110, reason: "Call audio was unclear; wants plan minutes restored.", createdAt: new Date(now - 50 * h) },
     ]),
     db.insert(schema.moderationFlags).values([
       { kind: "Off-platform payment", detail: "Astrologer shared a personal UPI ID in chat and asked to pay outside AstroMitra.", subject: "Astro Kavitha Reddy (a13)", severity: "high", createdAt: new Date(now - 6 * h) },

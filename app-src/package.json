@@ -6,7 +6,7 @@
     "react": "19.2.5",
     "react-dom": "19.2.5"
   },
-  "description": "AstroMitra \u2014 exact Space app (React client + server actions running on-device) built to the static PWA in ../pwa/.",
+  "description": "AstroMitra — complete Kerala-based Malayalam app; Guruji speaks only Malayalam (chat + voice). React client + server actions running on-device, built to the static PWA in ../pwa/.",
   "devDependencies": {
     "bun-plugin-tailwind": "0.0.15",
     "tailwindcss": "4.1.13",
@@ -18,5 +18,5 @@
     "build": "bun ./build.mjs"
   },
   "type": "module",
-  "version": "0.9.8"
+  "version": "0.9.9"
 }

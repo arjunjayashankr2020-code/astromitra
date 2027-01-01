@@ -196,6 +196,26 @@ function detectLang(text: string, uiLang: string): Lang {
   if (ui !== "en" && text.trim().split(/\s+/).length >= 5 && /\b(when|will|what|how|my|the|is|are|please|tell)\b/.test(t)) return "en";
   return ui;
 }
+/* Guruji speaks ONLY Malayalam: Manglish in -> Manglish out;
+   anything else (Malayalam script, English, Hindi, any UI language)
+   -> simple clear Malayalam script. */
+function gurujiLang(text: string): Lang {
+  const t = text.toLowerCase();
+  if (/[\u0D00-\u0D7F]/.test(text)) return "ml";
+  const manglish = /\b(njan|ente|enikku|enik|ninte|ningal|aanu|aano|undo|und|illa|eppol|eppo|joli|vivaham|kalyanam|panam|kashtam|saramilla|nokkam|parayoo|cheyyum|cheyyan|venda|venam|kittumo|kittum|aakumo|enth|entha|engane|sheri|kurach|valare|bhayam|janichathu|janichath|samayam|sthalam|nanni|shubham|dosham|guruji|pariharam|jathakam|raashi|nakshathram|dasha|chovva|shani|vyazham)\b/;
+  return manglish.test(t) ? "manglish" : "ml";
+}
+const SIGN_ML: Record<string, string> = { Mesha: "മേടം", Vrishabha: "ഇടവം", Mithuna: "മിഥുനം", Karka: "കർക്കടകം", Simha: "ചിങ്ങം", Kanya: "കന്നി", Tula: "തുലാം", Vrishchika: "വൃശ്ചികം", Dhanu: "ധനു", Makara: "മകരം", Kumbha: "കുംഭം", Meena: "മീനം" };
+const SIGN_MANGLISH: Record<string, string> = { Mesha: "Medam", Vrishabha: "Idavam", Mithuna: "Mithunam", Karka: "Karkidakam", Simha: "Chingam", Kanya: "Kanni", Tula: "Thulam", Vrishchika: "Vrischikam", Dhanu: "Dhanu", Makara: "Makaram", Kumbha: "Kumbham", Meena: "Meenam" };
+const GRAHA_ML_SDK: Record<string, string> = { Sun: "സൂര്യൻ", Moon: "ചന്ദ്രൻ", Mars: "ചൊവ്വ", Mercury: "ബുധൻ", Jupiter: "വ്യാഴം", Venus: "ശുക്രൻ", Saturn: "ശനി", Rahu: "രാഹു", Ketu: "കേതു", Surya: "സൂര്യൻ", Chandra: "ചന്ദ്രൻ", Mangal: "ചൊവ്വ", Budh: "ബുധൻ", Guru: "വ്യാഴം", Shukra: "ശുക്രൻ", Shani: "ശനി" };
+const GRAHA_MANGLISH: Record<string, string> = { Sun: "Suryan", Moon: "Chandran", Mars: "Chovva", Mercury: "Budhan", Jupiter: "Vyazham", Venus: "Shukran", Saturn: "Shani", Rahu: "Rahu", Ketu: "Kethu", Surya: "Suryan", Chandra: "Chandran", Mangal: "Chovva", Budh: "Budhan", Guru: "Vyazham", Shukra: "Shukran", Shani: "Shani" };
+const NAK_ML_SDK: Record<string, string> = { Ashwini: "അശ്വതി", Bharani: "ഭരണി", Krittika: "കാർത്തിക", Rohini: "രോഹിണി", Mrigashira: "മകയിരം", Ardra: "തിരുവാതിര", Punarvasu: "പുണർതം", Pushya: "പൂയം", Ashlesha: "ആയില്യം", Magha: "മകം", "Purva Phalguni": "പൂരം", "Uttara Phalguni": "ഉത്രം", Hasta: "അത്തം", Chitra: "ചിത്തിര", Swati: "ചോതി", Vishakha: "വിശാഖം", Anuradha: "അനിഴം", Jyeshtha: "തൃക്കേട്ട", Mula: "മൂലം", "Purva Ashadha": "പൂരാടം", "Uttara Ashadha": "ഉത്രാടം", Shravana: "തിരുവോണം", Dhanishta: "അവിട്ടം", Shatabhisha: "ചതയം", "Purva Bhadrapada": "പൂരുരുട്ടാതി", "Uttara Bhadrapada": "ഉത്രട്ടാതി", Revati: "രേവതി" };
+const NAK_MANGLISH: Record<string, string> = { Ashwini: "Ashwathi", Bharani: "Bharani", Krittika: "Karthika", Rohini: "Rohini", Mrigashira: "Makayiram", Ardra: "Thiruvathira", Punarvasu: "Punartham", Pushya: "Pooyam", Ashlesha: "Ayilyam", Magha: "Makam", "Purva Phalguni": "Pooram", "Uttara Phalguni": "Uthram", Hasta: "Atham", Chitra: "Chithira", Swati: "Chothi", Vishakha: "Vishakham", Anuradha: "Anizham", Jyeshtha: "Thrikketta", Mula: "Moolam", "Purva Ashadha": "Pooradam", "Uttara Ashadha": "Uthradam", Shravana: "Thiruvonam", Dhanishta: "Avittam", Shatabhisha: "Chathayam", "Purva Bhadrapada": "Pooruruttathi", "Uttara Bhadrapada": "Uthrattathi", Revati: "Revathi" };
+function localName(name: string, lang: Lang): string {
+  if (lang === "ml") return SIGN_ML[name] ?? GRAHA_ML_SDK[name] ?? NAK_ML_SDK[name] ?? name;
+  if (lang === "manglish") return SIGN_MANGLISH[name] ?? GRAHA_MANGLISH[name] ?? NAK_MANGLISH[name] ?? name;
+  return name;
+}
 const uiLangOf = (prompt: string) => /UI language: (\w+) \(/.exec(prompt)?.[1] ?? "en";
 const hourOf = (prompt: string) => Number(/Local hour: (\d+)\./.exec(prompt)?.[1] ?? new Date().getHours());
 const MONTH_NAMES = ["January", "February", "March", "April", "May", "June", "July", "August", "September", "October", "November", "December"];
@@ -389,11 +409,11 @@ const EN: Pack = {
 const ML: Pack = {
   who: (n) => (n ? `, ${n}` : ""),
   hello: ["ശുഭപ്രഭാതം{who}", "നമസ്കാരം{who}", "ശുഭസന്ധ്യ{who}", "നമസ്കാരം{who}, ഈ വൈകിയ നേരത്തും ഉണർന്നിരിക്കുന്നു"],
-  intro: "ഞാൻ {name}{city} — {expertise} ആണ് എന്റെ വഴി{exp}.",
+  intro: "ഞാൻ {name}{city} — {expertise} ആണ് എന്റെ വഴി{exp}. മലയാളത്തിൽ മാത്രം സംസാരിക്കും, കുറച്ച് കളിയാക്കും, പക്ഷേ കണക്ക് തെറ്റിക്കില്ല.",
   glance: "നിങ്ങളുടെ ജാതകം ഞാൻ കൃത്യമായി നോക്കി: {lagna} ലഗ്നം {lagnaDeg}, ചന്ദ്രൻ {moon} രാശിയിൽ, {nak} നക്ഷത്രം പാദം {pada}. ഇപ്പോൾ {maha} മഹാദശയിൽ {antar} അന്തർദശ {antarEnd} വരെ — അതുകൊണ്ട് സമയത്തെക്കുറിച്ചുള്ള ചോദ്യങ്ങൾ ഊഹിച്ചല്ല, ഈ ദശ വെച്ച് തന്നെ നോക്കാം.",
   concernQ: [
-    "പറയൂ, ഇന്ന് മനസ്സിൽ എന്താണ് ഭാരമായി നിൽക്കുന്നത്? ജോലി, വിവാഹം, പണം, കുടുംബം — എവിടെ നിന്ന് വേണമെങ്കിലും തുടങ്ങാം.",
-    "ഇന്ന് എന്നെ കാണാൻ വന്നത് എന്തിനാണ്? വാക്കുകൾ ശരിയാക്കാൻ വിഷമിക്കേണ്ട, ഉള്ളതുപോലെ പറയൂ.",
+    "പറയൂ, ഇന്ന് മനസ്സിൽ എന്താണ് കിടന്ന് കറങ്ങുന്നത്? ജോലി, വിവാഹം, പണം, കുടുംബം — എവിടെ നിന്ന് വേണമെങ്കിലും തുടങ്ങാം, ഗ്രഹങ്ങൾ കേൾക്കുന്നുണ്ട്.",
+    "ഇന്ന് എന്നെ കാണാൻ വന്നത് എന്തിനാണ്? വാക്കുകൾ അലങ്കരിക്കേണ്ട, ഉള്ളതുപോലെ പറയൂ — ജാതകത്തിന് അലങ്കാരം ഇഷ്ടമല്ല, കൃത്യതയാണ് ഇഷ്ടം.",
     "ഏത് ഒരു ചോദ്യത്തിന് വ്യക്തമായ ഉത്തരം കിട്ടിയാൽ ഇന്ന് രാത്രി സമാധാനമായി ഉറങ്ങാം?",
   ],
   missingAsk: "ഊഹിച്ചു പറയാതെ നിങ്ങളുടെ യഥാർത്ഥ ജാതകം വെച്ച് പറയാൻ എനിക്ക് നിങ്ങളുടെ {missing} വേണം. ഇവിടെ തന്നെ പറയൂ, ജാതകം കണക്കാക്കി കൃത്യമായി നോക്കാം. അതുവരെ, നിങ്ങളുടെ വിഷമം നിങ്ങളുടെ വാക്കുകളിൽ പറയൂ — ഞാൻ ആദ്യം കേൾക്കാം.",
@@ -404,10 +424,10 @@ const ML: Pack = {
     "മനസ്സിലാകുന്നു. മനസ്സ് ടെൻഷനിലാകുമ്പോൾ ചെറിയ കാര്യവും വലുതായി തോന്നും. അതുകൊണ്ട് ആദ്യം വസ്തുതകൾ, പിന്നെ തീരുമാനം.",
   ],
   ackCalm: [
-    "നല്ല ചോദ്യം{who}. ഊഹമല്ല, നിങ്ങളുടെ ജാതകം വെച്ച് തന്നെ നോക്കാം.",
+    "നല്ല ചോദ്യം{who}. ഊഹമല്ല, ജാതകം വെച്ച് തന്നെ നോക്കാം — ഊഹം വേണമെങ്കിൽ ചായക്കടയിൽ പോകാമായിരുന്നല്ലോ.",
     "ഇത് ജാതകം നന്നായി ഉത്തരം തരുന്ന കാര്യമാണ് — ക്ഷമയോടെ വായിച്ചാൽ മതി.",
     "ശരി, ഞാൻ അത് കുറിച്ചെടുത്തു. ഇനി ബന്ധപ്പെട്ട ഭാവവും അതിന്റെ അധിപനും ഇപ്പോഴത്തെ ദശയും ഒരുമിച്ച് നോക്കാം.",
-    "ഹ്മ്, രസകരം. ജാതകത്തോടൊപ്പം ഒരു നിമിഷം തരൂ…",
+    "ഹ്മ്, രസകരം. ഗ്രഹങ്ങൾ ഇതിനെക്കുറിച്ച് എന്ത് പറയുന്നു എന്ന് നോക്കട്ടെ — അവർ പതുക്കെ പറയും, പക്ഷേ കൃത്യമായി പറയും.",
   ],
   ackShort: ["മനസ്സിലായി — ആ വിവരം പ്രധാനമാണ്, നന്ദി.", "ശരി. അത് സമയം വായിക്കുന്ന രീതി തന്നെ മാറ്റുന്നുണ്ട്.", "ആഹാ, ഇപ്പോൾ ചിത്രം കൂടുതൽ വ്യക്തമായി.", "കുറിച്ചെടുത്തു{who}. ഇനി ജാതകത്തിനൊപ്പം വെച്ച് നോക്കാം."],
   topicNames: { career: "ജോലി/കരിയർ", business: "വ്യാപാരം", marriage: "വിവാഹം", love: "പ്രണയവും ബന്ധങ്ങളും", money: "പണം", health: "ആരോഗ്യവും ദിനചര്യയും", family: "കുടുംബം", property: "വീടും സ്വത്തും", education: "പഠനം", foreign: "വിദേശം", timing: "സമയം", general: "നിങ്ങളുടെ ചോദ്യം" },
@@ -427,7 +447,7 @@ const ML: Pack = {
   dashaBroad: "നിങ്ങൾ {maha} മഹാദശയിൽ {antar} അന്തർദശയിലാണ്, {antarEnd} വരെ. വലിയ കാലം {topic} കാര്യത്തെ പിന്തുണയ്ക്കുന്നു, ഉപകാലം അതിന്റേതായ വിഷയം ചേർക്കുന്നു — അതുകൊണ്ട് ഇപ്പോൾ തയ്യാറെടുത്ത് പണിയൂ, വ്യക്തമായ തുറസ്സ് ഈ ഉപകാലം {antarEnd}-ലേക്ക് പാകമാകുമ്പോൾ പ്രതീക്ഷിക്കാം.",
   dashaPrepare: "നിങ്ങൾ {maha} മഹാദശയിൽ {antar} അന്തർദശയിലാണ്, {antarEnd} വരെ, അത് {topic} കാര്യത്തെ നേരിട്ട് സജീവമാക്കുന്നില്ല — അതുകൊണ്ട് പരമ്പരാഗതമായി ഇതിനെ അതിനുള്ള തയ്യാറെടുപ്പ് കാലമായാണ് കാണുന്നത്, ഉച്ചസ്ഥായിയല്ല. അടുത്തതായി {next} അന്തർദശ {nextStart} മുതൽ {nextEnd} വരെ, ശ്രദ്ധ മാറും. ഫലം നിർബന്ധിക്കാതെ ഈ സമയം തയ്യാറെടുക്കാൻ ഉപയോഗിക്കൂ.",
   transit: "ഇന്നത്തെ ഗോചരത്തിൽ ശനി {saturnSign} രാശിയിൽ {saturnDeg}° (ചന്ദ്രരാശിയിൽ നിന്ന് {saturnFromMoon}), ഗുരു {jupiterSign} രാശിയിൽ (ചന്ദ്രനിൽ നിന്ന് {jupiterFromMoon}){sade}.",
-  remedyIntro: "എന്റെ ഭാഗത്ത് നിന്ന് ഒരു പ്രായോഗിക ചുവട്, നിങ്ങൾക്ക് യോജിക്കുമെങ്കിൽ മാത്രം: {remedy}.",
+  remedyIntro: "പരിഹാരം വലിയ പൂജയൊന്നുമല്ല, പേടിക്കേണ്ട — ഒരു പ്രായോഗിക ചുവട്: {remedy}.",
   remedies: {
     career: "ജോലിക്ക് മുമ്പ് ഉദയസൂര്യന് വെള്ളം അർപ്പിക്കൂ, ദേഷ്യത്തിൽ രാജിവെക്കുകയോ ഒപ്പിടുകയോ ചെയ്യരുത് — ശാന്തമായ ഒരു പ്രഭാതത്തിൽ തീരുമാനിക്കൂ",
     business: "എല്ലാ വെള്ളിയാഴ്ചയും കണക്കുകൾ എഴുതി സൂക്ഷിക്കൂ, പങ്കാളിത്ത വാഗ്ദാനങ്ങൾ എഴുത്തിൽ വെക്കൂ — ബുധൻ വൃത്തിയുള്ള കടലാസിനെ അനുഗ്രഹിക്കും",
@@ -478,10 +498,10 @@ const ML: Pack = {
 const MANGLISH: Pack = {
   ...EN,
   hello: ["Suprabhatham{who}", "Namaskaram{who}", "Shubha sandhya{who}", "Namaskaram{who}, ee vaikiya nerathum unarnnirikkunnu"],
-  intro: "Njan {name}{city} — {expertise} aanu ente vazhi{exp}.",
+  intro: "Njan {name}{city} — {expertise} aanu ente vazhi{exp}. Malayalathil maathram samsaarikkum, kurachu kaliyaakkum, pakshe kanakku thettikkilla.",
   glance: "Ningalude jathakam njan krithyamaayi nokki: {lagna} Lagnam {lagnaDeg}, Chandran {moon} raashiyil, {nak} nakshathram paadam {pada}. Ippol {maha} Mahadashayil {antar} Antardasha {antarEnd} vare — athukondu samayathe kurichulla chodyangal oohichalla, ee dasha vechu thanne nokkaam.",
   concernQ: [
-    "Parayoo, innu manassil enthaanu bhaaramayi nilkkunnathu? Joli, vivaham, panam, kudumbam — evide ninnu venamenkilum thudangaam.",
+    "Parayoo, innu manassil enthaanu kidannu karangunnathu? Joli, vivaham, panam, kudumbam — evide ninnu venamenkilum thudangaam, grahangal kelkkunnundu.",
     "Innu enne kaanan vannathu enthinaanu? Vaakkukal shariyaakkan vishamikenda, ullathupole parayoo.",
     "Ethu oru chodyathinu vyakthamaaya utharam kittiyaal innu raathri samaadhaanamaayi urangaam?",
   ],
@@ -493,7 +513,7 @@ const MANGLISH: Pack = {
     "Manassilaakunnu. Manassu tensionil aakumbol cheriya kaaryavum valuthaayi thonnum. Athukondu aadhyam vasthuthakal, pinne theerumaanam.",
   ],
   ackCalm: [
-    "Nalla chodyam{who}. Oohamalla, ningalude jathakam vechu thanne nokkaam.",
+    "Nalla chodyam{who}. Oohamalla, jathakam vechu thanne nokkaam — ooham venamenkil chaayakkadayil pokaamaayirunnallo.",
     "Ithu jathakam nannaayi utharam tharunna kaaryamaanu — kshamayode vaayichaal mathi.",
     "Sheri, njan athu kuricheduthu. Ini bandhappetta bhaavavum athinte adhipanum ippozhathe dashayum orumichu nokkaam.",
     "Hmm, rasakaram. Jathakathodoppam oru nimisham tharoo…",
@@ -947,14 +967,17 @@ function introLine(pack: Pack, persona: Persona, lang: Lang): string {
     ? lang === "ml" ? `, ${persona.exp} വർഷത്തെ പരിചയത്തോടെ` : lang === "manglish" ? `, ${persona.exp} varshathe parichayathode`
     : lang === "hi" ? `, ${persona.exp} वर्षों के अनुभव के साथ` : lang === "hinglish" ? `, ${persona.exp} varshon ke anubhav ke saath`
     : `, ${persona.exp} years of practice` : "";
-  return fill(pack.intro, { name: persona.name, city: cityBit, expertise: persona.expertise, exp: expBit });
+  const expertise = lang === "ml" ? "കേരള ജ്യോതിഷം" : lang === "manglish" ? "Kerala Jyotisham" : persona.expertise;
+  const cityName = lang === "ml" ? persona.city.replace("Palakkad, Kerala", "പാലക്കാട്, കേരളം") : persona.city;
+  const cityBit2 = cityBit.replace(persona.city, cityName);
+  return fill(pack.intro, { name: lang === "ml" ? "ഗുരുജി" : persona.name, city: cityBit2, expertise, exp: expBit });
 }
 function glanceLine(pack: Pack, chart: ChartFacts, lang: Lang): string {
   return fill(pack.glance, {
-    lagna: chart.lagna ?? "", lagnaDeg: chart.lagnaDegree ?? "", moon: chart.moon ?? "",
-    nak: chart.nakshatra ?? "", pada: chart.pada ?? "",
-    maha: chart.maha ? (SANSKRIT[chart.maha.lord] ?? chart.maha.lord) : "",
-    antar: chart.antar ? (SANSKRIT[chart.antar.lord] ?? chart.antar.lord) : "",
+    lagna: localName(chart.lagna ?? "", lang), lagnaDeg: chart.lagnaDegree ?? "", moon: localName(chart.moon ?? "", lang),
+    nak: localName(chart.nakshatra ?? "", lang), pada: chart.pada ?? "",
+    maha: chart.maha ? localName(SANSKRIT[chart.maha.lord] ?? chart.maha.lord, lang) : "",
+    antar: chart.antar ? localName(SANSKRIT[chart.antar.lord] ?? chart.antar.lord, lang) : "",
     antarEnd: chart.antar ? fmtDate(chart.antar.end, lang) : "",
   });
 }
@@ -962,7 +985,7 @@ function glanceLine(pack: Pack, chart: ChartFacts, lang: Lang): string {
 function greetingReply(prompt: string): string {
   const persona = personaOf(prompt);
   const chart = chartBits(prompt);
-  const lang = detectLang("", uiLangOf(prompt));
+  const lang: Lang = "ml"; // Guruji greets only in Malayalam
   const pack = PACKS[lang];
   const seed = persona.name.length * 13 + (chart.seeker?.length ?? 0);
   const parts = [
@@ -994,6 +1017,25 @@ function strengthKind(lord: LordFact | undefined, karaka: GrahaFact | undefined)
   return total >= 3 ? "strong" : total >= 1 ? "steady" : total <= -2 ? "testing" : "mixed";
 }
 
+
+/* Guruji's sarcasm: aimed at the situation/excuses/planet drama,
+   never at caste/gender/illness/grief/crisis. Each line carries an
+   exact chart fact ({lord} {sign} {house} {degree} {antarEnd}). */
+const SARCASTIC_ML = [
+  "{lord} {sign} രാശിയിൽ {house}-ാം ഭാവത്തിൽ {degree}-ൽ ഇരിക്കുന്നു, എന്നിട്ടും നിങ്ങൾ കുറുക്കുവഴി തേടുന്നു — ഗ്രഹങ്ങൾക്ക് അത് ഇഷ്ടമല്ല, അവർ പതുക്കെയാണ്, പക്ഷേ ഉറപ്പുള്ളവരാണ്.",
+  "ജാതകം പറയുന്നത് {lord} {house}-ാം ഭാവത്തിൽ നിന്ന് പണിയെടുക്കാനാണ്; നിങ്ങൾ ചോദിക്കുന്നത് ഫലം നാളെ കിട്ടുമോ എന്നാണ്. ഗ്രഹങ്ങൾക്ക് നിങ്ങളുടെ തിടുക്കം അറിയാം, അവർ അത് കാര്യമാക്കുന്നില്ല എന്ന് മാത്രം.",
+  "{antar} അന്തർദശ {antarEnd} വരെ — അതിനുമുമ്പ് എല്ലാം നടക്കണമെന്ന് വാശി പിടിച്ചാൽ ദശ ചിരിക്കും. ജാലകം തുറക്കുമ്പോൾ കയറാൻ തയ്യാറായിരിക്കുക, അതാണ് നിങ്ങളുടെ പണി.",
+  "കുറ്റം മുഴുവൻ ഗ്രഹങ്ങളുടെ തലയിൽ വെക്കാം, അവർക്ക് പരാതിയില്ല. പക്ഷേ {lord} {sign} രാശിയിൽ ഇരിക്കുന്നത് നിങ്ങൾക്ക് ഒരു വഴി കാണിച്ചാണ് — നടക്കേണ്ടത് നിങ്ങളാണ്.",
+  "ഭാഗ്യം വരുമെന്ന് കാത്തിരിക്കുന്നത് നല്ലതാണ്; ഭാഗ്യം വരുമ്പോൾ ഉറങ്ങിപ്പോകാതിരിക്കുന്നതാണ് അതിലും നല്ലത്. {house}-ാം ഭാവാധിപൻ {lord} അതാണ് പറയുന്നത്.",
+];
+const SARCASTIC_MANGLISH = [
+  "{lord} {sign} raashiyil {house}-aam bhaavathil {degree}-il irikkunnu, ennittum ningal kurukkuvazhi thedunnu — grahangalkku athu ishtamalla, avar pathukkeyaanu, pakshe urappullavaraanu.",
+  "Jathakam parayunnathu {lord} {house}-aam bhaavathil ninnu paniyedukkaan aanu; ningal chodikkunnathu phalam naale kittumo ennaanu. Grahangalkku ningalude thidukkam ariyam, avar athu kaaryamaakkunnilla ennu maathram.",
+  "{antar} Antardasha {antarEnd} vare — athinu mumbhu ellaam nadakkanamennu vaashi pidichaal dasha chirikkum. Jaalakam thurakkumbol kayaraan thayyaaraayirikkuka, athaanu ningalude pani.",
+  "Kuttam muzhuvan grahangalude thalayil vekkaam, avarkku paraathiyilla. Pakshe {lord} {sign} raashiyil irikkunnathu ningalkku oru vazhi kaanichaanu — nadakkendathu ningalaanu.",
+  "Bhaagyam varumennu kaathirikkunnathu nallathaanu; bhaagyam varumbol urangippokaathirikkunnathaanu athilum nallathu. {house}-aam bhaavaadhipan {lord} athaanu parayunnathu.",
+];
+
 async function localInference(prompt: string): Promise<{ text: string } & Record<string, string>> {
   if (prompt.startsWith("Write a")) {
     throw new Error("local build: deterministic fallback");
@@ -1007,7 +1049,7 @@ async function localInference(prompt: string): Promise<{ text: string } & Record
   if (prompt.includes("intuitive tarot reader")) {
     const cards = /Past = ([^,]+), Present = ([^,]+), Future = ([^.]+)\./.exec(prompt);
     const question = /asked: "([^"]*)"/.exec(prompt)?.[1] ?? "";
-    const lang = detectLang(question, uiLang);
+    const lang = gurujiLang(question);
     const pack = PACKS[lang];
     const [past, present, future] = cards ? [cards[1], cards[2], cards[3]] : ["your past card", "your present card", "your future card"];
     return { text: fill(pack.tarot, {
@@ -1021,7 +1063,7 @@ async function localInference(prompt: string): Promise<{ text: string } & Record
   const lastUser = seekerMsgs[seekerMsgs.length - 1] ?? "";
   const turn = seekerMsgs.length;
   const q = lastUser.toLowerCase();
-  const lang = detectLang(lastUser, uiLang);
+  const lang = gurujiLang(lastUser); // Guruji speaks only Malayalam
   const pack = PACKS[lang];
   const seed = turn * 7 + persona.name.length * 13 + lastUser.length;
   const priorTopics = seekerMsgs.slice(0, -1).map((m) => topicOf(m.toLowerCase())).filter(Boolean) as Topic[];
@@ -1069,7 +1111,9 @@ async function localInference(prompt: string): Promise<{ text: string } & Record
 
   /* Factual questions get short, exact answers from computed facts. */
   if (chart.hasChart) {
-    const factual = (tpl: string, vars: Record<string, string | number>) => ({ text: fill(tpl, vars) });
+    const factual = (tpl: string, vars: Record<string, string | number>) => ({ text: fill(tpl,
+      Object.fromEntries(Object.entries(vars).map(([k, v]) =>
+        [k, typeof v === "string" ? localName(v, lang) : v]))) });
     if (/sade sati|ezhara|ഏഴര|साढ़ेसाती|saade|ஏழரை|ఏలినాటి|ಏಳೂವರೆ|সাড়েসাতি|સાડાસાતી|ਸਾਢੇ ਸਾਤੀ/.test(q) && chart.saturnTransit) {
       return factual(pack.sadeIs, { sade: chart.sadeSati ?? "", saturnSign: chart.saturnTransit.sign,
         saturnDeg: chart.saturnTransit.deg, saturnFromMoon: ord(chart.saturnTransit.fromMoon) });
@@ -1091,7 +1135,7 @@ async function localInference(prompt: string): Promise<{ text: string } & Record
       return factual(pack.dashaIs, {
         maha: SANSKRIT[chart.maha.lord] ?? chart.maha.lord, mahaStart: fmtDate(chart.maha.start, lang), mahaEnd: fmtDate(chart.maha.end, lang),
         antar: SANSKRIT[chart.antar.lord] ?? chart.antar.lord, antarStart: fmtDate(chart.antar.start, lang), antarEnd: fmtDate(chart.antar.end, lang),
-        next: chart.nextAntar ? (SANSKRIT[chart.nextAntar.lord] ?? chart.nextAntar.lord) : "—",
+        next: chart.nextAntar ? localName(SANSKRIT[chart.nextAntar.lord] ?? chart.nextAntar.lord, lang) : "—",
         nextStart: chart.nextAntar ? fmtDate(chart.nextAntar.start, lang) : "—",
         nextEnd: chart.nextAntar ? fmtDate(chart.nextAntar.end, lang) : "—",
       });
@@ -1153,7 +1197,8 @@ async function localInference(prompt: string): Promise<{ text: string } & Record
   let analysis = lookAt;
   if (lord) {
     analysis += ` ${fill(pack.lordFact, {
-      house: ord(lord.house), sanskrit: lord.sanskrit, graha: lord.graha, sign: lord.sign,
+      house: lang === "ml" || lang === "manglish" ? String(lord.house) : ord(lord.house),
+      sanskrit: localName(lord.sanskrit, lang), graha: localName(lord.graha, lang), sign: localName(lord.sign, lang),
       degree: lord.degree, inHouse: lord.inHouse,
       note: noteOf(pack, /exalted/.test(lord.note) ? "exalted" : /own sign/.test(lord.note) ? "own sign"
         : /moolatrikona/.test(lord.note) ? "moolatrikona" : /debilitated/.test(lord.note) ? "debilitated" : "",
@@ -1162,23 +1207,35 @@ async function localInference(prompt: string): Promise<{ text: string } & Record
   }
   if (karaka && karaka.graha !== lord?.graha) {
     analysis += ` ${fill(pack.karakaFact, {
-      sanskrit: karaka.sanskrit, graha: karaka.graha, sign: karaka.sign, degree: karaka.degree,
+      sanskrit: localName(karaka.sanskrit, lang), graha: localName(karaka.graha, lang), sign: localName(karaka.sign, lang), degree: karaka.degree,
       house: karaka.house, note: noteOf(pack, karaka.dignity, karaka.combust, karaka.retrograde),
-      navamsa: karaka.navamsa,
+      navamsa: localName(karaka.navamsa, lang),
     })}`;
   }
   const occ = (chart.occupants.get(mainHouse) ?? []).filter((n) => n !== lord?.sanskrit);
-  if (occ.length) analysis += ` ${fill(pack.occupants, { house: mainHouse, names: occ.join(", ") })}`;
+  if (occ.length) analysis += ` ${fill(pack.occupants, { house: mainHouse, names: occ.map((n) => localName(n, lang)).join(", ") })}`;
   analysis += ` ${pack.strength[strengthKind(lord, karaka)]}`;
+  /* Sarcasm only when safe: never for worried/health/distress. */
+  const serious = worried || effectiveTopic === "health" || effectiveTopic === "family" && worried;
+  if (!serious && lord && (lang === "ml" || lang === "manglish")) {
+    const pool = lang === "ml" ? SARCASTIC_ML : SARCASTIC_MANGLISH;
+    const line = fill(pickFresh(pool, seed + 11, astroMsgs), {
+      lord: localName(lord.sanskrit, lang), sign: localName(lord.sign, lang),
+      house: lord.inHouse, degree: lord.degree,
+      antar: chart.antar ? localName(SANSKRIT[chart.antar.lord] ?? chart.antar.lord, lang) : "",
+      antarEnd: chart.antar ? fmtDate(chart.antar.end, lang) : "",
+    });
+    if (!astroMsgs.some((m) => m.includes(line.slice(0, 40)))) parts.push(line);
+  }
   parts.push(analysis);
 
   /* Timing from real dasha dates; gochara when it matters. */
   if (chart.maha && chart.antar) {
     const vars = {
-      maha: SANSKRIT[chart.maha.lord] ?? chart.maha.lord,
-      antar: SANSKRIT[chart.antar.lord] ?? chart.antar.lord,
+      maha: localName(SANSKRIT[chart.maha.lord] ?? chart.maha.lord, lang),
+      antar: localName(SANSKRIT[chart.antar.lord] ?? chart.antar.lord, lang),
       antarEnd: fmtDate(chart.antar.end, lang), topic: pack.topicNames[effectiveTopic],
-      next: chart.nextAntar ? (SANSKRIT[chart.nextAntar.lord] ?? chart.nextAntar.lord) : "—",
+      next: chart.nextAntar ? localName(SANSKRIT[chart.nextAntar.lord] ?? chart.nextAntar.lord, lang) : "—",
       nextStart: chart.nextAntar ? fmtDate(chart.nextAntar.start, lang) : "—",
       nextEnd: chart.nextAntar ? fmtDate(chart.nextAntar.end, lang) : "—",
     };
@@ -1189,9 +1246,10 @@ async function localInference(prompt: string): Promise<{ text: string } & Record
       || effectiveTopic === "health" || (turn % 3 === 0 && chart.saturnTransit && chart.jupiterTransit);
     if (wantsTransit && chart.saturnTransit && chart.jupiterTransit) {
       timing += ` ${fill(pack.transit, {
-        saturnSign: chart.saturnTransit.sign, saturnDeg: chart.saturnTransit.deg,
-        saturnFromMoon: ord(chart.saturnTransit.fromMoon),
-        jupiterSign: chart.jupiterTransit.sign, jupiterFromMoon: ord(chart.jupiterTransit.fromMoon),
+        saturnSign: localName(chart.saturnTransit.sign, lang), saturnDeg: chart.saturnTransit.deg,
+        saturnFromMoon: lang === "ml" || lang === "manglish" ? String(chart.saturnTransit.fromMoon) : ord(chart.saturnTransit.fromMoon),
+        jupiterSign: localName(chart.jupiterTransit.sign, lang),
+        jupiterFromMoon: lang === "ml" || lang === "manglish" ? String(chart.jupiterTransit.fromMoon) : ord(chart.jupiterTransit.fromMoon),
         sade: chart.sadeSati && !/none/i.test(chart.sadeSati) ? ` — ${chart.sadeSati}` : "",
       })}`;
     }

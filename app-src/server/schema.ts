@@ -6,7 +6,7 @@ export const profile = sqliteTable("profile", {
   dob: text("dob").notNull().default(""),
   tob: text("tob").notNull().default(""),
   pob: text("pob").notNull().default(""),
-  language: text("language").notNull().default("en"),
+  language: text("language").notNull().default("ml"),
   wallet: integer("wallet").notNull().default(0),
   freeUsed: integer("free_used").notNull().default(0),
   anonymous: integer("anonymous").notNull().default(0),
@@ -289,6 +289,6 @@ export const reviewFeedback = sqliteTable("review_feedback", {
   confused: text("confused").notNull().default(""),
   wouldPay: text("would_pay", { enum: ["yes", "maybe", "no"] }).notNull(),
   planTier: text("plan_tier", { enum: ["jyoti", "nakshatra", "rajayoga"] }),
-  language: text("language").notNull().default("en"),
+  language: text("language").notNull().default("ml"),
   createdAt: integer("created_at", { mode: "timestamp_ms" }).notNull().$defaultFn(() => new Date()),
 });

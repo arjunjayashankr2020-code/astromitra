@@ -49,7 +49,7 @@ export function planFeatures(lang: LangCode, plan: Plan): string[] {
   if (plan.id === "rajayoga") {
     return [
       `${t(lang, "everythingIn")} Mitra Nakshatra`,
-      t(lang, "priorityVaishnav"),
+      t(lang, "priorityGuruji"),
       t(lang, "dedicatedConsult"),
       `${t(lang, "birthProfiles")}: ${t(lang, "unlimited")}`,
       `${plan.storeDiscountPct}% ${t(lang, "storeDiscount").toLowerCase()}`,

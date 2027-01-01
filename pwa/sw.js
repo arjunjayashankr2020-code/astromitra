@@ -17,9 +17,9 @@
    - Navigations: network-first, cache/offline page as fallback.
    - Data/actions/account responses: NEVER cached — always network-only,
      so personal data can never be served stale or leak between users. */
-const CACHE = "astromitra-v0.9.8";
+const CACHE = "astromitra-v0.9.9";
 
-const OFFLINE_HTML = `<!doctype html><html lang="en"><head><meta charset="utf-8">
+const OFFLINE_HTML = `<!doctype html><html lang="ml"><head><meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <title>AstroMitra — Offline</title>
 <style>body{margin:0;min-height:100vh;display:flex;align-items:center;justify-content:center;
@@ -31,16 +31,15 @@ p{font-family:system-ui,sans-serif;font-size:15px;line-height:1.6;color:#d8cff2}
 button{margin-top:18px;border:0;border-radius:999px;padding:12px 28px;font-size:15px;font-weight:700;
 background:linear-gradient(115deg,#8a6a1c,#c9a227 30%,#f6e9c4 50%,#c9a227 72%,#8a6a1c);color:#1d1403;cursor:pointer}
 </style></head><body><div class="card"><div style="font-size:40px" aria-hidden>☾</div>
-<h1>AstroMitra</h1><p>You are offline right now. Your kundlis and chats are safe —
-reconnect to the internet and tap retry.</p>
-<button onclick="location.reload()">Retry</button></div></body></html>`;
+<h1>AstroMitra</h1><p>ഇപ്പോൾ ഓഫ്‌ലൈനാണ്. നിങ്ങളുടെ ജാതകങ്ങളും ചാറ്റുകളും സുരക്ഷിതമാണ് — ഇന്റർനെറ്റിൽ വീണ്ടും ചേർന്ന് റീട്രൈ അമർത്തൂ.</p>
+<button onclick="location.reload()">വീണ്ടും ശ്രമിക്കൂ</button></div></body></html>`;
 
 self.addEventListener("install", (event) => {
   self.skipWaiting();
   event.waitUntil(
     caches.open(CACHE).then(async (cache) => {
       const scope = self.registration.scope;
-      const shell = [scope, scope + "index.html", scope + "app.0.9.8.js", scope + "app.0.9.8.css",
+      const shell = [scope, scope + "index.html", scope + "app.0.9.9.js", scope + "app.0.9.9.css",
         scope + "manifest.webmanifest", scope + "icons/icon-192.png",
         scope + "icons/icon-512.png", scope + "icons/icon-512-maskable.png"];
       await Promise.allSettled(shell.map((url) => cache.add(url)));

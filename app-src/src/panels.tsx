@@ -44,17 +44,17 @@ const en = {
   noRequests: "No pending requests. New chat/call requests appear here instantly.",
   waiting: "waiting", sharedInSession: "Shared in session", nothingShared: "Nothing shared yet",
   gross: "Session value", net: "Pool share", afterCommission: "subscription-pool share",
-  activeAstrologers: "Active astrologers", revenue: "Revenue (this app)", refunds: "Refunds issued",
+  activeAstrologers: "Guruji (only astrologer)", revenue: "Revenue (this app)", refunds: "Refunds issued",
   totalSessions: "Sessions (this app)", orders: "Store orders", walletLiability: "Top-up wallet held",
   checklistIncomplete: "Complete every verification item before approving.",
-  savedMsg: "Saved", actingAs: "Acting as (demo)", newAstrologers: "New astrologers",
-  supplySub: "Astrologers per language, with online count. Thin coverage is where to recruit next.",
+  savedMsg: "Saved", actingAs: "Acting as (demo)", newAstrologers: "Applications (not customer-facing)",
+  supplySub: "Kerala Malayalam edition: Guruji is the only customer-facing astrologer and speaks only Malayalam.",
   auditSub: "Every data export, delete, recording access and admin action is logged here. Entries carry no personal details.",
   contentSub: "Horoscope and remedy content. Sponsored items are always labelled in the user app and never change rankings.",
   settingsSub: "These settings drive the subscription pool split, trial minutes, top-up rates and payouts.",
   disputeSub: "Refunding credits the seeker's wallet instantly and is written to the audit log.",
   moderationSub: "Fraud and safety flags from chats and live sessions.",
-  approvalsSub: "Approved astrologers appear in the user app immediately; plan sessions pay from the subscription pool, extra minutes at their top-up rate.",
+  approvalsSub: "Applications are reviewed here; customers see and speak only with Guruji. Plan sessions pay from the subscription pool, extra minutes at the top-up rate.",
   earningsSub: "Your share of the subscription pool, by session minutes and ratings, plus top-up share and quality bonuses. Payouts settle to the verified bank account.",
   profileSub: "Top-up rate, languages and specialisations update your user-app card instantly. Included plan minutes pay from the subscription pool.",
   avgRating: "Avg rating", sessionsToday: "Sessions today", rating: "Rating",
@@ -337,7 +337,7 @@ export function AstrologerPanel({ lang, astrologers, showToast, token }: {
   const { q, invalidate, onError } = usePanel(showToast, lang, token);
   const auth = token ? { sessionToken: token } : {};
   const [tab, setTab] = useState<AstroTab>("overview");
-  const [astroId, setAstroId] = useState("a1"); // Vaishnav Panicker — demo astrologer identity
+  const [astroId, setAstroId] = useState("a1"); // Guruji — demo astrologer identity
   const astro = astrologers.find((a) => a.id === astroId) ?? astrologers[0];
   const data: PanelState | undefined = q.data;
 

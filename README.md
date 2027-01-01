@@ -1,6 +1,6 @@
 # AstroMitra
 
-Pan-India, multilingual, privacy-first astrology subscription app — competing with AstroTalk on trust: **no app-scanning, no hidden charges**, anonymous chat, price transparency, and precise Lahiri-sidereal ephemeris calculations (no random guesses).
+Complete Kerala-based Malayalam astrology subscription app (v0.9.9) — Malayalam by default, Kerala Jyotisham, South Indian (Kerala) chart, Kollavarsham panchangam with njattuvela, Dasa Porutham + papa samyam + chovva dosham, thalakkuri. **Guruji** (Palakkad, Kerala) is the only astrologer/agent who speaks to customers — only in Malayalam (Manglish when the customer writes Manglish), in chat and voice (ml-IN TTS + voice input), witty/sarcastic but precise and kind in distress. Privacy-first: **no app-scanning, no hidden charges**, anonymous chat, price transparency, precise Lahiri-sidereal ephemeris calculations (no random guesses). Language switcher remains (English/Hindi/etc for UI); Guruji still replies only in Malayalam.
 
 ## Subscription plans
 - **Mitra Jyoti** ₹299/mo — 30 included minutes
@@ -14,7 +14,7 @@ Target: ₹1,300 crore annual revenue (~19.5 lakh paying subscribers). See [docs
 One app, two doors — both live in this repo:
 
 - **`pwa/`** — the installable PWA: **the exact AstroMitra app**
-  (same UI, same flow, same features — home, astrologers, chat & call,
+  (same UI, same flow, same features — home, Guruji chat & voice call,
   Mitra Plans, horoscope, kundli, matching, panchang, tarot,
   numerology, remedies store, wallet, privacy, profile, astrologer +
   admin panels, 10 languages), built from `app-src/` to a static

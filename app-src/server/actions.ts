@@ -14,6 +14,10 @@ import {
   RASHI_NAMES, SIGN_ELEMENT, SIGN_LORDS,
   type Chart,
 } from "./astro";
+import {
+  dasaPorutham, detailedReadingMl, horoscopeMl, keralaPanchangam, kollavarshamFor,
+  nakshatraMl, papaSamyam, rashiMl, thalakkuri,
+} from "./kerala";
 
 const langEnum = z.enum(["en","hi","ml","ta","te","kn","bn","mr","gu","pa"]);
 
@@ -740,7 +744,7 @@ export const Actions = {
             : "The seeker has not shared complete birth details yet, so no chart can be calculated. Politely ask for them, and do NOT invent any rashi, lagna, dasha or planetary positions. Missing birth details: date of birth, exact birth time, birth place.";
         try {
           const r = await ctx.inference.complete(
-            `You are ${astro.name}, a ${astro.expertise.join(" and ")} astrologer from ${astro.city} with ${astro.exp} years of experience, greeting a seeker who just started a chat on AstroMitra. ${personaLine(astro)} ${clockLine(args.language)} ${profileLine} Write like a real astrologer starting a consultation, entirely in ${lang} language (native script): a natural time-of-day greeting using the seeker's name if known, one personal line showing you have glanced at their chart (only facts given above, with the exact Lagna/Moon/dasha), and one easy opening question about ${astro.topics.join(", ")}. 2-4 short sentences in 2-3 short paragraphs, warm contractions, no formal essay tone, no bullet points. Do not bring up being an AI unprompted; if ever directly asked, honestly say you are AstroMitra's digital astrologer agent.`,
+            `You are ${astro.name}, a ${astro.expertise.join(" and ")} astrologer from ${astro.city} with ${astro.exp} years of experience, greeting a seeker who just started a chat on AstroMitra. ${personaLine(astro)} ${clockLine(args.language)} ${profileLine} You are Guruji from Palakkad, Kerala. You speak ONLY Malayalam (Malayalam script), whatever language the seeker or UI uses. Write like Guruji starting a consultation: witty, dry, playfully sarcastic Malayalam — tease the situation and common excuses, never the person's caste/gender/illness/grief; drop sarcasm and be kind for serious distress. A natural time-of-day greeting using the seeker's name if known, one personal line showing you have glanced at their chart (only facts given above, with the exact Lagna/Moon/dasha), and one easy opening question. 2-4 short sentences in 2-3 short paragraphs, no bullet points. Do not bring up being an AI unprompted and never claim to be human; if ever directly asked, honestly say you are AstroMitra's digital astrologer agent.`,
             { schema: z.object({ text: z.string() }) },
           );
           greeting = r.text;
@@ -790,8 +794,8 @@ export const Actions = {
           `You are ${astro?.name ?? "an astrologer"}, a ${astro?.expertise.join(" and ") ?? "Vedic"} astrologer (${astro?.exp ?? 10} years experience) chatting on AstroMitra. ${astro ? personaLine(astro) : ""} ${clockLine(args.language)} ${chartLine}
 Conversation so far:
 ${transcript}
-Reply as this astrologer in a real human consultation, in the language and script the seeker actually used in their last message (including romanised Malayalam/Hindi if that is how they wrote); otherwise entirely in ${lang} language (native script). Answer the actual question first: a factual question (lagna/rashi/nakshatra/dasha) gets a short exact answer; a timing question gets the dasha/antardasha window with its real dates, never an invented event date; a yes/no worry gets a balanced traditional reading, never a guarantee.
-HOW TO SOUND HUMAN: react to what they actually said first (acknowledge the feeling/situation in your own words, use their name occasionally, not every message); vary sentence length; use natural contractions and occasional gentle fillers of your region/tradition; remember and refer back to earlier messages in this conversation; ask ONE follow-up question at a time and sometimes ask before predicting, like a real astrologer clarifying; explain the chart reasoning simply ("see, your 10th lord is..." style) citing only the computed facts given; give timing as periods, not false exact-day promises; offer at most one simple remedy, and not in every message; split longer replies into 2-3 short paragraphs separated by a blank line, like chat messages; never sound like a report, a list, or a template, and never repeat the same opening twice.
+Reply as Guruji in a real consultation. LANGUAGE RULE: you speak ONLY Malayalam. If the seeker wrote Manglish (romanised Malayalam), reply in Manglish; otherwise reply in simple clear Malayalam script — even if they wrote English or Hindi, still answer in Malayalam. PERSONA: witty, dry, sarcastic Malayalam astrologer who teases the seeker playfully while explaining the chart precisely; sarcasm aims at the situation, common excuses and planet drama, never abusive, never mocking caste/gender/illness/grief/crisis — drop sarcasm and be kind for serious distress, health or self-harm. Every sarcastic line still carries an exact chart fact (house lord/degree/dasha date/transit) and ends with a practical step and one follow-up. Vary jokes, never repeat a line. Answer the actual question first: a factual question (lagna/rashi/nakshatra/dasha) gets a short exact answer; a timing question gets the dasha/antardasha window with its real dates, never an invented event date; a yes/no worry gets a balanced traditional reading, never a guarantee.
+HOW TO SOUND HUMAN: react to what they actually said first (acknowledge the feeling/situation in your own words, use their name occasionally, not every message); vary sentence length; use natural contractions and occasional gentle fillers of your region/tradition; remember and refer back to earlier messages in this conversation; ask ONE follow-up question at a time and sometimes ask before predicting, like a real astrologer clarifying; explain the chart reasoning simply ("see, your 10th lord is..." style) citing only the computed facts given; give timing as periods, not false exact-day promises; offer at most one simple Kerala remedy (lamp, temple visit, charity, routine), and not in every message; split longer replies into 2-3 short paragraphs separated by a blank line, like chat messages; never sound like a report, a list, or a template, and never repeat the same opening twice.
 Length: match the moment — 1-3 sentences for a simple/factual follow-up, up to ~170 words for a serious question, in 2-3 short paragraphs. Flow: acknowledge, analyse from the cited facts, timing, one practical step, one gentle follow-up. Be empathetic and confident, no fear-selling, no death/longevity prediction, no medical/legal/financial guarantees (doctor/lawyer/adviser first where relevant), remedies practical and optional, and do not repeat a disclaimer in every message. Do not bring up being an AI unprompted; if directly asked whether you are human/AI, honestly say you are AstroMitra's digital astrologer agent trained on traditional Jyotish, then continue helping.`,
           { schema: z.object({ text: z.string() }) },
         );
@@ -951,7 +955,9 @@ Length: match the moment — 1-3 sentences for a simple/factual follow-up, up to
         } catch {
           // Deterministic fallback built directly from the computed facts.
           const byGraha = (name: string) => transit.facts.find((f) => f.includes(`(${name})`)) ?? "";
-          text = {
+          text = args.language === "ml" ? horoscopeMl({
+            moonSignIndex, transits: transit.grahas, sadeSati: transit.sadeSati,
+          }) : {
             summary: transit.facts.slice(0, 3).join(" "),
             love: byGraha("Venus"),
             career: `${byGraha("Saturn")} ${byGraha("Jupiter")}`,
@@ -997,9 +1003,22 @@ Length: match the moment — 1-3 sentences for a simple/factual follow-up, up to
       rahuKaal: z.string().nullable(), yamaganda: z.string().nullable(),
       gulika: z.string().nullable(), abhijit: z.string().nullable(),
       ayanamsa: z.number(),
+      kerala: z.object({
+        kollavarsham: z.object({ year: z.number(), monthMl: z.string(), monthEn: z.string(), day: z.number(), labelMl: z.string(), labelEn: z.string() }),
+        varaMl: z.string(), varaEn: z.string(), tithiMl: z.string(),
+        nakshatraMl: z.string(), nakshatraEn: z.string(),
+        moonSignMl: z.string(), sunSignMl: z.string(),
+        njattuvelaMl: z.string(), njattuvelaEn: z.string(),
+        njattuvelaNoteMl: z.string(), njattuvelaNoteEn: z.string(),
+        vishu: z.string(), chingam1: z.string(),
+        festivalMl: z.string().nullable(), festivalEn: z.string().nullable(),
+      }),
     }),
     async handler(_ctx, args) {
-      return panchangFor(args.date, args.lat, args.lon, args.timezone, args.place);
+      return {
+        ...panchangFor(args.date, args.lat, args.lon, args.timezone, args.place),
+        kerala: keralaPanchangam(args.date, args.timezone),
+      };
     },
   }),
 
@@ -1052,6 +1071,16 @@ Length: match the moment — 1-3 sentences for a simple/factual follow-up, up to
         fromLagna: z.boolean(), marsHouseFromLagna: z.number(),
         fromMoon: z.boolean(), marsHouseFromMoon: z.number(), cancelled: z.string().nullable(),
       }),
+      rashiMl: z.string(), nakshatraMl: z.string(), lagnaMl: z.string(),
+      kollavarshamBirth: z.string(),
+      thalakkuri: z.object({
+        lagnaMl: z.string(), lagnaEn: z.string(), rashiMl: z.string(), rashiEn: z.string(),
+        nakshatraMl: z.string(), nakshatraEn: z.string(), pada: z.number(),
+        dashaBalanceMl: z.string(), dashaBalanceEn: z.string(),
+        currentDashaMl: z.string(), currentDashaEn: z.string(),
+        chovvaMl: z.string(), chovvaEn: z.string(),
+        linesMl: z.array(z.string()), linesEn: z.array(z.string()),
+      }),
     }),
     async handler(ctx, args) {
       const key = partitionKey(ctx, args.guestKey);
@@ -1066,7 +1095,7 @@ Length: match the moment — 1-3 sentences for a simple/factual follow-up, up to
         );
         reading = r.text;
       } catch {
-        reading = detailedKundliReading(args.name, chart);
+        reading = args.language === "ml" ? detailedReadingMl(args.name, chart) : detailedKundliReading(args.name, chart);
       }
       const db = ctx.db<typeof schema>();
       const [row] = await db.insert(schema.kundlis).values({
@@ -1092,6 +1121,11 @@ Length: match the moment — 1-3 sentences for a simple/factual follow-up, up to
         })),
         dasha: chart.dasha,
         mangal: mangalDosha(chart),
+        rashiMl: rashiMl(chart.moon.signIndex),
+        nakshatraMl: nakshatraMl(chart.moon.nakshatraIndex),
+        lagnaMl: rashiMl(chart.lagna.signIndex),
+        kollavarshamBirth: kollavarshamFor(args.dob, args.timezone).labelMl,
+        thalakkuri: thalakkuri(chart),
       };
     },
   }),
@@ -1117,11 +1151,29 @@ Length: match the moment — 1-3 sentences for a simple/factual follow-up, up to
       boyLagna: z.string(), girlLagna: z.string(),
       doshas: z.array(z.string()), cancellations: z.array(z.string()),
       mangalDosha: z.string(), verdict: z.string(),
+      porutham: z.object({
+        items: z.array(z.object({
+          key: z.string(), nameMl: z.string(), nameEn: z.string(), status: z.string(),
+          basisMl: z.string(), basisEn: z.string(), essential: z.boolean().optional(),
+        })),
+        score: z.number(), goodCount: z.number(), mediumCount: z.number(), badCount: z.number(),
+        rajjuOk: z.boolean(), vedhaOk: z.boolean(), verdictMl: z.string(), verdictEn: z.string(),
+      }),
+      papa: z.object({
+        boyTotal: z.number(), girlTotal: z.number(), balanced: z.boolean(),
+        verdictMl: z.string(), verdictEn: z.string(),
+        boyDetail: z.array(z.object({ graha: z.string(), grahaMl: z.string(), house: z.number(), points: z.number() })),
+        girlDetail: z.array(z.object({ graha: z.string(), grahaMl: z.string(), house: z.number(), points: z.number() })),
+        boyChovvaMl: z.string(), boyChovvaEn: z.string(),
+        girlChovvaMl: z.string(), girlChovvaEn: z.string(),
+      }),
     }),
     async handler(ctx, args) {
       const boyChart = computeChart(localToUtc(args.boyDob, args.boyTob, args.boyTimezone), args.boyLat, args.boyLon);
       const girlChart = computeChart(localToUtc(args.girlDob, args.girlTob, args.girlTimezone), args.girlLat, args.girlLon);
       const match = ashtakoota(boyChart.moon.longitude, girlChart.moon.longitude);
+      const porutham = dasaPorutham(boyChart, girlChart);
+      const papa = papaSamyam(boyChart, girlChart);
       const boyMangal = mangalDosha(boyChart);
       const girlMangal = mangalDosha(girlChart);
       const mangalLine = (who: string, m: typeof boyMangal) =>
@@ -1140,13 +1192,16 @@ Length: match the moment — 1-3 sentences for a simple/factual follow-up, up to
           `${args.boyName}: Moon ${boyChart.moon.sign}, ${boyChart.moon.nakshatra} pada ${boyChart.moon.pada}, Lagna ${boyChart.lagna.sign}. ` +
           `${args.girlName}: Moon ${girlChart.moon.sign}, ${girlChart.moon.nakshatra} pada ${girlChart.moon.pada}, Lagna ${girlChart.lagna.sign}.\n` +
           `Ashtakoota total ${match.total} of 36. Kootas: ${match.kootas.map((k) => `${k.name} ${k.got}/${k.max}`).join(", ")}.\n` +
+          `Kerala Dasa Porutham ${porutham.score} of 10 (Rajju ${porutham.rajjuOk ? "ok" : "dosham"}, Vedha ${porutham.vedhaOk ? "ok" : "present"}). Papa samyam: boy ${papa.boy.total}, girl ${papa.girl.total}, balanced=${papa.balanced}.\n` +
           `Doshas: ${match.doshas.length ? match.doshas.join("; ") : "none"}. Cancellations: ${match.cancellations.length ? match.cancellations.join("; ") : "none"}.\n${mangalSummary}\n` +
           `Explain what the score means (18 is the usual minimum, 25+ good), strengths, one area to nurture, and note that guna milan is a first screen and full charts decide.`,
           { schema: z.object({ text: z.string() }) },
         );
         verdict = r.text;
       } catch {
-        verdict = `Ashtakoota score ${match.total} of 36 (${match.total >= 25 ? "good" : match.total >= 18 ? "acceptable" : "below the usual minimum of 18"}). ` +
+        verdict = args.language === "ml"
+          ? `${porutham.verdictMl} ${papa.verdictMl} അഷ്ടകൂടം ${match.total}/36.`
+          : `Ashtakoota score ${match.total} of 36 (${match.total >= 25 ? "good" : match.total >= 18 ? "acceptable" : "below the usual minimum of 18"}). ` +
           (match.doshas.length ? `Doshas: ${match.doshas.join("; ")}. ` : "No Nadi/Bhakoot/Gana dosha. ") +
           (match.cancellations.length ? `Cancellations: ${match.cancellations.join("; ")}.` : "");
       }
@@ -1158,6 +1213,14 @@ Length: match the moment — 1-3 sentences for a simple/factual follow-up, up to
         boyLagna: boyChart.lagna.sign, girlLagna: girlChart.lagna.sign,
         doshas: match.doshas, cancellations: match.cancellations,
         mangalDosha: mangalSummary, verdict,
+        porutham,
+        papa: {
+          boyTotal: papa.boy.total, girlTotal: papa.girl.total, balanced: papa.balanced,
+          verdictMl: papa.verdictMl, verdictEn: papa.verdictEn,
+          boyDetail: papa.boy.detail, girlDetail: papa.girl.detail,
+          boyChovvaMl: papa.boyChovva.labelMl, boyChovvaEn: papa.boyChovva.labelEn,
+          girlChovvaMl: papa.girlChovva.labelMl, girlChovvaEn: papa.girlChovva.labelEn,
+        },
       };
     },
   }),

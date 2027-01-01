@@ -480,7 +480,7 @@ function injectManifestAndMetas(lang: LangCode) {
     id: base.href,
     name: "AstroMitra",
     short_name: "AstroMitra",
-    description: "Talk to India's trusted astrologers — privacy-first, subscription plans, 10 languages.",
+    description: "Kerala's own Malayalam jyotisham — Guruji speaks with you in Malayalam, chat and voice. Privacy-first, subscription plans.",
     lang,
     dir: "ltr",
     start_url: window.location.origin + window.location.pathname,

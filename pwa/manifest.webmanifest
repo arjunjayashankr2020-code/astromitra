@@ -4,7 +4,7 @@
     "lifestyle",
     "entertainment"
   ],
-  "description": "AstroMitra — talk to India's trusted astrologers. Privacy-first, subscription plans, 10 languages.",
+  "description": "AstroMitra — Kerala Malayalam jyotisham. Guruji speaks only Malayalam, in chat and voice. Privacy-first, subscription plans.",
   "display": "standalone",
   "icons": [
     {
@@ -32,7 +32,7 @@
       "type": "image/png"
     }
   ],
-  "lang": "en",
+  "lang": "ml",
   "name": "AstroMitra",
   "orientation": "portrait-primary",
   "scope": ".",
