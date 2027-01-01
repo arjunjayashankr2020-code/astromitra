@@ -24,10 +24,10 @@ export const langName = (code: string) =>
    APK install ever needed. TO SHIP AN UPDATE POPUP: bump `version` here
    and rewrite `whatsNew` in the same edit that ships the change. */
 export const APP_RELEASE = {
-  version: "0.11.1",
+  version: "0.11.2",
   whatsNew: {
-    ml: "കേൾക്കൂ മോനേ, ഗുരുജിയുടെ ശബ്ദം ശരിയാക്കി — iPhone-ലും Android-ലും ഇനി ഗുരുജി ഉറക്കെ സംസാരിക്കും. ചാറ്റ്/കോൾ തുടങ്ങുമ്പോൾ തന്നെ ആശംസ കേൾക്കാം, ഓരോ മറുപടിയുടെ താഴെയും 🔊 കേൾക്കൂ ബട്ടൺ ഉണ്ട്, അമർത്തിയാൽ ആ മറുപടി ഉടൻ കേൾക്കാം. ഫോണിൽ മലയാളം ശബ്ദം ഇല്ലെങ്കിൽ അത് ചേർക്കാനുള്ള വഴിയും ആപ്പിൽ തന്നെ കാണിക്കും. ശബ്ദം ഓണാക്കിയത് ഓർമ്മയിൽ വെക്കുകയും ചെയ്യും.",
-    en: "Kelkku mone — Guruji's voice is fixed: he now actually speaks aloud on iPhone and Android. The greeting plays when chat/call starts, every reply has a 🔊 കേൾക്കൂ button that speaks it immediately, and if your phone has no Malayalam voice the app shows how to add one. Your voice on/off choice is remembered.",
+    ml: "കേൾക്കൂ മോനേ, ഇത്തവണ ഗുരുജി ശരിക്കും സംസാരിക്കും — ശബ്ദം ഇപ്പോൾ യഥാർത്ഥ മലയാളം ഓഡിയോ ആയാണ് വരുന്നത്, ഫോണിൽ മലയാളം ശബ്ദം ഇല്ലെങ്കിലും iPhone-ലും Android-ലും കേൾക്കാം (ഇന്റർനെറ്റ് വേണം). ചാറ്റ്/കോൾ തുറക്കുമ്പോൾ ആശംസ തയ്യാറാക്കി വെക്കും, ആദ്യത്തെ അമർത്തലിൽ തന്നെ കേൾക്കാം; ഓരോ മറുപടിയുടെയും താഴെ 🔊 കേൾക്കൂ ബട്ടണും ഉണ്ട്. ശബ്ദം ഉണ്ടാക്കാൻ മറുപടിയുടെ എഴുത്ത് Google-ന്റെ ശബ്ദസേവനത്തിലേക്ക് അയക്കുന്ന കാര്യം സ്വകാര്യതാ പേജിൽ വ്യക്തമായി പറഞ്ഞിട്ടുണ്ട് — വേണ്ടെങ്കിൽ 'ഫോണിലെ ശബ്ദം മാത്രം' ഓണാക്കാം.",
+    en: "Kelkku mone — this time Guruji really talks: his voice is now real Malayalam audio, audible on iPhone and Android even with no Malayalam voice installed (internet needed). The greeting is preloaded when chat/call opens and plays on the first tap; every reply keeps its 🔊 കേൾക്കൂ button. The privacy page now discloses that reply text is sent to Google's voice service to make the audio, with a 'device voice only' switch if you prefer nothing to leave the phone.",
     hi: "AstroMitra अब पूरी तरह केरल-मलयालम ऐप है: डिफ़ॉल्ट मलयालम, केरल ज्योतिष, दक्षिण भारतीय कुंडली, कोल्लवर्षम पंचांग, दशा पोरुत्तम। गुरूजी केवल मलयालम में चैट और आवाज़ में बात करते हैं।",
     ta: "AstroMitra இப்போது முழுமையான கேரள மலையாள செயலி: இயல்பாக மலையாளம், கேரள ஜோதிடம், தென்னிந்திய ஜாதகம், கொல்லவர்ஷம் பஞ்சாங்கம், தசா பொருத்தம். குருஜி மலையாளத்தில் மட்டும் அரட்டை மற்றும் குரலில் பேசுகிறார்.",
     te: "AstroMitra ఇప్పుడు పూర్తి కేరళ మలయాళం యాప్: డిఫాల్ట్ మలయాళం, కేరళ జ్యోతిషం, దక్షిణ భారత జాతకం, కొల్లవర్షం పంచాంగం, దశ పొరుత్తం. గురూజీ మలయాళంలోనే చాట్ మరియు వాయిస్‌లో మాట్లాడతారు.",

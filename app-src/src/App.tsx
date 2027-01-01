@@ -23,8 +23,9 @@ import { logoUrl } from "./assets/logo";
 import { DemoNoteCard, FeedbackSheet, ReviewBanner, ReviewChecklist, rt, type ReviewTask } from "./review";
 import { AppAboutCard, PwaManager } from "./pwa";
 import {
-  getVoiceOn, hasMalayalamVoice, listenMalayalam, recognitionSupported, setVoiceOn as setVoiceOnPref,
-  speakMalayalam, stopSpeaking, subscribeVoices, ttsSupported, unlockVoice, voiceUnlocked,
+  getDeviceVoiceOnly, getVoiceOn, hasMalayalamVoice, listenMalayalam,
+  preloadSpeech, recognitionSupported, setDeviceVoiceOnly, setVoiceOn as setVoiceOnPref,
+  speakMalayalam, stopSpeaking, subscribeVoices, unlockVoice, voiceSupported, voiceUnlocked,
   type RecognitionHandle,
 } from "./voice";
 import { DEVAPRASHNAM_INFO, KERALA_REMEDIES, RASHI_ML } from "../server/kerala";
@@ -1259,7 +1260,7 @@ export function App() {
         />
       )}
       {session && session.kind === "call" && (
-        <CallView session={session} lang={lang} onEnd={() => setRatingFor(session)} />
+        <CallView session={session} lang={lang} onEnd={() => setRatingFor(session)} showToast={showToast} />
       )}
 
       {/* Rating + billing */}
@@ -1440,6 +1441,7 @@ function ListenButton({ onSpeak, dark = false }: { onSpeak: () => void; dark?: b
   return (
     <button type="button" aria-label="കേൾക്കൂ — ഗുരുജിയുടെ ശബ്ദത്തിൽ കേൾക്കൂ"
       onPointerDown={(e) => e.stopPropagation()}
+      onPointerUp={(e) => e.stopPropagation()}
       onClick={onSpeak}
       className={`inline-flex min-h-[40px] items-center gap-1.5 rounded-full px-3.5 py-1.5 text-sm font-bold ${
         dark
@@ -1451,8 +1453,16 @@ function ListenButton({ onSpeak, dark = false }: { onSpeak: () => void; dark?: b
   );
 }
 
-/** Help sheet when Guruji cannot be heard / no Malayalam voice. */
+/** Help sheet when Guruji cannot be heard: real-audio voice, privacy
+ * disclosure for the TTS endpoint, and the device-voice-only toggle. */
 function VoiceHelpSheet({ onClose }: { onClose: () => void }) {
+  const [deviceOnly, setDeviceOnly] = useState<boolean>(() => getDeviceVoiceOnly());
+  const toggleDeviceOnly = () => {
+    const next = !deviceOnly;
+    setDeviceOnly(next);
+    setDeviceVoiceOnly(next);
+    if (next) stopSpeaking();
+  };
   return (
     <div className="fixed inset-0 z-[80] flex items-end justify-center bg-black/60 px-3 pb-3 sm:items-center"
       role="dialog" aria-modal="true" aria-label="ഗുരുജിയുടെ ശബ്ദം">
@@ -1460,18 +1470,36 @@ function VoiceHelpSheet({ onClose }: { onClose: () => void }) {
         <h2 className="font-display text-lg font-extrabold">🔊 ഗുരുജിയെ കേൾക്കുന്നില്ലേ?</h2>
         <ol className="mt-3 list-decimal space-y-2.5 pl-5 text-sm leading-relaxed">
           <li>ഫോണിന്റെ ശബ്ദം കൂട്ടൂ. iPhone ആണെങ്കിൽ വശത്തെ silent switch ഓഫ് ആണെന്ന് ഉറപ്പാക്കൂ.</li>
-          <li>ഏതെങ്കിലും മറുപടിയുടെ താഴെയുള്ള <b>🔊 കേൾക്കൂ</b> ബട്ടൺ അമർത്തൂ — ഗുരുജി ആ മറുപടി ഉറക്കെ പറയും.</li>
-          <li>
-            ഈ ഫോണിൽ മലയാളം ശബ്ദം ഇല്ലെങ്കിൽ ചേർക്കൂ:
-            <span className="mt-1 block rounded-2xl bg-[var(--surface2)] px-3 py-2">
-              <b>iPhone:</b> Settings → Accessibility → Spoken Content → Voices → Malayalam → ഒരു ശബ്ദം ഡൗൺലോഡ് ചെയ്യൂ. എന്നിട്ട് AstroMitra വീണ്ടും തുറക്കൂ.
-            </span>
-            <span className="mt-1 block rounded-2xl bg-[var(--surface2)] px-3 py-2">
-              <b>Android:</b> Settings → Text-to-speech (Samsung: General management → Text-to-speech; Pixel: Accessibility → Text-to-speech output) → Google TTS → Install voice data → Malayalam (ml-IN) ഡൗൺലോഡ് ചെയ്യൂ.
-            </span>
-          </li>
-          <li>മലയാളം ശബ്ദം ചേർക്കുന്നതുവരെയും ഗുരുജി ഫോണിലെ മറ്റൊരു ശബ്ദത്തിൽ പറയാൻ ശ്രമിക്കും; മലയാളം ശബ്ദം വന്നാൽ വളരെ വ്യക്തമാകും, കേട്ടോ.</li>
+          <li>ഏതെങ്കിലും മറുപടിയുടെ താഴെയുള്ള <b>🔊 കേൾക്കൂ</b> ബട്ടൺ അമർത്തൂ — ഗുരുജി ആ മറുപടി ഉറക്കെ പറയും. ഗുരുജിയുടെ ശബ്ദം ഇപ്പോൾ യഥാർത്ഥ ഓഡിയോ ആയാണ് വരുന്നത്, ഫോണിൽ മലയാളം ശബ്ദം ഇല്ലെങ്കിലും കേൾക്കാം; ഇന്റർനെറ്റ് വേണം എന്ന് മാത്രം.</li>
+          <li>ശബ്ദം വന്നില്ലെങ്കിൽ ഇന്റർനെറ്റ് ഉണ്ടോ എന്ന് നോക്കി വീണ്ടും അമർത്തൂ. എന്നിട്ടും ഇല്ലെങ്കിൽ ഫോണിലെ ശബ്ദത്തിൽ പറയാൻ ഗുരുജി തന്നെ ശ്രമിക്കും.</li>
         </ol>
+        <div className="mt-4 rounded-2xl bg-[var(--surface2)] px-3.5 py-3 text-sm leading-relaxed">
+          <h3 className="font-display font-extrabold">🔒 ശബ്ദവും സ്വകാര്യതയും</h3>
+          <p className="mt-1">
+            ഗുരുജിയുടെ ശബ്ദം ഉണ്ടാക്കാൻ, അദ്ദേഹത്തിന്റെ മറുപടിയുടെ എഴുത്ത് മാത്രം Google-ന്റെ
+            ശബ്ദസേവനത്തിലേക്ക് (Google Translate TTS) അയക്കും. മറുപടിയിൽ ജാതകക്കാര്യങ്ങൾ
+            ഉണ്ടെങ്കിൽ അവയും ആ എഴുത്തിൽ ഉണ്ടാകും — ജനനവിവരങ്ങൾ പ്രത്യേകം അയക്കുന്നില്ല.
+            അത് വേണ്ടെങ്കിൽ താഴത്തെ ഓപ്ഷൻ ഓണാക്കൂ: അപ്പോൾ ഒന്നും പുറത്തേക്ക് പോകില്ല,
+            ഫോണിലെ ശബ്ദം മാത്രം ഉപയോഗിക്കും (ഫോണിൽ മലയാളം ശബ്ദം വേണം).
+          </p>
+          <button type="button" role="switch" aria-checked={deviceOnly}
+            aria-label="ഫോണിലെ ശബ്ദം മാത്രം ഉപയോഗിക്കൂ"
+            onClick={toggleDeviceOnly}
+            className="mt-3 flex w-full items-center justify-between gap-3 rounded-2xl border border-[var(--border)] bg-[var(--surface)] px-3.5 py-3 text-left">
+            <span className="font-bold">ഫോണിലെ ശബ്ദം മാത്രം
+              <span className="block text-xs font-semibold text-[var(--dim)]">മറുപടി എഴുത്ത് Google-ലേക്ക് അയക്കില്ല</span>
+            </span>
+            <span className={`relative h-8 w-14 shrink-0 rounded-full transition-colors ${deviceOnly ? "bg-emerald-600" : "bg-[var(--border)]"}`} aria-hidden>
+              <span className={`absolute top-1 h-6 w-6 rounded-full bg-white shadow transition-all ${deviceOnly ? "left-7" : "left-1"}`} />
+            </span>
+          </button>
+          {deviceOnly && (
+            <p className="mt-2 text-[13px] leading-relaxed">
+              <b>iPhone:</b> Settings → Accessibility → Spoken Content → Voices → Malayalam → ഒരു ശബ്ദം ഡൗൺലോഡ് ചെയ്യൂ.
+              <span className="mt-1 block"><b>Android:</b> Settings → Text-to-speech → Google TTS → Install voice data → Malayalam (ml-IN) ഡൗൺലോഡ് ചെയ്യൂ.</span>
+            </p>
+          )}
+        </div>
         <button type="button" onClick={onClose}
           className="btn-gold mt-5 w-full rounded-2xl py-3 font-display font-extrabold">
           ശരി, കേൾക്കാം
@@ -1509,6 +1537,7 @@ function ChatView({ session, lang, greeting, onEnd, showToast }: {
     speakMalayalam(text, {
       onStart: () => aliveRef.current && setSpeaking(true),
       onEnd: () => aliveRef.current && setSpeaking(false),
+      onError: (m) => { if (aliveRef.current) { setSpeaking(false); showToast(m); } },
     });
   };
   /* Explicit 🔊 കേൾക്കൂ tap: unlock + speak synchronously inside the
@@ -1520,6 +1549,7 @@ function ChatView({ session, lang, greeting, onEnd, showToast }: {
     speakMalayalam(text, {
       onStart: () => aliveRef.current && setSpeaking(true),
       onEnd: () => aliveRef.current && setSpeaking(false),
+      onError: (m) => { if (aliveRef.current) { setSpeaking(false); showToast(m); } },
     });
   };
   const toggleVoice = () => {
@@ -1539,8 +1569,11 @@ function ChatView({ session, lang, greeting, onEnd, showToast }: {
   };
   useEffect(() => {
     aliveRef.current = true;
-    // No timer: speak immediately if TTS was unlocked by the start tap;
-    // otherwise the first tap in the chat (or 🔊 കേൾക്കൂ) speaks it.
+    // Preload the greeting MP3 now (no autoplay attempt): the first
+    // tap — or the start tap's unlock — then plays it instantly.
+    if (greeting && voiceOnRef.current) preloadSpeech(greeting);
+    // No timer: speak immediately if voice was unlocked by the start
+    // tap; otherwise the greeting waits for the first tap in the chat.
     if (greeting && voiceOnRef.current && voiceUnlocked()) {
       greetingSpokenRef.current = true;
       speak(greeting);
@@ -1587,7 +1620,7 @@ function ChatView({ session, lang, greeting, onEnd, showToast }: {
 
   return (
     <div className="fixed inset-0 z-50 flex flex-col bg-[var(--bg)]" role="dialog" aria-modal="true" aria-label={`${t(lang, "chat")} ${session.astro.name}`}
-      onPointerDown={unlockAndGreet}>
+      onPointerUp={unlockAndGreet}>
       <div className="bg-[var(--indigo-deep)] text-white">
         <div className="mx-auto flex max-w-3xl items-center gap-3 px-3 pt-safe pb-3">
           <Avatar astro={session.astro} size={44} />
@@ -1605,7 +1638,7 @@ function ChatView({ session, lang, greeting, onEnd, showToast }: {
             </p>
           </div>
           <button type="button" aria-label={t(lang, "voiceReply")} aria-pressed={voiceOn}
-            onPointerDown={(e) => e.stopPropagation()}
+            onPointerDown={(e) => e.stopPropagation()} onPointerUp={(e) => e.stopPropagation()}
             onClick={toggleVoice}
             className={`flex h-10 w-10 shrink-0 items-center justify-center rounded-full ${voiceOn ? "bg-[#c9a227] text-[#1a1206]" : "bg-white/15 text-white"}`}>
             {voiceOn ? <Volume2 size={18} /> : <VolumeX size={18} />}
@@ -1626,7 +1659,7 @@ function ChatView({ session, lang, greeting, onEnd, showToast }: {
           <AlertTriangle size={13} /> {t(lang, "coverageLow")} ({mmss(burn.remaining)})
         </p>
       )}
-      {mlVoiceMissing && (
+      {mlVoiceMissing && getDeviceVoiceOnly() && (
         <button type="button" onClick={() => setVoiceHelp(true)}
           className="bg-amber-100 px-3 py-2 text-center text-[13px] font-bold text-amber-900">
           🔊 ഈ ഫോണിൽ മലയാളം ശബ്ദം ഇല്ല — ഗുരുജിയെ വ്യക്തമായി കേൾക്കാൻ ഇവിടെ അമർത്തൂ
@@ -1709,7 +1742,7 @@ function ChatView({ session, lang, greeting, onEnd, showToast }: {
   );
 }
 
-function CallView({ session, lang, onEnd }: { session: SessionState; lang: LangCode; onEnd: () => void }) {
+function CallView({ session, lang, onEnd, showToast }: { session: SessionState; lang: LangCode; onEnd: () => void; showToast: (m: string) => void }) {
   const elapsed = useElapsed(session.startedAt);
   const burn = useBurn(session, elapsed, onEnd);
   const [muted, setMuted] = useState(false);
@@ -1733,6 +1766,7 @@ function CallView({ session, lang, onEnd }: { session: SessionState; lang: LangC
     speakMalayalam(text, {
       onStart: () => aliveRef.current && setSpeaking(true),
       onEnd: () => aliveRef.current && setSpeaking(false),
+      onError: (m) => { if (aliveRef.current) { setSpeaking(false); showToast(m); setVoiceHelp(true); } },
     });
   };
   const speakNow = (text: string) => {
@@ -1742,6 +1776,7 @@ function CallView({ session, lang, onEnd }: { session: SessionState; lang: LangC
     speakMalayalam(text, {
       onStart: () => aliveRef.current && setSpeaking(true),
       onEnd: () => aliveRef.current && setSpeaking(false),
+      onError: (m) => { if (aliveRef.current) { setSpeaking(false); showToast(m); setVoiceHelp(true); } },
     });
   };
   const toggleSpeaker = () => {
@@ -1762,7 +1797,8 @@ function CallView({ session, lang, onEnd }: { session: SessionState; lang: LangC
   useEffect(() => {
     aliveRef.current = true;
     setLines([{ role: "astro", text: greetingText }]);
-    // Speak at once if the call/confirm tap already unlocked TTS;
+    if (speakerRef.current) preloadSpeech(greetingText); // warm MP3, no autoplay
+    // Speak at once if the call/confirm tap already unlocked voice;
     // otherwise the 🔊 കേൾക്കൂ answer button (or any tap) speaks it.
     if (speakerRef.current && voiceUnlocked()) {
       greetingSpokenRef.current = true;
@@ -1811,7 +1847,7 @@ function CallView({ session, lang, onEnd }: { session: SessionState; lang: LangC
   return (
     <div className="lux-panel fixed inset-0 z-50 flex flex-col items-center overflow-y-auto px-6 pt-safe pb-safe text-white"
       role="dialog" aria-modal="true" aria-label={`${t(lang, "call")} ${session.astro.name}`}
-      onPointerDown={unlockAndGreet}>
+      onPointerUp={unlockAndGreet}>
       <Starfield />
       <ZodiacRing size={420} className="absolute top-16 left-1/2 -translate-x-1/2 opacity-35" />
       <p className="relative mt-8 flex flex-wrap items-center justify-center gap-2 text-sm tracking-wide text-[#cbbfe8]">
@@ -1841,13 +1877,13 @@ function CallView({ session, lang, onEnd }: { session: SessionState; lang: LangC
           : <>{t(lang, "tapToSpeak")}</>}
       </p>
       {!greetingHeard && (
-        <button type="button" onPointerDown={(e) => e.stopPropagation()}
+        <button type="button" onPointerDown={(e) => e.stopPropagation()} onPointerUp={(e) => e.stopPropagation()}
           onClick={() => speakNow(greetingText)}
           className="btn-gold relative mt-2 min-h-[52px] rounded-full px-6 py-3 font-display text-base font-extrabold shadow-[0_10px_24px_rgba(201,162,39,.45)]">
           🔊 കേൾക്കൂ — ഗുരുജി സംസാരിക്കട്ടെ
         </button>
       )}
-      {mlVoiceMissing && (
+      {mlVoiceMissing && getDeviceVoiceOnly() && (
         <button type="button" onClick={() => setVoiceHelp(true)}
           className="relative mt-2 rounded-full bg-amber-100 px-4 py-2 text-[13px] font-bold text-amber-900">
           🔊 ഈ ഫോണിൽ മലയാളം ശബ്ദം ഇല്ല — വ്യക്തമായി കേൾക്കാൻ ഇവിടെ അമർത്തൂ
@@ -1882,7 +1918,7 @@ function CallView({ session, lang, onEnd }: { session: SessionState; lang: LangC
       )}
       <p className="mt-3 max-w-sm text-center text-xs leading-relaxed text-indigo-300">
         <Lock size={11} className="mr-1 inline" />{t(lang, "recordingNote")}
-        {!ttsSupported() && <> {lang === "ml" ? "ഈ ഉപകരണത്തിൽ ശബ്ദം ലഭ്യമല്ല — മറുപടികൾ എഴുത്തായി കാണാം." : "Voice is unavailable on this device — replies appear as text."}</>}
+        {!voiceSupported() && <> {lang === "ml" ? "ഈ ഉപകരണത്തിൽ ശബ്ദം ലഭ്യമല്ല — മറുപടികൾ എഴുത്തായി കാണാം." : "Voice is unavailable on this device — replies appear as text."}</>}
       </p>
       <form className="relative mt-4 flex w-full max-w-md items-center gap-2"
         onSubmit={(e) => { e.preventDefault(); ask(typed); }}>
@@ -3277,6 +3313,7 @@ function PrivacyView({ lang, state, astrologers, showToast, onWallet, onDeleted,
   const [anonymous, setAnonymous] = useState(state.profile.anonymous);
   const [displayName, setDisplayName] = useState(state.profile.displayName);
   const [confirmDelete, setConfirmDelete] = useState(false);
+  const [deviceVoiceOnly, setDeviceVoiceOnlyState] = useState<boolean>(() => getDeviceVoiceOnly());
   useEffect(() => { setAnonymous(state.profile.anonymous); }, [state.profile.anonymous]);
   useEffect(() => { setDisplayName(state.profile.displayName); }, [state.profile.displayName]);
 
@@ -3371,6 +3408,37 @@ function PrivacyView({ lang, state, astrologers, showToast, onWallet, onDeleted,
             <Check size={15} /> {t(lang, "youAreAnonymous")} {displayName.trim() || t(lang, "guest")} · {t(lang, "astroCantSee")}
           </p>
         )}
+      </section>
+
+      {/* Guruji voice + TTS disclosure */}
+      <section className="card mt-4 p-5" aria-label="ഗുരുജിയുടെ ശബ്ദവും സ്വകാര്യതയും">
+        <h2 className="flex items-center gap-2 font-display text-lg font-extrabold">
+          <Volume2 size={19} className="text-[var(--accent)]" /> ഗുരുജിയുടെ ശബ്ദവും സ്വകാര്യതയും
+        </h2>
+        <p className="mt-1.5 text-sm leading-relaxed text-[var(--dim)]">
+          ഗുരുജിയുടെ ശബ്ദം യഥാർത്ഥ ഓഡിയോ ആയാണ് വരുന്നത്. ആ ശബ്ദം ഉണ്ടാക്കാൻ, അദ്ദേഹത്തിന്റെ
+          മറുപടിയുടെ എഴുത്ത് മാത്രം Google-ന്റെ ശബ്ദസേവനത്തിലേക്ക് (Google Translate TTS)
+          അയക്കും. മറുപടിയിൽ ജാതകക്കാര്യങ്ങൾ ഉണ്ടെങ്കിൽ അവയും ആ എഴുത്തിൽ ഉണ്ടാകും —
+          ജനനവിവരങ്ങൾ പ്രത്യേകം അയക്കുന്നില്ല. അത് വേണ്ടെങ്കിൽ ഫോണിലെ ശബ്ദം മാത്രം
+          ഉപയോഗിക്കാം; അപ്പോൾ ഒന്നും പുറത്തേക്ക് പോകില്ല (ഫോണിൽ മലയാളം ശബ്ദം വേണം).
+        </p>
+        <button type="button" role="switch" aria-checked={deviceVoiceOnly}
+          aria-label="ഫോണിലെ ശബ്ദം മാത്രം ഉപയോഗിക്കൂ"
+          onClick={() => {
+            const next = !deviceVoiceOnly;
+            setDeviceVoiceOnlyState(next);
+            setDeviceVoiceOnly(next);
+            if (next) stopSpeaking();
+            showToast(next ? "ഫോണിലെ ശബ്ദം മാത്രം — മറുപടി പുറത്തേക്ക് പോകില്ല" : "ഗുരുജിയുടെ ഓഡിയോ ശബ്ദം ഓണായി");
+          }}
+          className="mt-3 flex w-full items-center justify-between gap-3 rounded-2xl border border-[var(--border)] bg-[var(--surface2)] px-3.5 py-3 text-left">
+          <span className="font-bold">ഫോണിലെ ശബ്ദം മാത്രം
+            <span className="block text-xs font-semibold text-[var(--dim)]">മറുപടി എഴുത്ത് Google-ലേക്ക് അയക്കില്ല</span>
+          </span>
+          <span className={`relative h-8 w-14 shrink-0 rounded-full transition-colors ${deviceVoiceOnly ? "bg-emerald-600" : "bg-[var(--border)]"}`} aria-hidden>
+            <span className={`absolute top-1 h-6 w-6 rounded-full bg-white shadow transition-all ${deviceVoiceOnly ? "left-7" : "left-1"}`} />
+          </span>
+        </button>
       </section>
 
       {/* Permission receipt */}
