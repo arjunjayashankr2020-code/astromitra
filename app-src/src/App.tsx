@@ -1104,8 +1104,8 @@ export function App() {
               <h2 className="font-display font-extrabold">🌴 {t(lang, "keralaJyotisham")}</h2>
               <p className="mt-2 text-sm leading-relaxed text-[var(--dim)]">
                 {lang === "ml"
-                  ? "പാലക്കാട്ട് നിന്നുള്ള ഗുരുജി മലയാളത്തിൽ മാത്രം സംസാരിക്കും — ചാറ്റിലും ശബ്ദത്തിലും. മംഗ്ലീഷിൽ എഴുതിയാൽ മംഗ്ലീഷിൽ മറുപടി; ഇംഗ്ലീഷിലോ ഹിന്ദിയിലോ ചോദിച്ചാലും മറുപടി മലയാളത്തിൽ തന്നെ. കുറച്ച് കളിയാക്കും, പക്ഷേ ജാതകക്കണക്ക് കൃത്യമായിരിക്കും."
-                  : "Guruji from Palakkad speaks only Malayalam — in chat and voice. Write Manglish and he replies in Manglish; ask in English or Hindi and he still answers in Malayalam. Witty and a little sarcastic, always precise."}
+                  ? "പാലക്കാട്ട് നിന്നുള്ള ഗുരുജി മലയാളത്തിൽ മാത്രം സംസാരിക്കും — ചാറ്റിലും ശബ്ദത്തിലും. മംഗ്ലീഷിൽ എഴുതിയാൽ മംഗ്ലീഷിൽ മറുപടി; ഇംഗ്ലീഷിലോ ഹിന്ദിയിലോ ചോദിച്ചാലും മറുപടി മലയാളത്തിൽ തന്നെ. നാട്ടിലെ സ്ലാങ് ഒക്കെ ചേർത്ത് കുറച്ച് കളിയാക്കും — 'കേൾക്കൂ മോനേ, തള്ളല്ലേ' എന്ന രീതിയിൽ — പക്ഷേ ജാതകക്കണക്ക് കൃത്യമായിരിക്കും."
+                  : "Guruji from Palakkad speaks only Malayalam — in chat and voice. Write Manglish and he replies in Manglish; ask in English or Hindi and he still answers in Malayalam. Real Malayalam slang, witty and a little sarcastic — 'kelkku mone, thallalle' — always precise."}
               </p>
             </div>
           </>

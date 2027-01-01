@@ -4,6 +4,9 @@
  * the shapes the Space client sends — same code). */
 
 import { localDb, type LocalDb } from "./db";
+import {
+  FOLLOWUP_TAILS, GREETING_SLANG, PRAISE_SLANG, REASSURE_SLANG, TOPIC_SLANG, pickSlang,
+} from "./slang";
 
 export interface Ctx {
   db<T = unknown>(): LocalDb;
@@ -202,7 +205,7 @@ function detectLang(text: string, uiLang: string): Lang {
 function gurujiLang(text: string): Lang {
   const t = text.toLowerCase();
   if (/[\u0D00-\u0D7F]/.test(text)) return "ml";
-  const manglish = /\b(njan|ente|enikku|enik|ninte|ningal|aanu|aano|undo|und|illa|eppol|eppo|joli|vivaham|kalyanam|panam|kashtam|saramilla|nokkam|parayoo|cheyyum|cheyyan|venda|venam|kittumo|kittum|aakumo|enth|entha|engane|sheri|kurach|valare|bhayam|janichathu|janichath|samayam|sthalam|nanni|shubham|dosham|guruji|pariharam|jathakam|raashi|nakshathram|dasha|chovva|shani|vyazham)\b/;
+  const manglish = /\b(njan|ente|enikku|enik|ninte|ningal|aanu|aano|undo|und|illa|eppol|eppo|joli|vivaham|kalyanam|panam|kashtam|saramilla|nokkam|parayoo|cheyyum|cheyyan|venda|venam|kittumo|kittum|aakumo|enth|entha|engane|sheri|kurach|valare|bhayam|janichathu|janichath|samayam|sthalam|nanni|shubham|dosham|guruji|pariharam|jathakam|raashi|nakshathram|dasha|chovva|shani|vyazham|mone|kuttee|chumma|veruthe|thallalle|scene|adipoli|kidu|poli|enthaada|alleda|kaashu|kettu|veettukaar|naattukaar|appo|ippo|athokke|shariyaakum|vittakke|tension adikkenda|pani kittum|chekka|payya)\b/;
   return manglish.test(t) ? "manglish" : "ml";
 }
 const SIGN_ML: Record<string, string> = { Mesha: "മേടം", Vrishabha: "ഇടവം", Mithuna: "മിഥുനം", Karka: "കർക്കടകം", Simha: "ചിങ്ങം", Kanya: "കന്നി", Tula: "തുലാം", Vrishchika: "വൃശ്ചികം", Dhanu: "ധനു", Makara: "മകരം", Kumbha: "കുംഭം", Meena: "മീനം" };
@@ -415,8 +418,8 @@ const EN: Pack = {
  * teasing, pauses for the voice. Not translated English. */
 const ML: Pack = {
   who: (n) => (n ? `, ${n}` : ""),
-  hello: ["ശുഭപ്രഭാതം{who}… വരൂ, ഇരിക്കൂ", "നമസ്കാരം{who}… വരൂ, ഇരിക്കൂ", "ശുഭസന്ധ്യ{who}… വരൂ, ഇരിക്കൂ", "നമസ്കാരം{who}… ഈ നേരത്തും ഉറങ്ങിയില്ലേ? സാരമില്ല, വരൂ, ഇരിക്കൂ"],
-  intro: "ഞാനാണ് ഗുരുജി{city}. {expertise} ആണ് എന്റെ വഴി{exp}. മലയാളത്തിലേ സംസാരിക്കൂ, കേട്ടോ. കുറച്ച് കളിയാക്കും, അത്രേയുള്ളൂ — കണക്ക് ഞാൻ തെറ്റിക്കില്ല.",
+  hello: ["ശുഭപ്രഭാതം{who}… എന്താ മോനേ, വരൂ, ഇരിക്കൂ", "നമസ്കാരം{who}… വരൂ കുട്ടീ, ഇരിക്കൂ", "ശുഭസന്ധ്യ{who}… വരൂ, ഇരിക്കൂ മോനേ", "നമസ്കാരം{who}… ഈ നേരത്തും ഉറങ്ങിയില്ലേ? സാരമില്ല, വരൂ, ഇരിക്കൂ. ടെൻഷൻ അടിക്കേണ്ട, കേട്ടോ"],
+  intro: "ഞാനാണ് ഗുരുജി{city}. {expertise} ആണ് എന്റെ വഴി{exp}. മലയാളത്തിലേ സംസാരിക്കൂ, കേട്ടോ. കുറച്ച് കളിയാക്കും, ചുമ്മാ ഒരു തള്ള് ഒക്കെ കേൾക്കാം, അത്രേയുള്ളൂ — പക്ഷേ കണക്ക് ഞാൻ തെറ്റിക്കില്ല, മോനേ. അതിൽ പണി കിട്ടും.",
   glance: "കേൾക്കൂ… നിങ്ങളുടെ ജാതകം ഞാൻ നോക്കിക്കഴിഞ്ഞു. ലഗ്നം {lagna}, {lagnaDeg}. ചന്ദ്രൻ {moon} രാശിയിൽ, {nak} നക്ഷത്രം, {pada}-ാം പാദം. ഇപ്പോൾ നടക്കുന്നത് {maha} മഹാദശ, അതിൽ {antar} അന്തർദശ, {antarEnd} വരെ. അതുകൊണ്ട് സമയത്തിന്റെ കാര്യം വരുമ്പോൾ ഊഹമല്ല, ഈ ദശ വെച്ച് തന്നെ പറയാം. അതല്ലേ ശരി?",
   concernQ: [
     "ഇനി പറയൂ… മനസ്സിൽ എന്താണ് കിടന്ന് കറങ്ങുന്നത്? ജോലിയോ, കല്യാണമോ, പണമോ, വീട്ടുകാര്യമോ — എവിടെ നിന്ന് വേണമെങ്കിലും തുടങ്ങിക്കോളൂ. ഗ്രഹങ്ങൾ കേൾക്കുന്നുണ്ട്, ഞാനും.",
@@ -427,17 +430,19 @@ const ML: Pack = {
   missingAsk: "അതിന് മുമ്പ് ഒരു കാര്യം. ഊഹിച്ച് പറയാൻ ഞാനില്ല, കേട്ടോ. നിങ്ങളുടെ ജാതകം വെച്ച് തന്നെ പറയണമെങ്കിൽ എനിക്ക് നിങ്ങളുടെ {missing} വേണം. ഇവിടെ തന്നെ പറഞ്ഞോളൂ, ഞാൻ ജാതകം കണക്കാക്കി നോക്കാം. അതുവരെ വിഷമം എന്താണെന്ന് നിങ്ങളുടെ വാക്കിൽ തന്നെ പറയൂ — ഞാൻ ആദ്യം കേൾക്കട്ടെ.",
   missingLabels: ["ജനന തീയതി", "കൃത്യമായ ജനന സമയം", "ജനിച്ച സ്ഥലം"], andWord: "ഉം",
   ackWorried: [
-    "ഹ്മ്… കേട്ടു. മനസ്സിന് നല്ല ഭാരമുണ്ടെന്ന് വാക്കിൽ തന്നെ അറിയാം{who}. ഒന്ന് ശ്വാസം എടുക്കൂ. പതുക്കെ, ഓരോന്നായി നോക്കാം. തിടുക്കം വേണ്ട.",
+    "ഹ്മ്… കേട്ടു കുട്ടീ. മനസ്സിന് നല്ല ഭാരമുണ്ടെന്ന് വാക്കിൽ തന്നെ അറിയാം{who}. സാരമില്ല, ടെൻഷൻ അടിക്കേണ്ട. ഒന്ന് ശ്വാസം എടുക്കൂ, മനസ്സ് ഫ്രീ ആകൂ. പതുക്കെ, ഓരോന്നായി നോക്കാം. അതൊക്കെ ശരിയാകും.",
     "സാരമില്ല, സാരമില്ല. ഇത് ഒറ്റയ്ക്ക് ചുമക്കേണ്ട ഭാരമല്ല. ജാതകം എന്താണ് പറയുന്നതെന്ന് നമുക്ക് ശാന്തമായി നോക്കാം, അല്ലേ?",
     "മനസ്സിലായി. മനസ്സ് ടെൻഷനിലാകുമ്പോൾ ചെറിയ കാര്യവും മലപോലെ തോന്നും. അതുകൊണ്ടാണ് ഞാൻ പറയുന്നത് — ആദ്യം കാര്യം എന്താണെന്ന് കൃത്യമായി നോക്കാം, തീരുമാനം പിന്നെ.",
     "കേൾക്കൂ… വിഷമം വരുമ്പോൾ എല്ലാം ഒരുമിച്ച് തലയിൽ കയറും. നമുക്ക് അത് ഒന്ന് അഴിച്ചെടുക്കാം, നൂൽ കുരുങ്ങിയത് അഴിക്കുന്ന പോലെ, പതുക്കെ.",
   ],
   ackCalm: [
-    "നല്ല ചോദ്യം{who}. ഊഹിച്ച് പറയാനല്ലല്ലോ നിങ്ങൾ വന്നത്. ജാതകം വെച്ച് തന്നെ നോക്കാം.",
+    "നല്ല ചോദ്യം{who}. ചുമ്മാ ഊഹിച്ച് പറയാനല്ലല്ലോ നിങ്ങൾ വന്നത്, അല്ലേ? ജാതകം വെച്ച് തന്നെ നോക്കാം, മോനേ.",
     "അതെ, ഇത് ജാതകം നന്നായി ഉത്തരം തരുന്ന കാര്യമാണ്. ക്ഷമയോടെ വായിച്ചാൽ മതി, അത്രേയുള്ളൂ.",
-    "ശരി, കുറിച്ചെടുത്തു. ഇനി ആ ഭാവവും, അതിന്റെ അധിപനും, ഇപ്പോൾ നടക്കുന്ന ദശയും — മൂന്നും ഒരുമിച്ച് നോക്കട്ടെ.",
+    "ശരി, കുറിച്ചെടുത്തു. അപ്പൊ ഇനി ആ ഭാവവും, അതിന്റെ അധിപനും, ഇപ്പൊ നടക്കുന്ന ദശയും — മൂന്നും ഒരുമിച്ച് നോക്കട്ടെ, കേട്ടോ.",
     "ഹ്മ്… രസമുണ്ട്. ഗ്രഹങ്ങൾ ഇതേപ്പറ്റി എന്താണ് പറയുന്നതെന്ന് നോക്കാം. അവർ പതുക്കെയേ പറയൂ, പക്ഷേ പറഞ്ഞാൽ കൃത്യമായിരിക്കും, കേട്ടോ.",
-    "കേൾക്കൂ, ഞാൻ ജാതകം തുറന്നു വെച്ചിട്ടുണ്ട്. എന്താണ് കാണുന്നതെന്ന് സത്യസന്ധമായി പറയാം, മധുരം ചേർക്കാതെ.",
+    "കേൾക്കൂ മോനേ, ഞാൻ ജാതകം തുറന്നു വെച്ചിട്ടുണ്ട്. എന്താണ് സീൻ എന്ന് സത്യസന്ധമായി പറയാം, മധുരം ചേർക്കാതെ. തള്ള് ഒന്നും ഇല്ല, കേട്ടോ.",
+    "അപ്പൊ കാര്യം അങ്ങനെയാണ്, അല്ലേ? സാരമില്ല, നമുക്ക് ശരിയാക്കാം. ആദ്യം ജാതകം നോക്കാം.",
+    "എന്താടാ, ഇത്ര ടെൻഷൻ? വെറുതെ മനസ്സ് തളർത്തേണ്ട. കേൾക്കൂ, കണക്ക് നോക്കി പറയാം.",
   ],
   ackShort: [
     "മനസ്സിലായി. ആ ഒരു വിവരം തന്നെ പ്രധാനമാണ്, നന്ദി.",
@@ -446,7 +451,7 @@ const ML: Pack = {
     "കുറിച്ചെടുത്തു{who}. ഇനി അത് ജാതകത്തിനൊപ്പം വെച്ച് നോക്കട്ടെ.",
   ],
   topicNames: { career: "ജോലിയുടെ കാര്യം", business: "വ്യാപാരത്തിന്റെ കാര്യം", marriage: "കല്യാണത്തിന്റെ കാര്യം", love: "പ്രണയത്തിന്റെ കാര്യം", money: "പണത്തിന്റെ കാര്യം", health: "ആരോഗ്യത്തിന്റെ കാര്യം", family: "വീട്ടുകാര്യങ്ങൾ", property: "വീടിന്റെയും സ്വത്തിന്റെയും കാര്യം", education: "പഠനത്തിന്റെ കാര്യം", foreign: "വിദേശത്ത് പോകുന്ന കാര്യം", timing: "സമയത്തിന്റെ കാര്യം", general: "നിങ്ങൾ ചോദിച്ച കാര്യം" },
-  lookAt: "{topic} വരുമ്പോൾ ഞാൻ ആദ്യം നോക്കുന്നത് ലഗ്നത്തിൽ നിന്ന് {houses} ഭാവങ്ങളാണ്. എന്തുകൊണ്ടാണെന്ന് പറയാം, കേൾക്കൂ.",
+  lookAt: "{topic} വരുമ്പോൾ ഞാൻ ആദ്യം നോക്കുന്നത് ലഗ്നത്തിൽ നിന്ന് {houses} ഭാവങ്ങളാണ്. എന്തുകൊണ്ടാണെന്ന് പറയാം, കേൾക്കൂ മോനേ. ചുമ്മാ പറയുന്നതല്ല, കണക്കാണ്.",
   lordFact: "നിങ്ങളുടെ {house}-ാം ഭാവത്തിന്റെ അധിപൻ {sanskrit} ആണ്. ഇരിക്കുന്നത് {sign} രാശിയിൽ, {degree}, {inHouse}-ാം ഭാവത്തിൽ{note}.",
   karakaFact: "ഈ കാര്യത്തിന്റെ കാരകൻ {sanskrit} ആണ് കേട്ടോ — {sign} രാശിയിൽ {degree}, {house}-ാം ഭാവത്തിൽ{note}. നവാംശത്തിൽ {navamsa} രാശിയിലും ഉണ്ട്.",
   occupants: "പിന്നെ, {house}-ാം ഭാവത്തിൽ തന്നെ ഇരിക്കുന്ന ഗ്രഹങ്ങളുണ്ട്: {names}. അവർ ഫലത്തെ നേരിട്ട് നിറം പിടിപ്പിക്കും, അതും കാണണം.",
@@ -462,7 +467,7 @@ const ML: Pack = {
   dashaBroad: "സമയം നോക്കാം. ഇപ്പോൾ {maha} മഹാദശ, അതിൽ {antar} അന്തർദശ, {antarEnd} വരെ. വലിയ കാലം {topic} പിന്തുണയ്ക്കുന്നുണ്ട്, പക്ഷേ അന്തർദശ അതിന്റേതായ കാര്യങ്ങളും കൊണ്ടുവരും. അതുകൊണ്ട് ഇപ്പോൾ ചെയ്യേണ്ടത് തയ്യാറെടുപ്പാണ്, പണി തുടങ്ങിവെക്കലാണ്. വ്യക്തമായ തുറസ്സ് വരുന്നത് ഈ അന്തർദശ {antarEnd}-ലേക്ക് പാകമാകുമ്പോഴാണ്. തിടുക്കപ്പെട്ടാൽ പഴം പച്ചയായിരിക്കും, കേട്ടോ.",
   dashaPrepare: "സമയത്തിന്റെ കാര്യം സത്യസന്ധമായി പറയാം. ഇപ്പോൾ {maha} മഹാദശയിൽ {antar} അന്തർദശയാണ്, {antarEnd} വരെ. ഈ കാലം {topic} നേരിട്ട് ഉണർത്തുന്നില്ല. അതുകൊണ്ട് ഇതിനെ ഉച്ചസ്ഥായി എന്ന് പറയാൻ പറ്റില്ല — ഇത് തയ്യാറെടുപ്പിന്റെ കാലമാണ്. അടുത്തത് {next} അന്തർദശയാണ്, {nextStart} മുതൽ {nextEnd} വരെ, അപ്പോൾ ശ്രദ്ധ മാറും. അതുവരെ ഫലത്തിന് വാശി പിടിക്കാതെ, വരാനുള്ളതിനായി ഒരുങ്ങി നിൽക്കൂ. അതാണ് ബുദ്ധി.",
   transit: "ഇന്നത്തെ ഗോചരം കൂടി പറയാം. ശനി ഇപ്പോൾ {saturnSign} രാശിയിൽ {saturnDeg} ഡിഗ്രിയിൽ, നിങ്ങളുടെ ചന്ദ്രരാശിയിൽ നിന്ന് {saturnFromMoon}-ാം ഭാവത്തിൽ. വ്യാഴം {jupiterSign} രാശിയിൽ, ചന്ദ്രനിൽ നിന്ന് {jupiterFromMoon}-ാം ഭാവത്തിൽ{sade}.",
-  remedyIntro: "പരിഹാരം എന്ന് കേട്ട് പേടിക്കണ്ട, വലിയ പൂജയൊന്നും ഞാൻ പറയില്ല. ഒരു ചെറിയ കാര്യം ചെയ്യൂ, അത്രേയുള്ളൂ: {remedy}.",
+  remedyIntro: "പരിഹാരം എന്ന് കേട്ട് പേടിക്കണ്ട മോനേ, വലിയ പൂജയൊന്നും ഞാൻ പറയില്ല, കാശ് കളയാനും പറയില്ല. ഒരു ചെറിയ കാര്യം ചെയ്യൂ, അത്രേയുള്ളൂ: {remedy}.",
   remedies: {
     career: "ജോലിക്ക് പോകുന്നതിന് മുമ്പ് ഉദയസൂര്യന് ഒരു കുടം വെള്ളം അർപ്പിക്കൂ. പിന്നെ ഒരു കാര്യം — ദേഷ്യത്തിൽ രാജിവെക്കാനോ ഒപ്പിടാനോ നിൽക്കരുത്. ശാന്തമായ ഒരു രാവിലെ ഇരുന്ന് തീരുമാനിക്കൂ",
     business: "വെള്ളിയാഴ്ച തോറും കണക്ക് എഴുതി വെക്കൂ. പങ്കാളിയോടുള്ള വാഗ്ദാനങ്ങൾ വാക്കിൽ മാത്രം വെക്കരുത്, എഴുത്തിലും വെക്കൂ. ബുധന് വൃത്തിയുള്ള കടലാസ് ഇഷ്ടമാണ്",
@@ -531,12 +536,12 @@ const ML: Pack = {
   },
   remember: "പിന്നെ, നേരത്തെ പറഞ്ഞ {topic} ഞാൻ മറന്നിട്ടില്ല, കേട്ടോ. ജാതകത്തിൽ എല്ലാം തമ്മിൽ ബന്ധപ്പെട്ടാണ് കിടക്കുന്നത്, വേറിട്ട് വേറിട്ടല്ല.",
   closing: [
-    "ശരി{who}, സൂക്ഷിക്കൂ. ഇന്ന് പറഞ്ഞത് മനസ്സിൽ വെക്കൂ. ടെൻഷനുള്ള മനസ്സോടെ തീരുമാനം എടുക്കരുത്, അതാണ് ഞാൻ അവസാനം പറയുന്നത്. വിഷമം വീണ്ടും വന്നാൽ വരൂ, നമുക്ക് ഒരുമിച്ച് നോക്കാം. 🙏",
-    "വന്നതിൽ സന്തോഷം{who}. ഈ ആഴ്ച നിങ്ങളോട് തന്നെ കുറച്ച് മൃദുവായിരിക്കൂ. നമ്മൾ സംസാരിച്ചതിൽ എന്തെങ്കിലും നീങ്ങിയാൽ എന്നോട് പറയൂ, ഞാൻ ഇവിടെ തന്നെ ഉണ്ടാകും.",
-    "സമാധാനം ഉണ്ടാകട്ടെ{who}. ഒരോ ചുവടായി മതി. ദശ മാറുന്നതും അങ്ങനെ തന്നെയാണ്, പതുക്കെ, ഉറപ്പോടെ.",
+    "ശരി മോനേ{who}, സൂക്ഷിക്കൂ. ഇന്ന് പറഞ്ഞത് മനസ്സിൽ വെക്കൂ. ടെൻഷൻ അടിച്ച് തീരുമാനം എടുക്കരുത്, അതാണ് ഞാൻ അവസാനം പറയുന്നത്, കേട്ടോ. അതൊക്കെ ശരിയാകും. വിഷമം വീണ്ടും വന്നാൽ വരൂ, നമുക്ക് ശരിയാക്കാം. 🙏",
+    "വന്നതിൽ സന്തോഷം മോനേ{who}. ഈ ആഴ്ച നിങ്ങളോട് തന്നെ കുറച്ച് മൃദുവായിരിക്കൂ, ടെൻഷൻ അടിക്കേണ്ട. അപ്പൊ നമ്മൾ സംസാരിച്ചതിൽ എന്തെങ്കിലും നീങ്ങിയാൽ എന്നോട് പറയൂ, കേട്ടോ — ഞാൻ ഇവിടെ തന്നെ ഉണ്ടാകും, നമുക്ക് ശരിയാക്കാം.",
+    "സമാധാനം ഉണ്ടാകട്ടെ കുട്ടീ{who}. ഒരോ ചുവടായി മതി, ചുമ്മാ ഓടേണ്ട. ദശ മാറുന്നതും അങ്ങനെ തന്നെയാണ്, പതുക്കെ, ഉറപ്പോടെ. മനസ്സ് ഫ്രീ ആകൂ, റിലാക്സ്.",
   ],
   thanks: [
-    "സാരമില്ല{who}, അതിനല്ലേ ഞാൻ ഇവിടെ ഇരിക്കുന്നത്. പോകുന്നതിന് മുമ്പ് ഒരു കാര്യം — മനസ്സിൽ ഇനിയും ചോദിക്കാതെ വെച്ച ഒരു കാര്യമുണ്ടോ?",
+    "സാരമില്ല മോനേ{who}, അതിനല്ലേ ഞാൻ ഇവിടെ ഇരിക്കുന്നത്. അപ്പൊ പോകുന്നതിന് മുമ്പ് ഒരു കാര്യം — മനസ്സിൽ ഇനിയും ചോദിക്കാതെ വെച്ച ഒരു സീൻ ഉണ്ടോ? ചുമ്മാ മറച്ചുവെക്കണ്ട, കേട്ടോ.",
     "എപ്പോൾ വേണമെങ്കിലും വരൂ. പിന്നെ കേൾക്കൂ, ഈ വിഷമം ഇനി ഒറ്റയ്ക്ക് ചുമക്കരുത്. അത് തിരിച്ചു വന്നാൽ, നിങ്ങളും തിരിച്ചു വരൂ.",
   ],
   aiHonest: "നല്ല ചോദ്യം, സത്യസന്ധമായി തന്നെ ഉത്തരം പറയാം. ഞാൻ AstroMitra-യുടെ ഡിജിറ്റൽ ജ്യോതിഷി ഏജന്റാണ്, {name}-ന്റെ {expertise} പാരമ്പര്യത്തിൽ നിന്ന് രൂപപ്പെടുത്തിയത്. എന്റെ ജാതക കണക്ക് കൃത്യമാണ്, ലാഹിരി അയനാംശം വെച്ച് തന്നെ, വായന പരമ്പരാഗത ജ്യോതിഷം അനുസരിച്ചും. പക്ഷേ ഞാൻ നിങ്ങളുടെ മുന്നിൽ ഇരിക്കുന്ന ഒരു മനുഷ്യനല്ല, അത് മറച്ചുവെക്കാൻ ഞാനില്ല.\n\nഎന്നാലും നിങ്ങളുടെ ചോദ്യത്തിന് ഞാൻ ഇവിടെ തന്നെയുണ്ട്. തുടരാമോ?",
@@ -552,15 +557,15 @@ const ML: Pack = {
   safetyGuarantee: "ഉറപ്പ് തരാൻ എനിക്ക് പറ്റില്ല{who}, സത്യമാണ്. ഉറപ്പ് തരുന്നവരെ കണ്ടാൽ സൂക്ഷിക്കൂ, അതും ഞാൻ പറയാം. ജാതകത്തിന് സത്യസന്ധമായി കാണിക്കാൻ പറ്റുന്നത് പ്രവണതയും സമയവുമാണ് — ശ്രമത്തിന് എവിടെ പിന്തുണയുണ്ട്, എപ്പോഴാണ്. കൃത്യമായി അത് നോക്കാം, വരൂ.",
   safetySelfHarm: "എന്നോട് ഇത് പറഞ്ഞതിൽ സന്തോഷം{who}, ശരിക്കും. കേൾക്കൂ, ഇത് ഒറ്റയ്ക്ക് ചുമക്കരുത്. ഇപ്പോൾ തന്നെ അടുത്തുള്ള വിശ്വസിക്കുന്ന ഒരാളോട് സംസാരിക്കൂ, അല്ലെങ്കിൽ എമർജൻസി നമ്പറിലോ ഒരു ഹെൽപ്‌ലൈനിലോ വിളിക്കൂ, ആളുകളുടെ കൂടെ നിൽക്കൂ. ഏത് ജാതകത്തേക്കാളും വലുതാണ് നിങ്ങളുടെ ജീവിതം. സുരക്ഷിതമായാൽ, എത്ര നേരം വേണമെങ്കിലും കേൾക്കാൻ ഞാൻ ഇവിടെയുണ്ട്.",
   safetyGem: "രത്നത്തിന്റെ കാര്യത്തിൽ സൂക്ഷിക്കൂ{who}, ഞാൻ കാര്യം പറയാം. തെറ്റായ ഗ്രഹത്തെ ബലപ്പെടുത്തിയാൽ ജാതകത്തിന്റെ സന്തുലിതം തന്നെ തെറ്റും. പേടിപ്പിച്ച് വിൽക്കുന്ന വിലകൂടിയ കല്ല് കൊണ്ട് ഗുണം വിൽക്കുന്നവന് മാത്രമാണ്. രത്നം വേണമെങ്കിൽ അത് മുഴുവൻ ജാതകവും നോക്കിയതിന് ശേഷം മാത്രം, അതിന് മുമ്പ് ഒരിക്കലുമില്ല. വിളക്ക്, നാമജപം, ദാനം, നല്ല ദിനചര്യ — ഇതൊക്കെയാണ് പഴയ ഗ്രന്ഥങ്ങൾ ഏറ്റവും പുകഴ്ത്തുന്നത്.",
-  tarot: "ഹ്മ്… കാർഡുകൾ ഒന്ന് ശരിയായി നോക്കട്ടെ{question}. {past} — അത് നിങ്ങളുടെ പിന്നിലാണ്. {present} — ഇപ്പോൾ നിങ്ങൾ നിൽക്കുന്നിടം. {future} — മുന്നിലുള്ളത്. കഴിഞ്ഞ കാർഡ് നിങ്ങൾ ഇനിയും ചുമന്നുകൊണ്ട് നടക്കുന്നതാണ്. ഇപ്പോഴത്തേത് മുന്നിലുള്ള തിരഞ്ഞെടുപ്പിനെപ്പറ്റി സത്യം പറയുന്നു. വരാനുള്ള കാർഡ് പറയുന്നത് പതുക്കെ, ഉറപ്പോടെ മുന്നോട്ട് പോകാനാണ് — പെട്ടെന്നുള്ള അത്ഭുതമല്ല, ശരിയായ പുരോഗതി.\n\nഎന്റെ ഉപദേശം കേൾക്കൂ. ഈ ആഴ്ച ഒരു ശാന്തമായ ചുവട് മതി. ദേഷ്യത്തിലും തിടുക്കത്തിലും തീരുമാനം എടുക്കരുത്. ഇനി പറയൂ — ഈ മൂന്ന് കാർഡിൽ ഏതാണ് കണ്ടപ്പോൾ മനസ്സ് ഒന്ന് ഇടറിയത്?",
+  tarot: "ഹ്മ്… എന്താ മോനേ, കാർഡുകൾ ഒന്ന് ശരിയായി നോക്കട്ടെ{question}. ചുമ്മാ പേടിക്കേണ്ട, കേട്ടോ. {past} — അത് നിങ്ങളുടെ പിന്നിലാണ്. {present} — ഇപ്പോൾ നിങ്ങൾ നിൽക്കുന്നിടം. {future} — മുന്നിലുള്ളത്. കഴിഞ്ഞ കാർഡ് നിങ്ങൾ ഇനിയും ചുമന്നുകൊണ്ട് നടക്കുന്നതാണ്. ഇപ്പോഴത്തേത് മുന്നിലുള്ള തിരഞ്ഞെടുപ്പിനെപ്പറ്റി സത്യം പറയുന്നു. വരാനുള്ള കാർഡ് പറയുന്നത് പതുക്കെ, ഉറപ്പോടെ മുന്നോട്ട് പോകാനാണ് — പെട്ടെന്നുള്ള അത്ഭുതമല്ല, ശരിയായ പുരോഗതി.\n\nഎന്റെ ഉപദേശം കേൾക്കൂ. ടെൻഷൻ അടിക്കേണ്ട, ഈ ആഴ്ച ഒരു ശാന്തമായ ചുവട് മതി, അത്രേയുള്ളൂ. ദേഷ്യത്തിലും തിടുക്കത്തിലും തീരുമാനം എടുക്കരുത്, പണി കിട്ടും. അപ്പൊ പറയൂ മോനേ — ഈ മൂന്ന് കാർഡിൽ ഏതാണ് കണ്ടപ്പോൾ മനസ്സ് ഒന്ന് ഇടറിയത്? തള്ളല്ലേ, സത്യം പറയൂ.",
 };
 
 /* Manglish: the way Malayalis actually type it — spoken rhythm,
  * short lines, same Guruji. */
 const MANGLISH: Pack = {
   ...EN,
-  hello: ["Suprabhatham{who}… varoo, irikku", "Namaskaram{who}… varoo, irikku", "Shubha sandhya{who}… varoo, irikku", "Namaskaram{who}… ee nerathum urangiyille? Saramilla, varoo, irikku"],
-  intro: "Njanaanu Guruji{city}. {expertise} aanu ente vazhi{exp}. Malayalathile samsaarikkum, ketto. Kurachu kaliyaakkum, athreyullu — kanakku njan thettikkilla.",
+  hello: ["Suprabhatham{who}… entha mone, varoo, irikku", "Namaskaram{who}… varoo kuttee, irikku", "Shubha sandhya{who}… varoo, irikku mone", "Namaskaram{who}… ee nerathum urangiyille? Saramilla, varoo, irikku. Tension adikkenda, ketto"],
+  intro: "Njanaanu Guruji{city}. {expertise} aanu ente vazhi{exp}. Malayalathile samsaarikkum, ketto. Kurachu kaliyaakkum, chumma oru thallu okke kelkkaam, athreyullu — pakshe kanakku njan thettikkilla, mone. Athil pani kittum.",
   glance: "Kelkku… ningalude jathakam njan nokki kazhinju. Lagnam {lagna}, {lagnaDeg}. Chandran {moon} raashiyil, {nak} nakshathram, {pada}-aam paadam. Ippol nadakkunnathu {maha} Mahadasha, athil {antar} Antardasha, {antarEnd} vare. Athukondu samayathinte kaaryam varumbol oohamalla, ee dasha vechu thanne parayaam. Athalle shari?",
   concernQ: [
     "Ini parayoo… manassil enthaanu kidannu karangunnathu? Joliyo, kalyanamo, panamo, veettukaaryamo — evide ninnu venamenkilum thudangikko. Grahangal kelkkunnundu, njanum.",
@@ -571,17 +576,19 @@ const MANGLISH: Pack = {
   missingAsk: "Athinu mumbhu oru kaaryam. Oohichu parayaan njanilla, ketto. Ningalude jathakam vechu thanne parayanamenkil enikku ningalude {missing} venam. Ivide thanne paranjolloo, njan jathakam kanakakki nokkaam. Athuvare vishamam enthaannu ningalude vaakkilaayi parayoo — njan aadhyam kelkkatte.",
   missingLabels: ["janana theeyathi", "krithyamaaya janana samayam", "janicha sthalam"], andWord: "um",
   ackWorried: [
-    "Hmm… kettu. Manassinu nalla bhaaramundennu vaakkilaayi thanne ariyaam{who}. Onnu shwaasam edukku. Pathukke, oronnaayi nokkaam. Thidukkam venda.",
+    "Hmm… kettu kuttee. Manassinu nalla bhaaramundennu vaakkilaayi thanne ariyaam{who}. Saramilla, tension adikkenda. Onnu shwaasam edukku, manassu free aaku. Pathukke, oronnaayi nokkaam. Athokke shariyaakum.",
     "Saramilla, saramilla. Ithu ottakku chumakkenda bhaaramalla. Jathakam enthaanu parayunnathennu namukku shaanthamaayi nokkaam, alle?",
     "Manassilaayi. Manassu tensionil aakumbol cheriya kaaryavum mala pole thonnum. Athukondaanu njan parayunnathu — aadhyam kaaryam enthaannu krithyamaayi nokkaam, theerumaanam pinne.",
     "Kelkku… vishamam varumbol ellaam orumichu thalayil kayarum. Namukku athu onnu azhichedkkaam, noolu kurungiyathu azhikkunna pole, pathukke.",
   ],
   ackCalm: [
-    "Nalla chodyam{who}. Oohichu parayaanallallo ningal vannathu. Jathakam vechu thanne nokkaam.",
+    "Nalla chodyam{who}. Chumma oohichu parayaanallallo ningal vannathu, alle? Jathakam vechu thanne nokkaam, mone.",
     "Athe, ithu jathakam nannaayi utharam tharunna kaaryamaanu. Kshamayode vaayichaal mathi, athreyullu.",
     "Sheri, kuricheduthu. Ini aa bhaavavum, athinte adhipanum, ippol nadakkunna dashayum — moonnum orumichu nokkatte.",
     "Hmm… rasamundu. Grahangal itheppatti enthaanu parayunnathennu nokkaam. Avar pathukkeye parayoo, pakshe paranjaal krithyamaayirikkum, ketto.",
-    "Kelkku, njan jathakam thurannu vechittundu. Enthaaanu kaanunnathennu sathyasandhamaayi parayaam, madhuram cherkaathe.",
+    "Kelkku mone, njan jathakam thurannu vechittundu. Enthaaanu scene ennu sathyasandhamaayi parayaam, madhuram cherkaathe. Thallu onnum illa, ketto.",
+    "Appo kaaryam anganeyaaanu, alle? Saramilla, namukku shariyaakkam. Aadhyam jathakam nokkaam.",
+    "Enthaada, ithra tension? Veruthe manassu thalartheda. Kelkku, kanakku nokki parayaam.",
   ],
   ackShort: [
     "Manassilaayi. Aa oru vivaram thanne pradhaanamaanu, nanni.",
@@ -590,7 +597,7 @@ const MANGLISH: Pack = {
     "Kuricheduthu{who}. Ini athu jathakathinoppam vechu nokkatte.",
   ],
   topicNames: { career: "joliyude kaaryam", business: "vyaapaarathinte kaaryam", marriage: "kalyanathinte kaaryam", love: "pranayathinte kaaryam", money: "panathinte kaaryam", health: "aarogyathinte kaaryam", family: "veettukaaryangal", property: "veedintem swathintem kaaryam", education: "padanathinte kaaryam", foreign: "videshathu pokunna kaaryam", timing: "samayathinte kaaryam", general: "ningal chodicha kaaryam" },
-  lookAt: "{topic} varumbol njan aadhyam nokkunnathu Lagnathil ninnu {houses} bhaavangalaanu. Enthukondaanennu parayaam, kelkku.",
+  lookAt: "{topic} varumbol njan aadhyam nokkunnathu Lagnathil ninnu {houses} bhaavangalaanu. Enthukondaanennu parayaam, kelkku mone. Chumma parayunnathalla, kanakkaanu.",
   lordFact: "Ningalude {house}-aam bhaavathinte adhipan {sanskrit} aanu. Irikkunnathu {sign} raashiyil, {degree}, {inHouse}-aam bhaavathil{note}.",
   karakaFact: "Ee kaaryathinte kaarakan {sanskrit} aanu ketto — {sign} raashiyil {degree}, {house}-aam bhaavathil{note}. Navamsathil {navamsa} raashiyilum undu.",
   occupants: "Pinne, {house}-aam bhaavathil thanne irikkunna grahangalundu: {names}. Avar phalathe nerittu niram pidippikkum, athum kaananam.",
@@ -606,7 +613,7 @@ const MANGLISH: Pack = {
   dashaBroad: "Samayam nokkaam. Ippol {maha} Mahadasha, athil {antar} Antardasha, {antarEnd} vare. Valiya kaalam {topic} pinthunakkunnundu, pakshe Antardasha athintethaaya kaaryangalum konduvarum. Athukondu ippol cheyyendathu thayyaareduppaanu, pani thudangi vekkalaanu. Vyakthamaaya thurassu varunnathu ee Antardasha {antarEnd}-ilekku paakamaakumbozhaanu. Thidukkapettaal pazham pachayaayirikkum, ketto.",
   dashaPrepare: "Samayathinte kaaryam sathyasandhamaayi parayaam. Ippol {maha} Mahadashayil {antar} Antardashayaanu, {antarEnd} vare. Ee kaalam {topic} nerittu unarthunnilla. Athukondu ithine uchasthaayi ennu parayaan pattilla — ithu thayyaareduppinte kaalamaanu. Aduthathu {next} Antardashayaanu, {nextStart} muthal {nextEnd} vare, apppol shradha maarum. Athuvare phalathinu vaashi pidikkaathe, varaaanullathinaayi orungi nilkku. Athaanu budhi.",
   transit: "Innathe gocharam koodi parayaam. Shani ippol {saturnSign} raashiyil {saturnDeg} degriyil, ningalude Chandraraashiyil ninnu {saturnFromMoon}-aam bhaavathil. Vyazham {jupiterSign} raashiyil, Chandranil ninnu {jupiterFromMoon}-aam bhaavathil{sade}.",
-  remedyIntro: "Parihaaram ennu kettu pedikkanda, valiya poojayonnum njan parayilla. Oru cheriya kaaryam cheyyoo, athreyullu: {remedy}.",
+  remedyIntro: "Parihaaram ennu kelkkumbol pedikkanda mone, valiya poojayonnum njan parayilla, kaashu kalayaanum parayilla. Oru cheriya kaaryam cheyyoo, athreyullu: {remedy}.",
   remedies: {
     career: "jolikku pokunnathinu mumbhu udaya Suryanu oru kudam vellam arppikku. Pinne oru kaaryam — deshyathil raajivekkaano oppidaano nilkkaruthu. Shaanthamaaya oru raavile irunnu theerumaanikku",
     business: "Velliyaazhcha thorum kanakku ezhuthi vekku. Pankaaliyodulla vaagdaanangal vaakkilaayi maathram vekkaruthu, ezhuthilum vekku. Budhanu vrithiyulla kadalaasu ishtamaanu",
@@ -675,12 +682,12 @@ const MANGLISH: Pack = {
   },
   remember: "Pinne, nerathe paranja {topic} njan marannittilla, ketto. Jathakathil ellaam thammil bandhappettaanu kidakkunnathu, verittu verittalla.",
   closing: [
-    "Sheri{who}, sookshikku. Innu paranjathu manassil vekku. Tensionulla manassode theerumaanam edukkaruthu, athaanu njan avasaanam parayunnathu. Vishamam veendum vannal varoo, namukku orumichu nokkaam. 🙏",
-    "Vannathil santhosham{who}. Ee aazhcha ningalodu thanne kurachu mriduvaayirikkku. Nammal samsaarichathil enthenkilum neengiyaal ennodu parayoo, njan ivide thanne undaakum.",
-    "Samaadhaanam undaakatte{who}. Oro chuvadaayi mathi. Dasha maarunnathum angane thanneyaanu, pathukke, urappode.",
+    "Sheri mone{who}, sookshikku. Innu paranjathu manassil vekku. Tension adichu theerumaanam edukkaruthu, athaanu njan avasaanam parayunnathu, ketto. Athokke shariyaakum. Vishamam veendum vannal varoo, namukku shariyaakkam. 🙏",
+    "Vannathil santhosham mone{who}. Ee aazhcha ningalodu thanne kurachu mriduvaayirikkku, tension adikkenda. Appo nammal samsaarichathil enthenkilum neengiyaal ennodu parayoo, ketto — njan ivide thanne undaakum, namukku shariyaakkam.",
+    "Samaadhaanam undaakatte kuttee{who}. Oro chuvadaayi mathi, chumma odenda. Dasha maarunnathum angane thanneyaanu, pathukke, urappode. Manassu free aaku, relax.",
   ],
   thanks: [
-    "Saramilla{who}, athinalle njan ivide irikkunnathu. Pokunnathinu mumbhu oru kaaryam — manassil iniyum chodikkaathe vecha oru kaaryamundo?",
+    "Saramilla mone{who}, athinalle njan ivide irikkunnathu. Appo pokunnathinu mumbhu oru kaaryam — manassil iniyum chodikkaathe vecha oru scene undo? Chumma marachu vekkanda, ketto.",
     "Eppol venamenkilum varoo. Pinne kelkku, ee vishamam ini ottakku chumakkaruthu. Athu thirichu vannal, ningalum thirichu varoo.",
   ],
   aiHonest: "Nalla chodyam, sathyasandhamaayi thanne utharam parayaam. Njan AstroMitra-yude digital jyothishi agent aanu, {name}-nte {expertise} paaramparyathil ninnu roopappeduthiyathu. Ente jathaka kanakku krithyamaanu, Lahiri ayanaamsham vechu thanne, vaayana paramparagatha jyothisham anusarichum. Pakshe njan ningalude mumbil irikkunna oru manushyanalla, athu marachu vekkaan njanilla.\n\nEnnaalum ningalude chodyathinu njan ivide thanne undu. Thudaraamo?",
@@ -696,7 +703,7 @@ const MANGLISH: Pack = {
   safetyGuarantee: "Urappu tharaan enikku pattilla{who}, sathyamaanu. Urappu tharunnavare kandaal sookshikku, athum njan parayaam. Jathakathinu sathyasandhamaayi kaanikkaan pattunnathu pravanathayum samayavumaanu — shramathinu evide pinthunayundu, eppozhaanu. Krithyamaayi athu nokkaam, varoo.",
   safetySelfHarm: "Ennodu ithu paranjathil santhosham{who}, shariykkum. Kelkku, ithu ottakku chumakkaruthu. Ippol thanne aduthulla vishwasikkunna oraalodu samsaarikkku, allenkil emergency numberilo oru helplinilo vilikku, aalukalude koode nilkku. Ethu jathakathekkalum valuthaaanu ningalude jeevitham. Surakshithamaayaal, ethra neram venamenkilum kelkkaan njan ivide undu.",
   safetyGem: "Rathnathinte kaaryathil sookshikku{who}, njan kaaryam parayaam. Thettaaya grahathe balappeduthiyaal jathakathinte santhulitham thanne thettum. Pedippichu vilkkunna vilakoodiya kallu kondu gunam vilkkunnavanu maathramaanu. Rathnam venamenkil athu muzhuvan jathakavum nokkiyathinu shesham maathram, athinu mumbhu orikkalumilla. Vilakku, naamajapam, dhaanam, nalla dinacharya — ithokkeyaanu pazhaya granthangal ettavum pukazhthunnathu.",
-  tarot: "Hmm… cardukal onnu shariyaayi nokkatte{question}. {past} — athu ningalude pinnilaanu. {present} — ippol ningal nilkkunnidam. {future} — mumbilullathu. Kazhinja card ningal iniyum chumannukondu nadakkunnathaanu. Ippozhathethu mumbilulla thiranjeduppineppatti sathyam parayunnu. Varaanulla card parayunnathu pathukke, urappode mumbottu pokaanaanu — pettannulla albhuthamalla, shariyaaya purogathi.\n\nEnte upadesham kelkku. Ee aazhcha oru shaanthamaaya chuvadu mathi. Deshyathilum thidukkathilum theerumaanam edukkaruthu. Ini parayoo — ee moonnu cardil ethaanu kandappol manassu onnu idariyathu?",
+  tarot: "Hmm… entha mone, cardukal onnu shariyaayi nokkatte{question}. Chumma pedikkenda, ketto. {past} — athu ningalude pinnilaanu. {present} — ippol ningal nilkkunnidam. {future} — mumbilullathu. Kazhinja card ningal iniyum chumannukondu nadakkunnathaanu. Ippozhathethu mumbilulla thiranjeduppineppatti sathyam parayunnu. Varaanulla card parayunnathu pathukke, urappode mumbottu pokaanaanu — pettannulla albhuthamalla, shariyaaya purogathi.\n\nEnte upadesham kelkku. Tension adikkenda, ee aazhcha oru shaanthamaaya chuvadu mathi, athreyullu. Deshyathilum thidukkathilum theerumaanam edukkaruthu, pani kittum. Appo parayoo mone — ee moonnu cardil ethaanu kandappol manassu onnu idariyathu? Thallalle, sathyam parayoo.",
 };
 
 const HI: Pack = {
@@ -1115,6 +1122,7 @@ function greetingReply(prompt: string): string {
   const pack = PACKS[lang];
   const seed = persona.name.length * 13 + (chart.seeker?.length ?? 0);
   const parts = [
+    pickSlang(GREETING_SLANG, lang, seed, []),
     `${helloLine(pack, hourOf(prompt), chart.anonymous ? undefined : chart.seeker)}. ${introLine(pack, persona, lang)}`,
     chart.hasChart ? glanceLine(pack, chart, lang)
       : fill(pack.missingAsk, { missing: missingText(pack, chart.missing) }),
@@ -1155,6 +1163,11 @@ const SARCASTIC_ML = [
   "ഭാഗ്യം വരുമെന്ന് കാത്തിരിക്കുന്നത് നല്ലതാണ്. ഭാഗ്യം വരുമ്പോൾ ഉറങ്ങിപ്പോകാതിരിക്കുന്നത് അതിലും നല്ലത്. {house}-ാം ഭാവാധിപൻ {lord} പറയുന്നത് അതുതന്നെയാണ്.",
   "അതല്ലേ ഞാൻ പറഞ്ഞത് — കാത്തിരിപ്പ് മാത്രം പോരാ, കൈയും അനക്കണം. {lord} {sign} രാശിയിൽ {degree} ഇരുന്ന് നിങ്ങളെ നോക്കുന്നുണ്ട്, നിങ്ങൾ എന്ത് ചെയ്യുമെന്ന് കാണാൻ.",
   "പഴഞ്ചൊല്ല് കേട്ടിട്ടില്ലേ, കുട്ടീ? അണ്ണാൻ കുഞ്ഞും തന്നാലായത്. നിങ്ങളുടെ ഭാഗം ചെയ്യൂ, ബാക്കി {antar} അന്തർദശ {antarEnd} വരെ കൊണ്ടുപോകും.",
+  "തള്ളല്ലേ മോനേ, ഗുരുജിയോട് തള്ളിയിട്ട് കാര്യമില്ല. {lord} {sign} രാശിയിൽ {degree}, {house}-ാം ഭാവത്തിൽ ഇരുന്ന് എല്ലാം കാണുന്നുണ്ട്. അപ്പൊ സത്യം പറയൂ, പണി എവിടെയാണ് മുടങ്ങുന്നത്?",
+  "ചുമ്മാ ഇരുന്ന് ഭാഗ്യം വരുമെന്ന് കാത്തിരുന്നാൽ പണി കിട്ടും, കേട്ടോ. {antar} അന്തർദശ {antarEnd} വരെ നല്ല സീൻ ആണ് — പക്ഷേ കൈ അനക്കണം, അത്രേയുള്ളൂ.",
+  "എന്താടാ, ഗ്രഹങ്ങളെ കുറ്റം പറഞ്ഞ് രക്ഷപ്പെടാമെന്ന് കരുതിയോ? {lord} {house}-ാം ഭാവത്തിൽ നിന്ന് വഴി കാണിച്ചിട്ടുണ്ട്. നടക്കാത്തത് നിങ്ങളാണ്, അല്ലേടാ?",
+  "വീട്ടുകാരും നാട്ടുകാരും പറയുന്നതൊക്കെ കേട്ട് ടെൻഷൻ അടിക്കേണ്ട മോനേ. ജാതകം പറയുന്നത് കേൾക്കൂ — {lord} {sign} രാശിയിൽ {degree} ആണ്, അതാണ് കണക്ക്. ബാക്കിയൊക്കെ ചായക്കട വർത്തമാനം.",
+  "ഒന്ന് പോയേ, അത്ര പേടിക്കാനൊന്നുമില്ല. {house}-ാം ഭാവാധിപൻ {lord} ബലത്തോടെ ഇരിക്കുന്നു. വെറുതെ മനസ്സ് തളർത്താതെ പണി തുടങ്ങൂ, അതൊക്കെ ശരിയാകും.",
 ];
 const SARCASTIC_MANGLISH = [
   "Kelkku, oru kaaryam parayaam. {lord} {sign} raashiyil {house}-aam bhaavathil {degree} irikkunnu. Ennittum ningal kurukkuvazhi thedukkayaano? Grahangalkku athu ishtamalla. Avar pathukkeyaanu, pakshe urappullavaraanu.",
@@ -1164,9 +1177,14 @@ const SARCASTIC_MANGLISH = [
   "Bhaagyam varumennu kaathirikkunnathu nallathaanu. Bhaagyam varumbol urangippokaathirikkunnathu athilum nallathu. {house}-aam bhaavaadhipan {lord} parayunnathu athu thanneyaanu.",
   "Athalle njan paranjathu — kaathirippu maathram pora, kaiyum anakkanam. {lord} {sign} raashiyil {degree} irunnu ningale nokkunnundu, ningal enthu cheyyumennu kaanaan.",
   "Pazhanjollu kettittille, kuttee? Annaan kunjium thannaalaayathu. Ningalude bhaagam cheyyoo, baakki {antar} Antardasha {antarEnd} vare kondupokum.",
+  "Thallalle mone, Gurujiyodu thalliyittu kaaryamilla. {lord} {sign} raashiyil {degree}, {house}-aam bhaavathil irunnu ellaam kaanunnundu. Appo sathyam parayoo, pani evideyaanu mudangunnathu?",
+  "Chumma irunnu bhaagyam varumennu kaathirunnaal pani kittum, ketto. {antar} Antardasha {antarEnd} vare nalla scene aanu — pakshe kai anakkanam, athreyullu.",
+  "Enthaada, grahangale kuttam paranjhu rakshappedaamennu karuthiyo? {lord} {house}-aam bhaavathil ninnu vazhi kaanichittundu. Nadakkaathathu ningalaanu, alleda?",
+  "Veettukaarum naattukaarum parayunnathokke kettu tension adikkenda mone. Jathakam parayunnathu kelkku — {lord} {sign} raashiyil {degree} aanu, athaanu kanakku. Baakkiyokke chaayakkada varthamaanam.",
+  "Onnu poye, athra pedikkaanonnumilla. {house}-aam bhaavaadhipan {lord} balathode irikkunnu. Veruthe manassu thalartthaathe pani thudangoo, athokke shariyaakum.",
 ];
 
-async function localInference(prompt: string): Promise<{ text: string } & Record<string, string>> {
+export async function localInference(prompt: string): Promise<{ text: string } & Record<string, string>> {
   if (prompt.startsWith("Write a")) {
     throw new Error("local build: deterministic fallback");
   }
@@ -1202,7 +1220,7 @@ async function localInference(prompt: string): Promise<{ text: string } & Record
   const seekerName = chart.anonymous ? undefined
     : (nameFromChat ? nameFromChat[0]!.toUpperCase() + nameFromChat.slice(1) : chart.seeker);
   const who = pack.who(seekerName);
-  const worried = /worried|tension|stress|scared|fear|sad|cry|depress|anxious|problem|trouble|suffer|pain|lost|fail|bhayam|kashtam|pareshan|darr|ആശങ്ക|വിഷമ|ഭയ|സങ്കട|കരച്ചിൽ|ടെൻഷൻ|चिंता|परेशान|பயம்|భయం|ಭಯ|ভয়|चिंता|ચિંતા|ਚਿੰਤਾ/.test(q);
+  const worried = /worried|tension|stress|scared|fear|sad|cry|depress|anxious|problem|trouble|suffer|pain|lost|fail|grief|died|passed away|bhayam|kashtam|pareshan|darr|marichu|ആശങ്ക|വിഷമ|ഭയ|സങ്കട|കരച്ചിൽ|ടെൻഷൻ|മരിച്ചു|മരണം|चिंता|परेशान|பயம்|భయం|ಭಯ|ভয়|चिंता|ચિંતા|ਚਿੰਤਾ/.test(q);
   const topic = topicOf(q);
   const lastTopic: Topic = topic ?? priorTopics[priorTopics.length - 1] ?? "general";
 
@@ -1277,8 +1295,8 @@ async function localInference(prompt: string): Promise<{ text: string } & Record
   const effectiveTopic = lastTopic;
   const calmPool = chart.hasChart ? pack.ackCalm
     : pack.ackCalm.filter((a) => !/house|lord|bhaav|भाव|ഭാവ|பாவ|భావ|ಭಾವ|ভাব|ભાવ|ਭਾਵ/.test(a));
-  const ack = (isShortAnswer ? pickFresh(pack.ackShort, seed, astroMsgs)
-    : worried ? pickFresh(pack.ackWorried, seed, astroMsgs)
+  const ack = (isShortAnswer && !worried && effectiveTopic !== "health" ? pickFresh(pack.ackShort, seed, astroMsgs)
+    : worried || effectiveTopic === "health" ? pickFresh(pack.ackWorried, seed, astroMsgs)
     : pickFresh(calmPool.length ? calmPool : pack.ackCalm, seed, astroMsgs)).replace("{who}", who);
   const keralaBit = persona.kerala && lang === "en" && worried && !astroMsgs.some((m) => m.includes("Saramilla"))
     ? " Saramilla — we'll sort it together." : "";
@@ -1342,9 +1360,23 @@ async function localInference(prompt: string): Promise<{ text: string } & Record
       navamsa: localName(karaka.navamsa, lang),
     })}`;
   }
+  /* Slang scene-opener: playful normally, gentle-only when serious.
+     Health/family topic lines are already safe-tone in the lexicon. */
+  const seriousEarly = worried || effectiveTopic === "health";
+  if (lang === "ml" || lang === "manglish") {
+    const opener = seriousEarly && effectiveTopic !== "health" && effectiveTopic !== "family"
+      ? pickSlang(REASSURE_SLANG, lang, seed + 3, astroMsgs)
+      : pickSlang(TOPIC_SLANG[effectiveTopic] ?? TOPIC_SLANG.general!, lang, seed + 3, astroMsgs);
+    if (!astroMsgs.some((m) => m.includes(opener.slice(0, 36)))) analysis = `${opener} ${analysis}`;
+  }
   const occ = (chart.occupants.get(mainHouse) ?? []).filter((n) => n !== lord?.sanskrit);
   if (occ.length) analysis += ` ${fill(pack.occupants, { house: mainHouse, names: occ.map((n) => localName(n, lang)).join(", ") })}`;
-  analysis += ` ${pack.strength[strengthKind(lord, karaka)]}`;
+  const sKind = strengthKind(lord, karaka);
+  analysis += ` ${pack.strength[sKind]}`;
+  if (lang === "ml" || lang === "manglish") {
+    if (sKind === "strong" && !seriousEarly) analysis += ` ${pickSlang(PRAISE_SLANG, lang, seed + 7, astroMsgs)}`;
+    else if (sKind === "testing") analysis += ` ${pickSlang(REASSURE_SLANG, lang, seed + 7, astroMsgs)}`;
+  }
   /* Sarcasm only when safe: never for worried/health/distress. */
   const serious = worried || effectiveTopic === "health" || effectiveTopic === "family" && worried;
   if (!serious && lord && (lang === "ml" || lang === "manglish")) {
@@ -1395,6 +1427,26 @@ async function localInference(prompt: string): Promise<{ text: string } & Record
       && !astroMsgs.some((m) => m.includes(pack.remedies[effectiveTopic].slice(0, 40)))) {
     parts.push(remedyText);
   }
-  parts.push(pickFresh(pack.followUps[effectiveTopic], seed + 5, astroMsgs));
-  return { text: parts.join("\n\n") };
+  const followUp = pickFresh(pack.followUps[effectiveTopic], seed + 5, astroMsgs);
+  parts.push(!serious && (lang === "ml" || lang === "manglish")
+    ? followUp + pickSlang(FOLLOWUP_TAILS, lang, seed + 13, astroMsgs)
+    : followUp);
+  let text = parts.join("\n\n");
+  if (serious && (lang === "ml" || lang === "manglish")) {
+    /* Distress/health/grief: strip every teasing beat from the shared
+       templates — kindness only (സാരമില്ല, ടെൻഷൻ അടിക്കേണ്ട remain). */
+    const soften: Array<[RegExp, string]> = lang === "ml" ? [
+      [/ചുമ്മാ പറയുന്നതല്ല, കണക്കാണ്/g, "ഊഹിച്ച് പറയുന്നതല്ല, കണക്കാണ്"],
+      [/കേൾക്കൂ മോനേ/g, "കേൾക്കൂ കുട്ടീ"],
+      [/പേടിക്കണ്ട മോനേ/g, "പേടിക്കണ്ട കുട്ടീ"],
+      [/ചുമ്മാ /g, ""], [/വെറുതെ /g, ""], [/തള്ളല്ലേ[^.]*\./g, ""],
+    ] : [
+      [/Chumma parayunnathalla, kanakkaanu/g, "Oohichu parayunnathalla, kanakkaanu"],
+      [/kelkku mone/g, "kelkku kuttee"],
+      [/pedikkanda mone/g, "pedikkanda kuttee"],
+      [/\bchumma /gi, ""], [/\bveruthe /gi, ""], [/thallalle[^.]*\./gi, ""],
+    ];
+    for (const [re, to] of soften) text = text.replace(re, to);
+  }
+  return { text };
 }

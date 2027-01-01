@@ -1,7 +1,12 @@
 /* Guruji voice: Malayalam text-to-speech + Malayalam voice input.
  *
  * Delivery: a deep, authoritative, cinematic Malayalam elder — slow
- * (rate 0.85), low (pitch 0.8), sentence by sentence with real pauses,
+ * (base rate 0.85, pitch 0.8), spoken in short bursts with real pauses
+ * and per-burst prosody (see deliveryPlan): a teasing/slang line drops
+ * slower and lower with a longer beat after it, a rhetorical question
+ * rises, reassurance softens. Text is shaped for the ear first
+ * (shapeForSpeech): ellipses/dashes become pause beats and slang tails
+ * (കേട്ടോ, അല്ലേ?, മനസ്സിലായോ?) get a stress pause before them.
  * preferring a male ml-IN voice when the device offers one. This is a
  * generic elder delivery style, not an imitation of any real person;
  * the actual timbre depends on the Malayalam voice installed on the
@@ -107,6 +112,21 @@ const MANGLISH_WORDS: Record<string, string> = {
   jeevithathinte: "ജീവിതത്തിന്റെ", kudumbam: "കുടുംബം", aarogyam: "ആരോഗ്യം",
   vyaapaaram: "വ്യാപാരം", pranayam: "പ്രണയം", padanam: "പഠനം", videsham: "വിദേശം",
   swathu: "സ്വത്ത്", kadam: "കടം", varumaanam: "വരുമാനം", chelavu: "ചെലവ്",
+  // Slang (see src/local/slang.ts lexicon) — exact spoken forms for TTS.
+  mone: "മോനേ", kuttee: "കുട്ടീ", chekka: "ചെക്കാ", payya: "പയ്യാ",
+  alleda: "അല്ലേടാ", enthaada: "എന്താടാ", chumma: "ചുമ്മാ", veruthe: "വെറുതെ",
+  thallu: "തള്ള്", thallalle: "തള്ളല്ലേ", scene: "സീൻ", pani: "പണി",
+  kittum: "കിട്ടും", adipoli: "അടിപൊളി", kidu: "കിടു", poli: "പൊളി",
+  thakarpan: "തകർപ്പൻ", van: "വൻ", best: "ബെസ്റ്റ്", super: "സൂപ്പർ",
+  athokke: "അതൊക്കെ", shariyaakum: "ശരിയാകും", shariyaakkam: "ശരിയാക്കാം",
+  vittakke: "വിട്ടേക്ക്", tension: "ടെൻഷൻ", adikkenda: "അടിക്കേണ്ട",
+  relax: "റിലാക്സ്", free: "ഫ്രീ", aaku: "ആകൂ", kaashu: "കാശ്",
+  kettu: "കെട്ട്", pennu: "പെണ്ണ്", cherukkan: "ചെറുക്കൻ",
+  veettukaar: "വീട്ടുകാർ", naattukaar: "നാട്ടുകാർ", appo: "അപ്പൊ",
+  ippo: "ഇപ്പൊ", okke: "ഒക്കെ", athreyullu: "അത്രേയുള്ളൂ",
+  athalle: "അതല്ലേ", paranjaal: "പറഞ്ഞാൽ", manassilaakumo: "മനസ്സിലാകുമോ",
+  karimbana: "കരിമ്പന", vayal: "വയൽ", chaayakkada: "ചായക്കട",
+  chaaya: "ചായ", kudicho: "കുടിച്ചോ", poye: "പോയേ", onnu: "ഒന്ന്",
 };
 const CONS: Array<[string, string]> = [
   ["ksh", "ക്ഷ"], ["ng", "ങ"], ["nj", "ഞ"], ["kh", "ഖ"], ["gh", "ഘ"], ["ch", "ച"], ["jh", "ഝ"],
@@ -183,7 +203,10 @@ export function cleanForSpeech(text: string): string {
     .replace(/[*_#>`~|]/g, "")
     .replace(/[\u{1F300}-\u{1FAFF}\u{2600}-\u{27BF}]/gu, "")
     .replace(/[()[\]{}]/g, ", ")
-    .replace(/\s*[—–-]\s*/g, ", ")
+    // Dashes/ellipses are delivery beats, not punctuation noise: keep
+    // them as a spoken pause (…), the way Guruji actually stops.
+    .replace(/\s*[—–]\s*/g, " … ")
+    .replace(/\.{3,}/g, "…")
     .replace(/\s+/g, " ")
     .replace(/,\s*,/g, ",")
     .trim();
@@ -204,6 +227,76 @@ export function splitSentences(text: string): string[] {
     .filter(Boolean);
 }
 
+/* ---------------- Exact spoken delivery ----------------
+ * Guruji does not read paragraphs; he talks in short bursts, stops,
+ * lets a teasing line land, then asks the question. deliveryPlan()
+ * turns a reply into that queue: each burst carries its own rate,
+ * pitch and the pause after it.
+ *
+ *  kind        rate  pitch  pause-after   why
+ *  statement   0.85  0.80   300ms         elder base delivery
+ *  teasing     0.78  0.72   540ms         slang/sarcasm: slower, lower,
+ *                                         long beat so it lands
+ *  question    0.88  0.90   460ms         rhetorical rise (അല്ലേ? കേട്ടോ?)
+ *  reassure    0.80  0.76   500ms         soft, unhurried (സാരമില്ല…)
+ *  praise      0.90  0.86   420ms         a little lift (അടിപൊളി!)
+ * Short bursts (<4 words) get +120ms pause: the elder's full stop. */
+export type BurstKind = "statement" | "teasing" | "question" | "reassure" | "praise";
+export interface DeliveryBurst { text: string; kind: BurstKind; rate: number; pitch: number; pauseAfterMs: number }
+
+const TEASE_RE = /തള്ളല്ലേ|ചുമ്മാ|വെറുതെ|പണി കിട്ടും|ഒന്ന് പോയേ|എന്താടാ|അല്ലേടാ|ചെക്കാ|പയ്യാ|സീൻ|അതല്ലേ ഞാൻ പറഞ്ഞത്|thallalle|chumma|veruthe|pani kittum|enthaada|alleda|scene/i;
+const REASSURE_RE = /സാരമില്ല|ടെൻഷൻ അടിക്കേണ്ട|അതൊക്കെ ശരിയാകും|വിട്ടേക്ക്|റിലാക്സ്|ഫ്രീ ആകൂ|saramilla|tension adikkenda|athokke shariyaakum|vittakke|relax/i;
+const PRAISE_RE = /അടിപൊളി|കിടു|പൊളി|തകർപ്പൻ|ബെസ്റ്റ്|സൂപ്പർ|adipoli|kidu|thakarpan/i;
+
+export function classifyBurst(text: string): BurstKind {
+  if (/[?？]\s*$/.test(text.trim())) return "question";
+  if (TEASE_RE.test(text)) return "teasing";
+  if (PRAISE_RE.test(text)) return "praise";
+  if (REASSURE_RE.test(text)) return "reassure";
+  return "statement";
+}
+
+const BURST_PROSODY: Record<BurstKind, { rate: number; pitch: number; pauseAfterMs: number }> = {
+  statement: { rate: 0.85, pitch: 0.80, pauseAfterMs: 300 },
+  teasing:   { rate: 0.78, pitch: 0.72, pauseAfterMs: 540 },
+  question:  { rate: 0.88, pitch: 0.90, pauseAfterMs: 460 },
+  reassure:  { rate: 0.80, pitch: 0.76, pauseAfterMs: 500 },
+  praise:    { rate: 0.90, pitch: 0.86, pauseAfterMs: 420 },
+};
+
+/** Shape display text for the ear: stress pause before slang tails and
+ * rhetorical tags, so കേട്ടോ / അല്ലേ? / മനസ്സിലായോ? land as beats. */
+export function shapeForSpeech(text: string): string {
+  return text
+    .replace(/([^…,.!?])\s+(കേട്ടോ|അല്ലേ\?|മനസ്സിലായോ\?|അത്രേയുള്ളൂ\.?|ketto|alle\?|manassilaayo\?)/gi, "$1 … $2")
+    .replace(/\s+/g, " ")
+    .trim();
+}
+
+/** Full delivery queue for a reply: spoken-form bursts + prosody.
+ * Long sentences are cut at clause beats (… — , ;) into short bursts
+ * the way an elder actually breathes; numbers/dates/degrees are
+ * already spoken-form via cleanForSpeech. */
+export function deliveryPlan(text: string): DeliveryBurst[] {
+  const spoken = shapeForSpeech(cleanForSpeech(text));
+  const bursts: DeliveryBurst[] = [];
+  for (const sentence of splitSentences(spoken)) {
+    const clauses = sentence
+      .split(/(?<=…)\s+|(?<=,)\s+(?=[^,]{12,})/)
+      .map((c) => c.trim()).filter(Boolean);
+    for (const clause of clauses.length ? clauses : [sentence]) {
+      const kind = classifyBurst(clause);
+      const base = BURST_PROSODY[kind];
+      const words = clause.split(/\s+/).filter(Boolean).length;
+      bursts.push({
+        text: clause, kind, rate: base.rate, pitch: base.pitch,
+        pauseAfterMs: base.pauseAfterMs + (words < 4 ? 120 : 0),
+      });
+    }
+  }
+  return bursts;
+}
+
 export const ttsSupported = (): boolean =>
   typeof window !== "undefined" && "speechSynthesis" in window &&
   typeof window.SpeechSynthesisUtterance === "function";
@@ -213,10 +306,10 @@ export const recognitionSupported = (): boolean =>
   Boolean((window as unknown as Record<string, unknown>).SpeechRecognition ||
     (window as unknown as Record<string, unknown>).webkitSpeechRecognition);
 
-/* Deep elder delivery constants (generic style, device voice timbre). */
+/* Deep elder delivery constants (generic style, device voice timbre).
+ * Per-burst prosody lives in BURST_PROSODY above; these are the base. */
 export const GURUJI_RATE = 0.85;
 export const GURUJI_PITCH = 0.8;
-const SENTENCE_PAUSE_MS = 260;
 
 let speaking = false;
 let generation = 0;
@@ -236,8 +329,8 @@ export function speakMalayalam(
   text: string,
   opts: { onStart?: () => void; onEnd?: () => void; rate?: number; pitch?: number } = {},
 ): boolean {
-  const sentences = splitSentences(cleanForSpeech(text));
-  if (!sentences.length || !ttsSupported()) return false;
+  const bursts = deliveryPlan(text);
+  if (!bursts.length || !ttsSupported()) return false;
   const gen = ++generation;
   try {
     const synth = window.speechSynthesis;
@@ -245,17 +338,19 @@ export function speakMalayalam(
     let started = false;
     const speakFrom = (idx: number) => {
       if (gen !== generation) return;
-      if (idx >= sentences.length) {
+      if (idx >= bursts.length) {
         speaking = false;
         opts.onEnd?.();
         return;
       }
-      const utter = new window.SpeechSynthesisUtterance(sentences[idx]);
+      const burst = bursts[idx]!;
+      const utter = new window.SpeechSynthesisUtterance(burst.text);
       utter.lang = "ml-IN";
       const voice = pickMalayalamVoice(synth.getVoices());
       if (voice) utter.voice = voice;
-      utter.rate = opts.rate ?? GURUJI_RATE;
-      utter.pitch = opts.pitch ?? GURUJI_PITCH;
+      // Per-burst prosody; explicit opts scale the whole delivery.
+      utter.rate = burst.rate * ((opts.rate ?? GURUJI_RATE) / GURUJI_RATE);
+      utter.pitch = burst.pitch * ((opts.pitch ?? GURUJI_PITCH) / GURUJI_PITCH);
       utter.volume = 1;
       utter.onstart = () => {
         if (gen !== generation) return;
@@ -264,8 +359,9 @@ export function speakMalayalam(
       };
       const next = () => {
         if (gen !== generation) return;
-        // A real pause between sentences — elder delivery, not a rush.
-        window.setTimeout(() => speakFrom(idx + 1), SENTENCE_PAUSE_MS);
+        // A real pause after each burst — longer after a teasing line
+        // or a question, so it lands before Guruji goes on.
+        window.setTimeout(() => speakFrom(idx + 1), burst.pauseAfterMs);
       };
       utter.onend = next;
       utter.onerror = next;

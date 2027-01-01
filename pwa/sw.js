@@ -17,7 +17,7 @@
    - Navigations: network-first, cache/offline page as fallback.
    - Data/actions/account responses: NEVER cached — always network-only,
      so personal data can never be served stale or leak between users. */
-const CACHE = "astromitra-v0.10.0";
+const CACHE = "astromitra-v0.11.0";
 
 const OFFLINE_HTML = `<!doctype html><html lang="ml"><head><meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
@@ -39,7 +39,7 @@ self.addEventListener("install", (event) => {
   event.waitUntil(
     caches.open(CACHE).then(async (cache) => {
       const scope = self.registration.scope;
-      const shell = [scope, scope + "index.html", scope + "app.0.10.0.js", scope + "app.0.10.0.css",
+      const shell = [scope, scope + "index.html", scope + "app.0.11.0.js", scope + "app.0.11.0.css",
         scope + "manifest.webmanifest", scope + "icons/icon-192.png",
         scope + "icons/icon-512.png", scope + "icons/icon-512-maskable.png"];
       await Promise.allSettled(shell.map((url) => cache.add(url)));
