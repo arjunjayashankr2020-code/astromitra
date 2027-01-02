@@ -24,7 +24,7 @@ export const langName = (code: string) =>
    APK install ever needed. TO SHIP AN UPDATE POPUP: bump `version` here
    and rewrite `whatsNew` in the same edit that ships the change. */
 export const APP_RELEASE = {
-  version: "0.12.0",
+  version: "0.12.1",
   whatsNew: {
     ml: "ഗുരുജി ഇനി ചോദിച്ചതിന് തന്നെ മറുപടി പറയും — ഹായ് എന്ന് പറഞ്ഞാൽ ഹായ്, ജോലി ചോദിച്ചാൽ ജോലി. സുരക്ഷ ആദ്യം: മനസ്സ് തളർന്നാൽ Tele-MANAS 14416, 112 ബട്ടണുകൾ. കൊല്ലവർഷം, പഞ്ചാംഗം, വിഷു തീയതികൾ ശരിയാക്കി. മലയാളത്തിൽ ജനനവിവരങ്ങൾ പറയാം, രാത്രി/രാവിലെ തിരിച്ചറിയും. വ്യാജ റേറ്റിംഗ് ഒഴിവാക്കി — ഗുരുജി ഡിജിറ്റൽ ജ്യോതിഷിയാണ്.",
     en: "Guruji now answers what you actually asked — short, in spoken Malayalam. Safety first with tappable 14416/112. Kollavarsham, panchangam and Vishu dates corrected. Birth details understood in Malayalam, night/morning recognised. Fake ratings removed — Guruji is labelled a digital astrologer.",

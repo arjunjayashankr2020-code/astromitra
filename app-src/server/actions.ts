@@ -1027,7 +1027,7 @@ export const Actions = {
     async handler(_ctx, args) {
       return {
         ...panchangFor(args.date, args.lat, args.lon, args.timezone, args.place),
-        kerala: keralaPanchangam(args.date, args.timezone),
+        kerala: keralaPanchangam(args.date, args.timezone, { lat: args.lat, lon: args.lon, place: args.place }),
       };
     },
   }),

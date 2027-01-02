@@ -466,7 +466,7 @@ function PanchangCard({ lang, compact = false, place, date }: {
     [t(lang, "kollavarsham"), lang === "ml" ? d.kerala.kollavarsham.labelMl : d.kerala.kollavarsham.labelEn, CalendarDays],
     [t(lang, "vara"), lang === "ml" ? `${d.kerala.varaMl} · ${d.vara}` : `${d.kerala.varaEn} · ${d.vara}`, CalendarDays],
     [t(lang, "tithi"), `${lang === "ml" ? d.kerala.tithiMl : d.tithi.name} · ${t(lang, "endsAt")} ${d.tithi.endsAtLocal}`, Moon],
-    [t(lang, "nakshatra"), `${lang === "ml" ? d.kerala.nakshatraMl : d.kerala.nakshatraEn} (${d.nakshatra.name}) ${t(lang, "pada")} ${d.nakshatra.pada} · ${t(lang, "endsAt")} ${d.nakshatra.endsAtLocal}`, Sparkles],
+    [t(lang, "nakshatra"), `${lang === "ml" ? d.kerala.nakshatraMl : d.kerala.nakshatraEn} · ${t(lang, "pada")} ${d.nakshatra.pada} · ${t(lang, "endsAt")} ${d.nakshatra.endsAtLocal}`, Sparkles],
     [t(lang, "njattuvela"), lang === "ml" ? `${d.kerala.njattuvelaMl} ഞാറ്റുവേല` : `${d.kerala.njattuvelaEn} njattuvela`, Sun],
     [t(lang, "yoga"), `${d.yoga.name} · ${t(lang, "endsAt")} ${d.yoga.endsAtLocal}`, Sun],
     [t(lang, "karana"), `${d.karana.name} · ${t(lang, "endsAt")} ${d.karana.endsAtLocal}`, CalendarDays],
