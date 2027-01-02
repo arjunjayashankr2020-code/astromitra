@@ -166,7 +166,7 @@ body {
 }
 
 @layer base {
-  button, [role="button"], select, summary, input:not([type="checkbox"], [type="radio"]) { min-height: 2.25rem; }
+  button, [role="button"], select, summary, input:not([type="checkbox"], [type="radio"]) { min-height: 2.75rem; }
   button { cursor: pointer; transition: opacity .15s ease, background-color .15s ease, border-color .15s ease, transform .2s ease; }
   button:active { opacity: .85; transform: scale(.985); }
   button:disabled { cursor: not-allowed; }

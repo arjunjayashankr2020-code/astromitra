@@ -1,6 +1,6 @@
 # AstroMitra
 
-Complete Kerala-based Malayalam astrology subscription app (v0.11.2) — Malayalam by default, Kerala Jyotisham, South Indian (Kerala) chart, Kollavarsham panchangam with njattuvela, Dasa Porutham + papa samyam + chovva dosham, thalakkuri. **Guruji** (Palakkad, Kerala) is the only astrologer/agent who speaks to customers — only in Malayalam (Manglish when the customer writes Manglish), in chat and voice (ml-IN TTS + voice input), authentic Malayalam slang (മോനേ, ചുമ്മാ, തള്ളല്ലേ, സീൻ, പണി കിട്ടും, അടിപൊളി, ടെൻഷൻ അടിക്കേണ്ട — documented lexicon in `app-src/src/local/slang.ts`), witty/sarcastic but precise and kind in distress, with exact burst-by-burst voice delivery (teasing slower/lower, questions rising, real pauses). Privacy-first: **no app-scanning, no hidden charges**, anonymous chat, price transparency, precise Lahiri-sidereal ephemeris calculations (no random guesses). Language switcher remains (English/Hindi/etc for UI); Guruji still replies only in Malayalam.
+Complete Kerala-based Malayalam astrology subscription app (v0.13.2) — Malayalam by default, Kerala Jyotisham, South Indian (Kerala) chart, Kollavarsham panchangam with njattuvela, Dasa Porutham + papa samyam + chovva dosham, thalakkuri. **Guruji** (Palakkad, Kerala) is the only astrologer/agent who speaks to customers — only in Malayalam (Manglish when the customer writes Manglish), in chat and voice (ml-IN TTS + voice input), authentic Malayalam slang (മോനേ, ചുമ്മാ, തള്ളല്ലേ, സീൻ, പണി കിട്ടും, അടിപൊളി, ടെൻഷൻ അടിക്കേണ്ട — documented lexicon in `app-src/src/local/slang.ts`), witty/sarcastic but precise and kind in distress, with exact burst-by-burst voice delivery (teasing slower/lower, questions rising, real pauses). Privacy-first: **no app-scanning, no hidden charges**, anonymous chat, price transparency, precise Lahiri-sidereal ephemeris calculations (no random guesses). Language switcher remains (English/Hindi/etc for UI); Guruji still replies only in Malayalam.
 
 ## Subscription plans
 - **Mitra Jyoti** ₹299/mo — 30 included minutes
@@ -44,9 +44,12 @@ never reinstall for a web update. A new APK is only needed if the
 Android shell itself changes (start URL, icon, permissions).
 
 **To release an update:** edit `app-src/`, bump `APP_RELEASE.version`
-in `app-src/server/catalog.ts`, rebuild (`cd app-src && bun run
-build`), bump `version`/`notes` in `pwa/version.json` and `CACHE` in
-`pwa/sw.js` to match, push to `main`. That's it.
+(+ `whatsNew`) in `app-src/server/catalog.ts`, `version` in
+`app-src/package.json` and `VOICE_BANK_FILE` in `app-src/src/voice.ts`
+to the same value, rebuild (`cd app-src && bun run build`) — the build
+fails on a version mismatch and stamps the versioned bundle,
+`pwa/version.json` and the service-worker cache itself — then push to
+`main`. That's it.
 
 ### One-time setup: enable GitHub Pages
 

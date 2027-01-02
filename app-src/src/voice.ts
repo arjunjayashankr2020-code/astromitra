@@ -376,7 +376,7 @@ export function chunkForSpeech(text: string, max = 180): string[] {
  * Privacy: nothing is sent anywhere for voice in the demo. */
 
 export interface VoicePhrase { id: string; text: string; src: string }
-export const VOICE_BANK_FILE = "voice-bank.0.13.1.js";
+export const VOICE_BANK_FILE = "voice-bank.0.13.2.js";
 export const VOICE_BANK_VOICE = "ml-IN-MidhunNeural";
 
 let voicePhrases: VoicePhrase[] | null = null;

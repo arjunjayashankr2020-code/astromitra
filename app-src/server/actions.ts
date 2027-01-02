@@ -37,6 +37,17 @@ const guestFlag = (ctx: Ctx) => (isOwnerViewer(ctx) ? 0 : 1);
    friend's demo profile/kundlis/chats/plan. A guest call without a
    valid key gets a fresh random partition, so it can only ever see its
    own ephemeral demo state. The owner partition key is always "". */
+
+/* Birth dates must be real calendar dates, not in the future (QA 0.13.2). */
+export const isValidBirthDate = (dob: string, today = new Date()): boolean => {
+  const m = /^(\d{4})-(\d{2})-(\d{2})$/.exec(dob);
+  if (!m) return false;
+  const [y, mo, d] = [Number(m[1]), Number(m[2]), Number(m[3])];
+  const dt = new Date(Date.UTC(y, mo - 1, d));
+  if (dt.getUTCFullYear() !== y || dt.getUTCMonth() !== mo - 1 || dt.getUTCDate() !== d) return false;
+  return dt.getTime() <= Date.UTC(today.getUTCFullYear(), today.getUTCMonth(), today.getUTCDate());
+};
+
 const guestKeyField = z.string().max(64).optional();
 const partitionKey = (ctx: Ctx, raw: string | undefined): string =>
   isOwnerViewer(ctx) ? "" : (raw && /^[A-Za-z0-9-]{16,64}$/.test(raw) ? raw : crypto.randomUUID());
@@ -1098,6 +1109,7 @@ export const Actions = {
       }),
     }),
     async handler(ctx, args) {
+      if (!isValidBirthDate(args.dob)) throw new Error("invalid_birth_date");
       const key = partitionKey(ctx, args.guestKey);
       const birthUtc = localToUtc(args.dob, args.tob, args.timezone);
       const chart = computeChart(birthUtc, args.lat, args.lon);
@@ -1184,6 +1196,7 @@ export const Actions = {
       }),
     }),
     async handler(ctx, args) {
+      if (!isValidBirthDate(args.boyDob) || !isValidBirthDate(args.girlDob)) throw new Error("invalid_birth_date");
       const boyChart = computeChart(localToUtc(args.boyDob, args.boyTob, args.boyTimezone), args.boyLat, args.boyLon);
       const girlChart = computeChart(localToUtc(args.girlDob, args.girlTob, args.girlTimezone), args.girlLat, args.girlLon);
       const match = ashtakoota(boyChart.moon.longitude, girlChart.moon.longitude);

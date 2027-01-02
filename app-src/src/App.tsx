@@ -552,7 +552,6 @@ export function App() {
     link.href = logoUrl;
   }, []);
   const queryClient = useQueryClient();
-  useEffect(() => { document.documentElement.lang = "ml"; }, []);
   const stateQ = useQuery({ queryKey: ["state"], queryFn: () => api.getState({}) });
   const state: State | undefined = stateQ.data;
   const [localLang, setLocalLang] = useState<LangCode | null>(null);
@@ -562,6 +561,7 @@ export function App() {
     (() => { try { return localStorage.getItem("astromitra-lang-chosen") === "1"; } catch { return false; } })();
   const lang: LangCode = localLang ??
     (langChosen ? ((state?.profile.language as LangCode | undefined) ?? "ml") : "ml");
+  useEffect(() => { document.documentElement.lang = lang; }, [lang]);
   const [view, setView] = useState<View>("home");
   const [role, setRole] = useState<Role>("user");
   const [service, setService] = useState<Service>("kundli");
@@ -739,7 +739,7 @@ export function App() {
           <button type="button" onClick={() => { setRole("user"); goView("home"); }} aria-label="AstroMitra home" className="flex shrink-0 items-center gap-2.5 text-left">
             <LogoMark size={44} />
             <span className="leading-tight">
-              <span className="block font-display text-[19px] font-extrabold tracking-tight whitespace-nowrap">Astro<span className="text-[#e8c877]">Mitra</span></span>
+              <span className="hidden font-display text-[19px] font-extrabold tracking-tight whitespace-nowrap min-[430px]:block">Astro<span className="text-[#e8c877]">Mitra</span></span>
               <span className="hidden max-w-52 truncate text-[11px] text-[#cbbfe8] sm:block">{t(lang, "tagline")}</span>
             </span>
           </button>
@@ -747,25 +747,25 @@ export function App() {
             <button
               type="button" onClick={() => setLangSheet(true)}
               aria-label={`${t(lang, "chooseLanguage")}: ${langNative(lang)}`}
-              className="flex h-9 items-center gap-1.5 rounded-full bg-white/12 px-2.5 text-sm font-bold whitespace-nowrap ring-1 ring-white/25 min-[430px]:px-3.5 sm:h-10"
+              className="flex h-11 min-w-11 items-center justify-center gap-1.5 rounded-full bg-white/12 px-2.5 text-sm font-bold whitespace-nowrap ring-1 ring-white/25 sm:px-3.5 sm:h-10"
             >
-              <Globe size={16} className="text-[#e8c877]" /> <span className="hidden min-[430px]:inline">{langNative(lang)}</span> <ChevronDown size={14} className="hidden min-[430px]:block" />
+              <Globe size={16} className="text-[#e8c877]" /> <span className="hidden sm:inline">{langNative(lang)}</span> <ChevronDown size={14} className="hidden sm:block" />
             </button>
             <button
               type="button" onClick={() => { setRole("user"); goView("plans"); }}
               aria-label={subscription
                 ? `${t(lang, "currentPlan")}: ${subscription.planName}, ${subscription.minutesRemaining} ${t(lang, "minutesLeft")}`
                 : t(lang, "viewPlans")}
-              className="btn-gold flex h-9 items-center gap-1 rounded-full px-2.5 text-sm font-extrabold whitespace-nowrap shadow-[0_4px_14px_rgba(201,162,39,0.5)] min-[430px]:px-3.5 sm:h-10"
+              className="btn-gold flex h-11 min-w-11 items-center justify-center gap-1 rounded-full px-2.5 text-sm font-extrabold whitespace-nowrap shadow-[0_4px_14px_rgba(201,162,39,0.5)] sm:px-3.5 sm:h-10"
             >
               <Crown size={16} />
-              <span className="hidden min-[430px]:inline">
+              <span className="hidden sm:inline">
                 {subscription ? `${subscription.planName.replace("Mitra ", "")} · ${subscription.minutesRemaining}m` : t(lang, "plans")}
               </span>
             </button>
             <button
               type="button" onClick={() => { setRole("user"); goView("privacy"); }} aria-label={t(lang, "privacy")}
-              className="flex h-9 w-9 items-center justify-center rounded-full bg-white/12 ring-1 ring-white/25 sm:h-10 sm:w-10"
+              className="flex h-11 w-11 items-center justify-center rounded-full bg-white/12 ring-1 ring-white/25 sm:h-10 sm:w-10"
             >
               <ShieldCheck size={18} className="text-[#e8c877]" />
             </button>
@@ -773,27 +773,27 @@ export function App() {
               <button
                 type="button" onClick={() => setFeedbackOpen(true)}
                 aria-label={rt(lang, "giveFeedback")}
-                className="btn-gold flex h-9 items-center gap-1.5 rounded-full px-2.5 text-sm font-extrabold whitespace-nowrap min-[430px]:px-3.5 sm:h-10"
+                className="btn-gold flex h-11 min-w-11 items-center justify-center gap-1.5 rounded-full px-2.5 text-sm font-extrabold whitespace-nowrap sm:px-3.5 sm:h-10"
               >
                 <Star size={16} />
-                <span className="hidden max-w-28 truncate min-[430px]:inline">{rt(lang, "giveFeedback")}</span>
+                <span className="hidden max-w-28 truncate sm:inline">{rt(lang, "giveFeedback")}</span>
               </button>
             ) : (
             <button
               type="button"
               onClick={() => (account ? (setRole("user"), goView("me")) : setLoginOpen(true))}
               aria-label={account ? `${at(lang, "signedInAs")}: ${account.name || account.phoneMasked}` : at(lang, "loginTitle")}
-              className="flex h-9 items-center gap-1.5 rounded-full bg-white/12 px-2.5 text-sm font-bold whitespace-nowrap ring-1 ring-white/25 min-[430px]:px-3.5 sm:h-10"
+              className="flex h-11 min-w-11 items-center justify-center gap-1.5 rounded-full bg-white/12 px-2.5 text-sm font-bold whitespace-nowrap ring-1 ring-white/25 sm:px-3.5 sm:h-10"
             >
               <ShieldCheck size={16} className="text-[#e8c877]" />
-              <span className="hidden max-w-24 truncate min-[430px]:inline">
+              <span className="hidden max-w-24 truncate sm:inline">
                 {account ? (account.name || account.phoneMasked) : at(lang, "login")}
               </span>
             </button>
             )}
             <button
               type="button" onClick={() => { setRole("user"); goView("me"); }} aria-label={t(lang, "profile")}
-              className="flex h-9 w-9 items-center justify-center rounded-full bg-white/12 ring-1 ring-white/25 sm:h-10 sm:w-10"
+              className="flex h-11 w-11 items-center justify-center rounded-full bg-white/12 ring-1 ring-white/25 sm:h-10 sm:w-10"
             >
               <User size={18} />
             </button>
@@ -805,7 +805,7 @@ export function App() {
       {state && !reviewMode && (
       <div className="border-b border-[var(--border)] bg-[var(--surface)]/80">
         <div className="mx-auto flex max-w-5xl flex-wrap items-center gap-2 px-4 py-2 sm:px-6">
-          <div className="flex rounded-full border border-[var(--border)] bg-[var(--surface2)] p-1" role="tablist" aria-label="Role">
+          <div className="flex min-w-0 flex-1 rounded-full border border-[var(--border)] bg-[var(--surface2)] p-1 sm:flex-none" role="tablist" aria-label="Role">
             {([
               ["user", pt(lang, "user")],
               ["astrologer", pt(lang, "astrologer")],
@@ -814,7 +814,7 @@ export function App() {
               <button
                 key={r} type="button" role="tab" aria-selected={role === r} aria-label={label}
                 onClick={() => { setRole(r); window.scrollTo({ top: 0 }); }}
-                className={`flex h-8 items-center rounded-full px-4 font-display text-sm font-bold ${
+                className={`flex h-11 flex-1 items-center justify-center rounded-full px-2 font-display text-sm font-bold whitespace-nowrap sm:flex-none sm:px-4 ${
                   role === r ? "bg-[var(--ink)] text-[var(--gold-soft)] shadow-[0_6px_16px_rgba(16,11,38,0.35)]" : "text-[var(--dim)]"
                 }`}
               >
@@ -991,7 +991,7 @@ export function App() {
               <input
                 aria-label={t(lang, "searchAstro")} placeholder={t(lang, "searchAstro")}
                 value={search} onChange={(e) => setSearch(e.target.value)}
-                onFocus={() => goView("astrologers")}
+                onKeyDown={(e) => { if (e.key === "Enter") goView("astrologers"); }}
                 className="w-full bg-transparent py-1.5 text-base outline-none placeholder:text-[var(--dim)]"
               />
             </label>
@@ -1093,6 +1093,17 @@ export function App() {
             <h1 className="mt-6 font-display text-[30px] font-bold">{lang === "ml" ? "ഗുരുജി" : "Guruji"}</h1>
             <div className="gold-rule mt-2 w-16 !opacity-80" aria-hidden />
             <p className="mt-2 text-sm text-[var(--dim)]">{t(lang, "featuredSub")} · {t(lang, "demoProfile")}</p>
+            <label className="mt-4 flex h-[52px] items-center gap-2.5 rounded-full border border-[var(--gold)]/45 bg-[var(--surface)] px-5 shadow-[var(--shadow-card)]">
+              <Search size={18} className="shrink-0 text-[var(--dim)]" />
+              <input aria-label={t(lang, "searchAstro")} placeholder={t(lang, "searchAstro")}
+                value={search} onChange={(e) => setSearch(e.target.value)}
+                className="w-full bg-transparent py-1.5 text-base outline-none placeholder:text-[var(--dim)]" />
+            </label>
+            {search.trim() && featured && !`${featured.name} ${featured.expertise.join(" ")} ${featured.topics.join(" ")} ${featured.city}`.toLowerCase().includes(search.trim().toLowerCase()) && (
+              <p className="mt-3 text-sm font-semibold text-[var(--dim)]" role="status">
+                {lang === "ml" ? `“${search.trim()}” എന്നതിന് ഫലമില്ല — ഗുരുജി മാത്രമാണ് ഇവിടെയുള്ള ജ്യോതിഷി.` : `No match for “${search.trim()}” — Guruji is the only astrologer here.`}
+              </p>
+            )}
             {featured
               ? <FeaturedAstrologer astro={featured} favorite={favorites.has(featured.id)} {...cardProps} />
               : <p className="py-14 text-center text-[var(--dim)]">{t(lang, "loading")}</p>}
@@ -1177,7 +1188,7 @@ export function App() {
           {([
             ["home", t(lang, "home"), Home],
             ["astrologers", t(lang, "chat"), MessageCircle],
-            ["plans", t(lang, "plans"), Crown],
+            ["plans", lang === "ml" ? "പ്ലാനുകൾ" : t(lang, "plans"), Crown],
             ["horoscope", t(lang, "horoscope"), Sun],
             ["kundli", t(lang, "kundli"), ScrollText],
             ["shop", t(lang, "shop"), ShoppingBag],
@@ -1212,7 +1223,7 @@ export function App() {
                 <h2 className="font-display text-xl font-extrabold">{t(lang, "chooseLanguage")}</h2>
                 <p className="text-sm text-[var(--dim)]">{t(lang, "chooseLanguageSub")}</p>
               </div>
-              <button type="button" onClick={() => setLangSheet(false)} aria-label="Close" className="flex h-9 w-9 items-center justify-center rounded-full bg-[var(--surface2)]">
+              <button type="button" onClick={() => setLangSheet(false)} aria-label={at(lang, "close")} className="flex h-11 w-11 items-center justify-center rounded-full bg-[var(--surface2)]">
                 <X size={18} />
               </button>
             </div>
@@ -1325,7 +1336,7 @@ function AstrologerSheet({ astro, lang, favorite, freeAvailable, subscription, o
               
             </div>
           </div>
-          <button type="button" onClick={onClose} aria-label="Close" className="flex h-9 w-9 shrink-0 items-center justify-center rounded-full bg-[var(--surface2)]">
+          <button type="button" onClick={onClose} aria-label={at(lang, "close")} className="flex h-9 w-9 shrink-0 items-center justify-center rounded-full bg-[var(--surface2)]">
             <X size={18} />
           </button>
         </div>
@@ -2069,11 +2080,11 @@ function HoroscopeView({ lang }: { lang: LangCode }) {
       <div className="mt-4 grid grid-cols-4 gap-2 sm:grid-cols-6">
         {SIGNS.map((s, i) => (
           <button key={s.id} type="button" onClick={() => setSignIdx(i)} aria-pressed={signIdx === i}
-            aria-label={`${s.vedic} ${s.en}`}
+            aria-label={lang === "ml" ? `${s.ml} ${s.vedic}` : `${s.vedic} ${s.en}`}
             className={`flex flex-col items-center rounded-2xl border-2 px-1 py-2.5 ${signIdx === i ? "border-[var(--gold)] bg-[var(--gold-tint)]" : "border-[var(--border)] bg-[var(--surface)]"}`}>
             <span className={`text-2xl ${signIdx === i ? "moon-glow inline-block" : ""}`} aria-hidden>{s.symbol}</span>
-            <span className="text-xs font-bold">{s.vedic}</span>
-            <span className="text-[10px] text-[var(--dim)]">{s.en}</span>
+            <span className="text-xs font-bold">{lang === "ml" ? s.ml : s.vedic}</span>
+            <span className="text-[10px] text-[var(--dim)]">{lang === "ml" ? s.vedic : s.en}</span>
           </button>
         ))}
       </div>
@@ -2288,8 +2299,9 @@ function MethodView({ lang }: { lang: LangCode }) {
     <section className="card mt-4 p-5">
       <h2 className="font-display text-lg font-extrabold">☸ {t(lang, "calculationMethod")}</h2>
       <p className="mt-1 text-sm text-[var(--dim)]">
-        No random guesses: every rashi, nakshatra, dasha date and panchang time in AstroMitra is calculated
-        from the birth date, exact time and place coordinates.
+        {lang === "ml"
+          ? "ഊഹമല്ല, കണക്കാണ്: രാശിയും നക്ഷത്രവും ദശാതീയതിയും പഞ്ചാംഗസമയവും ജനനതീയതി, കൃത്യമായ സമയം, സ്ഥലത്തിന്റെ അക്ഷാംശ-രേഖാംശങ്ങൾ എന്നിവ വെച്ച് ലാഹിരി സിദ്ധാന്തപ്രകാരം കണക്കാക്കുന്നു. വിശദാംശങ്ങൾ താഴെ (ഇംഗ്ലീഷിൽ)."
+          : "No random guesses: every rashi, nakshatra, dasha date and panchang time in AstroMitra is calculated from the birth date, exact time and place coordinates."}
       </p>
       <dl className="mt-4 space-y-4">
         {rows.map(([term, def]) => (
@@ -2307,7 +2319,7 @@ function ServicesView({ lang, service, setService, state, showToast }: {
   lang: LangCode; service: Service; setService: (s: Service) => void; state: State; showToast: (m: string) => void;
 }) {
   const queryClient = useQueryClient();
-  useEffect(() => { document.documentElement.lang = "ml"; }, []);
+  useEffect(() => { document.documentElement.lang = lang; }, [lang]);
   const tabs: Array<[Service, string, typeof ScrollText]> = [
     ["kundli", t(lang, "kundli"), ScrollText],
     ["matching", t(lang, "kundliMatching"), Heart],
@@ -2407,7 +2419,7 @@ function ServicesView({ lang, service, setService, state, showToast }: {
               <input {...FIELDS.generateKundli.name} aria-label={t(lang, "yourName")} required value={kName} onChange={(e) => setKName(e.target.value)} className={inputCls} />
             </Field>
             <Field label={t(lang, "dob")}>
-              <input aria-label={t(lang, "dob")} type="date" required value={kDob} onChange={(e) => setKDob(e.target.value)} className={inputCls} />
+              <input aria-label={t(lang, "dob")} type="date" required max={todayLocal()} value={kDob} onChange={(e) => setKDob(e.target.value)} className={inputCls} />
             </Field>
             <Field label={`${t(lang, "tob")} (HH:MM:SS)`}>
               <input aria-label={t(lang, "tob")} type="time" step={1} required value={kTob} onChange={(e) => setKTob(e.target.value)} className={inputCls} />
@@ -2617,7 +2629,7 @@ function ServicesView({ lang, service, setService, state, showToast }: {
                 <input {...FIELDS.matchKundli.boyName} aria-label={`${t(lang, "boyDetails")} ${t(lang, "yourName")}`} required value={boyName} onChange={(e) => setBoyName(e.target.value)} className={inputCls} />
               </Field>
               <Field label={t(lang, "dob")}>
-                <input aria-label={`${t(lang, "boyDetails")} ${t(lang, "dob")}`} type="date" required value={boyDob} onChange={(e) => setBoyDob(e.target.value)} className={inputCls} />
+                <input aria-label={`${t(lang, "boyDetails")} ${t(lang, "dob")}`} type="date" required max={todayLocal()} value={boyDob} onChange={(e) => setBoyDob(e.target.value)} className={inputCls} />
               </Field>
               <Field label={t(lang, "tob")}>
                 <input aria-label={`${t(lang, "boyDetails")} ${t(lang, "tob")}`} type="time" step={1} required value={boyTob} onChange={(e) => setBoyTob(e.target.value)} className={inputCls} />
@@ -2630,7 +2642,7 @@ function ServicesView({ lang, service, setService, state, showToast }: {
                 <input {...FIELDS.matchKundli.girlName} aria-label={`${t(lang, "girlDetails")} ${t(lang, "yourName")}`} required value={girlName} onChange={(e) => setGirlName(e.target.value)} className={inputCls} />
               </Field>
               <Field label={t(lang, "dob")}>
-                <input aria-label={`${t(lang, "girlDetails")} ${t(lang, "dob")}`} type="date" required value={girlDob} onChange={(e) => setGirlDob(e.target.value)} className={inputCls} />
+                <input aria-label={`${t(lang, "girlDetails")} ${t(lang, "dob")}`} type="date" required max={todayLocal()} value={girlDob} onChange={(e) => setGirlDob(e.target.value)} className={inputCls} />
               </Field>
               <Field label={t(lang, "tob")}>
                 <input aria-label={`${t(lang, "girlDetails")} ${t(lang, "tob")}`} type="time" step={1} required value={girlTob} onChange={(e) => setGirlTob(e.target.value)} className={inputCls} />
@@ -2728,8 +2740,8 @@ function ServicesView({ lang, service, setService, state, showToast }: {
       {service === "panchang" && (
         <section className="mt-4">
           <div className="card mb-3 grid gap-3 p-5 sm:grid-cols-2">
-            <Field label={t(lang, "dob").replace(/birth/i, "") || "Date"}>
-              <input aria-label="Panchang date" type="date" required value={pDate} onChange={(e) => setPDate(e.target.value)} className={inputCls} />
+            <Field label={lang === "ml" ? "തീയതി" : "Date"}>
+              <input aria-label={lang === "ml" ? "പഞ്ചാംഗ തീയതി" : "Panchang date"} type="date" required value={pDate} onChange={(e) => setPDate(e.target.value)} className={inputCls} />
             </Field>
             <PlaceField lang={lang} label={t(lang, "pob")} value={pPlace} onChange={setPPlace} />
           </div>
@@ -2778,7 +2790,7 @@ function ServicesView({ lang, service, setService, state, showToast }: {
               const isPicked = order >= 0;
               return (
                 <button key={card} type="button" aria-pressed={isPicked}
-                  aria-label={isPicked ? card : `${t(lang, "tarot")} card ${i + 1}`}
+                  aria-label={isPicked ? card : lang === "ml" ? `ടാരോ കാർഡ് ${i + 1}` : `${t(lang, "tarot")} card ${i + 1}`}
                   onClick={() => setPicked(isPicked ? picked.filter((x) => x !== i) : picked.length < 3 ? [...picked, i] : picked)}
                   style={{ animationDelay: `${(i % 6) * 60}ms` }}
                   className={`rise flex aspect-[2/3] flex-col items-center justify-center rounded-xl border-2 p-1 text-center transition ${
@@ -2817,7 +2829,7 @@ function ServicesView({ lang, service, setService, state, showToast }: {
               <input aria-label={t(lang, "yourName")} required value={nName} onChange={(e) => setNName(e.target.value)} className={inputCls} />
             </Field>
             <Field label={t(lang, "dob")}>
-              <input aria-label={t(lang, "dob")} type="date" required value={nDob} onChange={(e) => setNDob(e.target.value)} className={inputCls} />
+              <input aria-label={t(lang, "dob")} type="date" required max={todayLocal()} value={nDob} onChange={(e) => setNDob(e.target.value)} className={inputCls} />
             </Field>
             <button type="submit" className="rounded-2xl btn-gold py-3 font-display font-extrabold shadow-[0_10px_24px_rgba(201,162,39,.4)] sm:col-span-2">
               {t(lang, "calculate")}
@@ -2891,13 +2903,13 @@ function ShopView({ lang, cart, setCart, subscription, onOpenCart }: {
               </button>
             ) : (
               <div className="mt-auto flex items-center justify-between rounded-full border-2 border-[var(--accent)] px-1 py-0.5 [margin-top:auto]">
-                <button type="button" aria-label={`Remove one ${p.name}`}
+                <button type="button" aria-label={lang === "ml" ? `${p.name} ഒന്ന് കുറയ്ക്കൂ` : `Remove one ${p.name}`}
                   onClick={() => setCart({ ...cart, [p.id]: Math.max(0, (cart[p.id] ?? 0) - 1) })}
-                  className="flex h-8 w-8 items-center justify-center font-bold">−</button>
+                  className="flex h-11 w-11 items-center justify-center font-bold">−</button>
                 <span className="font-display font-extrabold" aria-label={`${cart[p.id]} in cart`}>{cart[p.id]}</span>
-                <button type="button" aria-label={`Add one more ${p.name}`}
+                <button type="button" aria-label={lang === "ml" ? `${p.name} ഒന്ന് കൂടി ചേർക്കൂ` : `Add one more ${p.name}`}
                   onClick={() => setCart({ ...cart, [p.id]: (cart[p.id] ?? 0) + 1 })}
-                  className="flex h-8 w-8 items-center justify-center font-bold">+</button>
+                  className="flex h-11 w-11 items-center justify-center font-bold">+</button>
               </div>
             )}
           </article>
@@ -2918,7 +2930,7 @@ function CartDrawer({ lang, cart, setCart, wallet, subscription, onClose, onRech
   wallet: number; subscription: Subscription | null; onClose: () => void; onRecharge: () => void; showToast: (m: string) => void;
 }) {
   const queryClient = useQueryClient();
-  useEffect(() => { document.documentElement.lang = "ml"; }, []);
+  useEffect(() => { document.documentElement.lang = lang; }, [lang]);
   const items = PRODUCTS.filter((p) => (cart[p.id] ?? 0) > 0);
   const subtotal = items.reduce((a, p) => a + p.price * (cart[p.id] ?? 0), 0);
   const discountPct = subscription?.storeDiscountPct ?? 0;
@@ -2943,7 +2955,7 @@ function CartDrawer({ lang, cart, setCart, wallet, subscription, onClose, onRech
       <div className="max-h-[88vh] w-full max-w-lg overflow-y-auto rounded-t-3xl bg-[var(--surface)] p-5 pb-safe sm:rounded-3xl">
         <div className="flex items-center justify-between">
           <h2 className="font-display text-xl font-extrabold">🛒 {t(lang, "cart")}</h2>
-          <button type="button" onClick={onClose} aria-label="Close" className="flex h-9 w-9 items-center justify-center rounded-full bg-[var(--surface2)]">
+          <button type="button" onClick={onClose} aria-label={at(lang, "close")} className="flex h-11 w-11 items-center justify-center rounded-full bg-[var(--surface2)]">
             <X size={18} />
           </button>
         </div>
@@ -2961,8 +2973,8 @@ function CartDrawer({ lang, cart, setCart, wallet, subscription, onClose, onRech
                   </span>
                   <span className="font-display font-extrabold">₹{(p.price * (cart[p.id] ?? 0)).toLocaleString("en-IN")}</span>
                   <button type="button" onClick={() => setCart({ ...cart, [p.id]: 0 })}
-                    aria-label={`Remove ${p.name} from cart`}
-                    className="flex h-9 w-9 items-center justify-center rounded-full bg-[var(--surface2)] text-red-500">
+                    aria-label={lang === "ml" ? `${p.name} കാർട്ടിൽ നിന്ന് നീക്കൂ` : `Remove ${p.name} from cart`}
+                    className="flex h-11 w-11 items-center justify-center rounded-full bg-[var(--surface2)] text-red-500">
                     <Trash2 size={16} />
                   </button>
                 </li>
@@ -3002,7 +3014,7 @@ function WalletView({ lang, state, subscription, showToast, onPlans }: {
   showToast: (m: string) => void; onPlans: () => void;
 }) {
   const queryClient = useQueryClient();
-  useEffect(() => { document.documentElement.lang = "ml"; }, []);
+  useEffect(() => { document.documentElement.lang = lang; }, [lang]);
   const packs = [
     { amount: 99, bonus: 10 }, { amount: 199, bonus: 30 }, { amount: 499, bonus: 100 },
     { amount: 999, bonus: 250 }, { amount: 1999, bonus: 600 },
@@ -3085,7 +3097,7 @@ function MeView({ lang, state, astrologers, favorites, showToast, onChat, onCall
   token: string | null; account: Account | null; onLogin: () => void; onSignedOut: () => void;
 }) {
   const queryClient = useQueryClient();
-  useEffect(() => { document.documentElement.lang = "ml"; }, []);
+  useEffect(() => { document.documentElement.lang = lang; }, [lang]);
   const [name, setName] = useState(state.profile.name);
   const [dob, setDob] = useState(state.profile.dob);
   const [tob, setTob] = useState(state.profile.tob);
@@ -3122,7 +3134,7 @@ function MeView({ lang, state, astrologers, favorites, showToast, onChat, onCall
           <input {...FIELDS.saveProfile.name} aria-label={t(lang, "yourName")} value={name} onChange={(e) => setName(e.target.value)} className={inputCls} />
         </Field>
         <Field label={t(lang, "dob")}>
-          <input aria-label={t(lang, "dob")} type="date" value={dob} onChange={(e) => setDob(e.target.value)} className={inputCls} />
+          <input aria-label={t(lang, "dob")} type="date" max={todayLocal()} value={dob} onChange={(e) => setDob(e.target.value)} className={inputCls} />
         </Field>
         <Field label={`${t(lang, "tob")} (HH:MM:SS)`}>
           <input aria-label={t(lang, "tob")} type="time" step={1} value={tob} onChange={(e) => setTob(e.target.value)} className={inputCls} />
@@ -3361,7 +3373,7 @@ function PrivacyView({ lang, state, astrologers, showToast, onWallet, onDeleted,
   token: string | null;
 }) {
   const queryClient = useQueryClient();
-  useEffect(() => { document.documentElement.lang = "ml"; }, []);
+  useEffect(() => { document.documentElement.lang = lang; }, [lang]);
   const [anonymous, setAnonymous] = useState(state.profile.anonymous);
   const [displayName, setDisplayName] = useState(state.profile.displayName);
   const [confirmDelete, setConfirmDelete] = useState(false);
