@@ -18,7 +18,8 @@ import {
   dasaPorutham, detailedReadingMl, horoscopeMl, keralaPanchangam, kollavarshamFor,
   nakshatraMl, papaSamyam, rashiMl, thalakkuri,
 } from "./kerala";
-import { gurujiReply, type GurujiState } from "./guruji";
+import type { GurujiState } from "./guruji";
+import { demoChat } from "../src/local/demo-brain";
 
 const langEnum = z.enum(["en","hi","ml","ta","te","kn","bn","mr","gu","pa"]);
 
@@ -787,12 +788,16 @@ export const Actions = {
         let sessionState: GurujiState = {};
         try { sessionState = JSON.parse((s as any).stateJson || "{}") as GurujiState; } catch { sessionState = {}; }
         const profileBirth = p.dob ? `${p.dob}${p.tob ? ` ${p.tob}` : ""}${p.pob ? `, ${p.pob}` : ""}` : undefined;
-        const out = gurujiReply({
+        /* Stage 2 demo: /chat contract simulated in-app (demo provider).
+           Production: server-worker owns minutes/session and calls the LLM.
+           Demo minutes are labelled demo; safety always bypasses minutes. */
+        const out = demoChat({
           text: args.text,
           chart: natalChart,
           profileBirth,
           state: sessionState,
           priorReplies: history.filter((m) => m.role === "astro").map((m) => m.text),
+          minutesRemaining: 999,
         });
         if (out.pauseTimer && !out.state.pausedAt) out.state.pausedAt = Date.now();
         if (!out.pauseTimer && out.state.pausedAt) {

@@ -219,6 +219,35 @@ export function cleanForSpeech(text: string): string {
   return t;
 }
 
+const TIME_WORDS: Record<string, string> = {
+  "1:30": "ഒന്നര", "2:30": "രണ്ടര", "3:30": "മൂന്നര", "4:30": "നാലര", "5:30": "അഞ്ചര",
+  "6:30": "ആറര", "7:30": "ഏഴര", "8:30": "എട്ടര", "9:30": "ഒമ്പതര", "10:30": "പത്തര",
+  "11:30": "പതിനൊന്നര", "12:30": "പന്ത്രണ്ടര",
+};
+/** Stage-3 speechText: written for the ear, separate from display text.
+ * Call: 45 words max, answer first. No degrees/brackets/emoji/lists.
+ * Times as people say them (8:30 -> എട്ടര), dates month-year spoken,
+ * phone/helpline numbers digit by digit. */
+export function speechText(text: string, opts: { call?: boolean } = {}): string {
+  let t = text
+    .replace(/\b(14416|112|181)\b/g, (n) => n.split("").map((d) => numberToMalayalam(Number(d))).join(" "))
+    .replace(/\b(\d{1,2}):30\b/g, (m, h) => TIME_WORDS[`${Number(h)}:30`] ?? m)
+    .replace(/\b(\d{1,2}):00\b/g, (_, h) => `${numberToMalayalam(Number(h))} മണി`)
+    .replace(/\b(\d{4})-(\d{2})-\d{2}\b/g, (_, y, m) =>
+      `${numberToMalayalam(Number(y))} ${MONTHS_ML[Number(m) - 1] ?? ""}`)
+    .replace(/\d+(?:\.\d+)?\s*°[^.,]*/g, "")
+    .replace(/[*_#>`~|()[\]{}]/g, "")
+    .replace(/[\u{1F300}-\u{1FAFF}\u{2600}-\u{27BF}]/gu, "")
+    .replace(/\s*[—–]\s*/g, ", ")
+    .replace(/\s+/g, " ").trim();
+  t = cleanForSpeech(t);
+  const cap = opts.call ? 45 : 70;
+  const words = t.split(/\s+/).filter(Boolean);
+  if (words.length > cap) t = words.slice(0, cap).join(" ").replace(/[,;:]$/, "") + ".";
+  return t;
+}
+export const splitSpeechSentences = (text: string): string[] => splitSentences(text);
+
 /** Split into sentences for queued, paused delivery. */
 export function splitSentences(text: string): string[] {
   return text
@@ -448,7 +477,7 @@ export const VOICE_ERROR_ML =
 
 /* ---------------- Audio TTS chunks ---------------- */
 export const TTS_CHUNK_MAX = 180;
-export const AUDIO_PLAYBACK_RATE = 0.92;
+export const AUDIO_PLAYBACK_RATE = 1; // Stage 3: provider pace, no playbackRate slowing/pitch shift
 
 /** Split spoken-form text into <=max-char chunks at sentence, then
  * clause (, ; : …), then word boundaries. Small pieces are merged up
@@ -831,7 +860,7 @@ export function speakMalayalam(text: string, opts: SpeakOptions = {}): boolean {
     const advance = () => {
       if (settled || gen !== generation) return;
       settled = true;
-      later(() => playChunk(idx + 1), 160); // breath between chunks
+      later(() => playChunk(idx + 1), 220); // 150-300ms sentence gap
     };
     const fail = () => {
       if (settled || gen !== generation) return;
@@ -856,9 +885,9 @@ export function speakMalayalam(text: string, opts: SpeakOptions = {}): boolean {
       el.playbackRate = Math.min(1.05, Math.max(0.7, AUDIO_PLAYBACK_RATE * rateScale));
       // Slower AND deeper where the browser lets pitch follow rate.
       try {
-        if ("preservePitch" in el) el.preservePitch = false;
-        if ("webkitPreservesPitch" in el) el.webkitPreservesPitch = false;
-        if ("mozPreservesPitch" in el) el.mozPreservesPitch = false;
+        if ("preservePitch" in el) el.preservePitch = true;
+        if ("webkitPreservesPitch" in el) el.webkitPreservesPitch = true;
+        if ("mozPreservesPitch" in el) el.mozPreservesPitch = true;
       } catch { /* guarded */ }
       later(() => { if (!chunkStarted) fail(); }, opts.audioStartTimeoutMs ?? 9000);
       const estMs = opts.burstTimeoutMs ??

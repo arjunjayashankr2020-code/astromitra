@@ -724,6 +724,8 @@ export function App() {
     { key: "shop", label: t(lang, "remedies"), icon: Gem, bg: "#14532d" },
   ];
 
+  if (typeof window !== "undefined" && new URLSearchParams(window.location.search).get("voicetest") === "1") return <VoiceTestPage />;
+
   return (
     <div className="min-h-screen bg-[var(--bg)] text-[var(--text)]">
       {splash && <SplashScreen onSkip={() => setSplash(false)} />}
@@ -1507,6 +1509,58 @@ function VoiceHelpSheet({ onClose }: { onClose: () => void }) {
         </button>
       </div>
     </div>
+  );
+}
+
+
+/** Hidden voice test page (?voicetest=1): same 5 Guruji lines in each
+ * available voice so Arjun can choose by ear. Demo: device voices +
+ * labelled Google demo fallback; Sarvam/Azure/ElevenLabs need keys. */
+function VoiceTestPage() {
+  const lines = [
+    "നമസ്കാരം, വരൂ ഇരിക്കൂ. പറയൂ, എന്താണ് കാര്യം?",
+    "ജോലിയുടെ കാര്യത്തിൽ പതുക്കെ ഉറപ്പായി മുന്നോട്ട് പോകാനുള്ള കാലമാണ്.",
+    "ചായ കുടിച്ചോ? ടെൻഷൻ അടിക്കേണ്ട, സാരമില്ല.",
+    "രാവിലെ എട്ടരയ്ക്ക് വിളിക്കൂ, അപ്പോൾ വിശദമായി പറയാം.",
+    "ശരി, പോയി വരൂ. നല്ല ദിവസം ആകട്ടെ.",
+  ];
+  const [voices, setVoices] = useState<Array<{name:string;lang:string}>>([]);
+  useEffect(() => {
+    const load = () => setVoices((window.speechSynthesis?.getVoices() ?? []).map(v => ({name:v.name, lang:v.lang})));
+    load(); window.speechSynthesis?.addEventListener?.("voiceschanged", load);
+    return () => window.speechSynthesis?.removeEventListener?.("voiceschanged", load);
+  }, []);
+  const playDevice = (line: string, voiceName?: string) => {
+    unlockVoice();
+    const u = new SpeechSynthesisUtterance(line);
+    u.lang = "ml-IN"; u.rate = 0.95;
+    const v = window.speechSynthesis.getVoices().find(x => x.name === voiceName);
+    if (v) u.voice = v;
+    window.speechSynthesis.cancel(); window.speechSynthesis.speak(u);
+  };
+  return (
+    <main className="mx-auto max-w-2xl p-5 text-[var(--text)]">
+      <h1 className="font-display text-2xl font-extrabold">🔊 Guruji voice test (demo)</h1>
+      <p className="mt-2 text-sm text-[var(--dim)]">ഒരേ 5 വരികൾ ഓരോ ശബ്ദത്തിലും കേൾക്കൂ. Demo: ഫോണിലെ ശബ്ദങ്ങളും Google demo ശബ്ദവും മാത്രം. Sarvam Bulbul / Azure Midhun / ElevenLabs production-ൽ key വെച്ചാൽ ഇവിടെ വരും.</p>
+      {lines.map((line, i) => (
+        <section key={i} className="card mt-4 p-4">
+          <p className="font-semibold">{line}</p>
+          <div className="mt-3 flex flex-wrap gap-2">
+            <button type="button" className="btn-gold min-h-[44px] rounded-full px-4 font-bold"
+              onClick={() => { unlockVoice(); setDeviceVoiceOnly(false); speakMalayalam(line); }}>
+              ▶ Google demo ശബ്ദം
+            </button>
+            <button type="button" className="min-h-[44px] rounded-full border border-[var(--border)] px-4 font-bold"
+              onClick={() => playDevice(line)}>▶ ഫോണിലെ ശബ്ദം</button>
+            {voices.filter(v => /^ml/i.test(v.lang)).map(v => (
+              <button key={v.name} type="button" className="min-h-[44px] rounded-full border border-[var(--border)] px-4 font-bold"
+                onClick={() => playDevice(line, v.name)}>▶ {v.name}</button>
+            ))}
+          </div>
+        </section>
+      ))}
+      <p className="mt-4 text-sm text-[var(--dim)]">ഫോണിലെ മലയാളം ശബ്ദങ്ങൾ: {voices.filter(v=>/^ml/i.test(v.lang)).length || "ഇല്ല"}</p>
+    </main>
   );
 }
 
@@ -3416,7 +3470,7 @@ function PrivacyView({ lang, state, astrologers, showToast, onWallet, onDeleted,
           <Volume2 size={19} className="text-[var(--accent)]" /> ഗുരുജിയുടെ ശബ്ദവും സ്വകാര്യതയും
         </h2>
         <p className="mt-1.5 text-sm leading-relaxed text-[var(--dim)]">
-          ഗുരുജിയുടെ ശബ്ദം യഥാർത്ഥ ഓഡിയോ ആയാണ് വരുന്നത്. ആ ശബ്ദം ഉണ്ടാക്കാൻ, അദ്ദേഹത്തിന്റെ
+          ഡെമോ: ഗുരുജിയുടെ തലച്ചോറ് ഇപ്പോൾ ആപ്പിനുള്ളിലെ ഡെമോ എഞ്ചിനാണ്, ശബ്ദം ഡെമോ ഓഡിയോയാണ്. Production-ൽ Sarvam ശബ്ദവും AI-യും server വഴി വരും. ഗുരുജിയുടെ ശബ്ദം യഥാർത്ഥ ഓഡിയോ ആയാണ് വരുന്നത്. ആ ശബ്ദം ഉണ്ടാക്കാൻ, അദ്ദേഹത്തിന്റെ
           മറുപടിയുടെ എഴുത്ത് മാത്രം Google-ന്റെ ശബ്ദസേവനത്തിലേക്ക് (Google Translate TTS)
           അയക്കും. മറുപടിയിൽ ജാതകക്കാര്യങ്ങൾ ഉണ്ടെങ്കിൽ അവയും ആ എഴുത്തിൽ ഉണ്ടാകും —
           ജനനവിവരങ്ങൾ പ്രത്യേകം അയക്കുന്നില്ല. അത് വേണ്ടെങ്കിൽ ഫോണിലെ ശബ്ദം മാത്രം

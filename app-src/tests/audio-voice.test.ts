@@ -128,7 +128,7 @@ describe("chunking for audio TTS", () => {
 });
 
 describe("audio queue", () => {
-  test("first play() is synchronous inside the tap; rate 0.92, pitch follows", async () => {
+  test("first play() is synchronous inside the tap; natural rate, pitch preserved", async () => {
     let started = false;
     const ok = speakMalayalam("കേൾക്കൂ മോനേ, ഗുരുജി ഇവിടെയുണ്ട്.", { onStart: () => { started = true; } });
     // No await yet: this is still the tap handler's tick.
@@ -136,8 +136,8 @@ describe("audio queue", () => {
     expect(started).toBe(true); // speaking indicator immediately
     expect(shared().playCount).toBe(1);
     expect(shared().src).toContain("translate_tts");
-    expect(shared().playbackRate).toBeCloseTo(0.92);
-    expect(shared().preservePitch).toBe(false);
+    expect(shared().playbackRate).toBeCloseTo(1);
+    expect(shared().preservePitch).toBe(true);
     expect(synth.spoken).toHaveLength(0); // device voice NOT primary
     await sleep(300);
   });

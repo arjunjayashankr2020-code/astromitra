@@ -24,10 +24,10 @@ export const langName = (code: string) =>
    APK install ever needed. TO SHIP AN UPDATE POPUP: bump `version` here
    and rewrite `whatsNew` in the same edit that ships the change. */
 export const APP_RELEASE = {
-  version: "0.12.1",
+  version: "0.13.0",
   whatsNew: {
-    ml: "ഗുരുജി ഇനി ചോദിച്ചതിന് തന്നെ മറുപടി പറയും — ഹായ് എന്ന് പറഞ്ഞാൽ ഹായ്, ജോലി ചോദിച്ചാൽ ജോലി. സുരക്ഷ ആദ്യം: മനസ്സ് തളർന്നാൽ Tele-MANAS 14416, 112 ബട്ടണുകൾ. കൊല്ലവർഷം, പഞ്ചാംഗം, വിഷു തീയതികൾ ശരിയാക്കി. മലയാളത്തിൽ ജനനവിവരങ്ങൾ പറയാം, രാത്രി/രാവിലെ തിരിച്ചറിയും. വ്യാജ റേറ്റിംഗ് ഒഴിവാക്കി — ഗുരുജി ഡിജിറ്റൽ ജ്യോതിഷിയാണ്.",
-    en: "Guruji now answers what you actually asked — short, in spoken Malayalam. Safety first with tappable 14416/112. Kollavarsham, panchangam and Vishu dates corrected. Birth details understood in Malayalam, night/morning recognised. Fake ratings removed — Guruji is labelled a digital astrologer.",
+    ml: "ഡെമോ Stage 2+3: ഗുരുജി ഏത് വിഷയവും ചുരുക്കി മറുപടി പറയും, ശബ്ദം സ്വാഭാവിക വേഗത്തിൽ. Backend + AI + Sarvam ശബ്ദം production-ൽ key വെച്ചാൽ പ്രവർത്തിക്കും; ഇപ്പോൾ ഡെമോ എഞ്ചിനാണ്.",
+    en: "Demo Stage 2+3: Guruji answers any topic briefly, natural voice pace. Backend, AI and Sarvam voice activate in production with keys; this is the demo engine.",
     hi: "AstroMitra अब पूरी तरह केरल-मलयालम ऐप है: डिफ़ॉल्ट मलयालम, केरल ज्योतिष, दक्षिण भारतीय कुंडली, कोल्लवर्षम पंचांग, दशा पोरुत्तम। गुरूजी केवल मलयालम में चैट और आवाज़ में बात करते हैं।",
     ta: "AstroMitra இப்போது முழுமையான கேரள மலையாள செயலி: இயல்பாக மலையாளம், கேரள ஜோதிடம், தென்னிந்திய ஜாதகம், கொல்லவர்ஷம் பஞ்சாங்கம், தசா பொருத்தம். குருஜி மலையாளத்தில் மட்டும் அரட்டை மற்றும் குரலில் பேசுகிறார்.",
     te: "AstroMitra ఇప్పుడు పూర్తి కేరళ మలయాళం యాప్: డిఫాల్ట్ మలయాళం, కేరళ జ్యోతిషం, దక్షిణ భారత జాతకం, కొల్లవర్షం పంచాంగం, దశ పొరుత్తం. గురూజీ మలయాళంలోనే చాట్ మరియు వాయిస్‌లో మాట్లాడతారు.",

@@ -1,0 +1,10 @@
+name = "astromitra-worker"
+main = "src/index.ts"
+compatibility_date = "2026-01-01"
+[vars]
+ALLOWED_ORIGIN = "https://arjunjayashankr2020-code.github.io"
+AI_ENABLED = "true"
+VOICE_ENABLED = "true"
+LLM_MODEL = "sarvam-m"
+DAILY_SPEND_CAP_PAISE = "100000"
+# Secrets (wrangler secret put): LLM_API_KEY SARVAM_API_KEY ELEVENLABS_API_KEY AZURE_SPEECH_KEY SESSION_SIGNING_SECRET
