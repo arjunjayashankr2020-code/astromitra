@@ -1,7 +1,7 @@
 /* Guruji voice: Malayalam text-to-speech + Malayalam voice input.
  *
- * Delivery: a deep, authoritative, cinematic Malayalam elder — slow
- * (base rate 0.85, pitch 0.8), spoken in short bursts with real pauses
+ * Delivery: crystal clear Malayalam elder — natural pace, spoken in
+ * short bursts with real pauses
  * and per-burst prosody (see deliveryPlan): a teasing/slang line drops
  * slower and lower with a longer beat after it, a rhetorical question
  * rises, reassurance softens. Text is shaped for the ear first
@@ -337,48 +337,129 @@ export const recognitionSupported = (): boolean =>
 
 /* Deep elder delivery constants (generic style, device voice timbre).
  * Per-burst prosody lives in BURST_PROSODY above; these are the base. */
-export const GURUJI_RATE = 0.85;
-export const GURUJI_PITCH = 0.8;
+export const GURUJI_RATE = 0.97;
+export const GURUJI_PITCH = 1;
 
-/* ---------------- Real-audio speech engine (v0.11.2) ----------------
- * Why Guruji was STILL silent on iPhone in v0.11.1: the whole voice
- * depended on device speechSynthesis. On iOS that fails silently in
- * ways no queue logic can fix — no Malayalam voice installed (the
- * default voice cannot pronounce Malayalam script, so it says
- * nothing), utterances dropped outside a narrow gesture window, and
- * no error ever reported back. The fix is to stop relying on it.
- *
- * Primary path now: real MP3 audio. The spoken-form text (numbers,
- * dates, Manglish transliterated — cleanForSpeech/shapeForSpeech) is
- * split into <=180-char chunks and each chunk is fetched as Malayalam
- * MP3 from Google Translate TTS and played through ONE reused
- * HTMLAudioElement, sequentially. Cross-origin audio-element playback
- * needs no CORS. playbackRate 0.92 with preservePitch off (where the
- * browser allows) gives the slower, deeper elder feel.
- *
- * iOS gesture rule: the first chunk's play() is called synchronously
- * inside speakMalayalam, so a call from a tap handler stays inside
- * the gesture; unlockVoice() additionally primes that same element
- * with a silent clip inside any tap, after which later replies can
- * play without a gesture. The greeting is preloaded (preload=auto,
- * no autoplay attempt) and waits for the first tap if not unlocked.
- *
- * Fallback chain, never silent: audio chunk error / play() rejection /
- * no-start timeout -> device speechSynthesis (the v0.11.1 engine,
- * kept below) -> onError with a Malayalam hint the UI shows as a
- * toast. Speaking indicator fires at queue start (loading counts).
- *
- * Privacy: the reply text (only that text — but replies can contain
- * chart facts quoted in them) is sent to Google's TTS endpoint to
- * make the audio. Users who do not want that can switch on
- * "device voice only" (getDeviceVoiceOnly), which never touches the
- * network and uses speechSynthesis alone. Disclosed in the voice
- * help sheet and the privacy view. */
+
+/** Split spoken-form text into <=max-char chunks (utility/tests). */
+export function chunkForSpeech(text: string, max = 180): string[] {
+  const spoken = shapeForSpeech(cleanForSpeech(text));
+  if (!spoken) return [];
+  const chunks: string[] = [];
+  for (const sentence of splitSentences(spoken)) {
+    if (sentence.length <= max) { chunks.push(sentence); continue; }
+    let cur = "";
+    for (const word of sentence.split(/\s+/).filter(Boolean)) {
+      if (cur && cur.length + 1 + word.length > max) { chunks.push(cur); cur = word; }
+      else cur = cur ? `${cur} ${word}` : word;
+    }
+    if (cur) chunks.push(cur);
+  }
+  return chunks.filter(Boolean);
+}
+
+/* ---------------- Crystal-clear voice engine (v0.13.1) ----------------
+ * No third-party voice endpoint at runtime.
+ * Guruji talks two ways, both clear:
+ *  1. Pre-recorded neural phrase bank (ml-IN-MidhunNeural, male,
+ *     rate -5%, pitch -2Hz, 24kbps mono MP3 data URIs in the lazy-
+ *     loaded voice-bank.<version>.js): greetings, safety lines, acks,
+ *     topic openers, follow-ups, closing, helplines, voice-test lines.
+ *     Matching sentences play as real audio at rate 1, pitch preserved
+ *     — no playbackRate slowing, no pitch shifting, no robot.
+ *  2. Dynamic replies: the phone's own Malayalam neural voice
+ *     (speechSynthesis ml-IN, rate ~0.97, pitch 1). If the phone has
+ *     no Malayalam voice, Guruji still plays any bank phrases and then
+ *     shows a clear Malayalam message + how to download the voice.
+ *     Never silent, never a wrong-language robot.
+ * Production replaces both with Sarvam Bulbul via /tts (Stage 3 real).
+ * Privacy: nothing is sent anywhere for voice in the demo. */
+
+export interface VoicePhrase { id: string; text: string; src: string }
+export const VOICE_BANK_FILE = "voice-bank.0.13.1.js";
+export const VOICE_BANK_VOICE = "ml-IN-MidhunNeural";
+
+let voicePhrases: VoicePhrase[] | null = null;
+let voiceBankPromise: Promise<VoicePhrase[]> | null = null;
+export const voiceBankLoaded = () => voicePhrases !== null;
+export const voicePhraseCount = () => voicePhrases?.length ?? 0;
+/** Test injection: set (or clear with null) the phrase bank. */
+export function setVoicePhrasesForTests(phrases: VoicePhrase[] | null): void {
+  voicePhrases = phrases;
+  voiceBankPromise = phrases ? Promise.resolve(phrases) : null;
+}
+
+/** Normalise for phrase matching: spoken form, punctuation removed. */
+export function normalizeForPhrase(text: string): string {
+  return speechText(text)
+    .normalize("NFC")
+    .replace(/[….!?।,;:—–\-"'“”‘’()[\]{}]/g, " ")
+    .replace(/\s+/g, " ")
+    .trim()
+    .toLowerCase();
+}
+
+/** Exact (normalised) phrase match for one sentence, or null. */
+export function matchVoicePhrase(
+  sentence: string, phrases: VoicePhrase[] = voicePhrases ?? [],
+): VoicePhrase | null {
+  const key = normalizeForPhrase(sentence);
+  if (!key) return null;
+  return phrases.find((p) => normalizeForPhrase(p.text) === key) ?? null;
+}
+
+export type SpeechSegment =
+  | { kind: "audio"; phrase: VoicePhrase }
+  | { kind: "text"; text: string };
+
+/** Split a reply into bank-audio segments + dynamic text segments. */
+export function segmentSpeech(
+  text: string, phrases: VoicePhrase[] = voicePhrases ?? [],
+): SpeechSegment[] {
+  const segments: SpeechSegment[] = [];
+  for (const sentence of splitSentences(speechText(text))) {
+    const phrase = matchVoicePhrase(sentence, phrases);
+    if (phrase) segments.push({ kind: "audio", phrase });
+    else if (sentence.trim()) segments.push({ kind: "text", text: sentence.trim() });
+  }
+  return segments;
+}
+
+/** Lazy-load the phrase bank script (once). Resolves [] on failure —
+ * dynamic device voice still works, and the UI message stays clear. */
+export function loadVoiceBank(): Promise<VoicePhrase[]> {
+  if (voicePhrases) return Promise.resolve(voicePhrases);
+  if (voiceBankPromise) return voiceBankPromise;
+  voiceBankPromise = new Promise<VoicePhrase[]>((resolve) => {
+    try {
+      const w = window as unknown as Record<string, unknown>;
+      const existing = w.__GURUJI_VOICE_BANK__ as VoicePhrase[] | undefined;
+      if (Array.isArray(existing) && existing.length) {
+        voicePhrases = existing; resolve(existing); return;
+      }
+      const doc = (window as unknown as { document?: Document }).document;
+      if (!doc?.createElement) { voicePhrases = []; resolve([]); return; }
+      const script = doc.createElement("script");
+      script.src = new URL(VOICE_BANK_FILE, doc.baseURI).toString();
+      script.async = true;
+      script.onload = () => {
+        const bank = w.__GURUJI_VOICE_BANK__ as VoicePhrase[] | undefined;
+        voicePhrases = Array.isArray(bank) ? bank : [];
+        resolve(voicePhrases);
+      };
+      script.onerror = () => { voicePhrases = []; resolve([]); };
+      (doc.head ?? doc.body)?.appendChild(script);
+    } catch {
+      voicePhrases = []; resolve([]);
+    }
+  });
+  return voiceBankPromise;
+}
 
 let speaking = false;
 let generation = 0;
-let unlocked = false;       // device TTS unlocked (silent utterance)
-let audioUnlocked = false;  // shared audio element played in a gesture
+let unlocked = false;
+let audioUnlocked = false;
 const activeUtterances = new Set<object>();
 let unlockUtterance: object | null = null;
 const pendingTimers = new Set<number>();
@@ -389,7 +470,6 @@ const voiceSubscribers = new Set<() => void>();
 
 export const isSpeaking = () => speaking;
 export const voiceUnlocked = () => unlocked || audioUnlocked;
-/** Retained-utterance count (diagnostics/tests: proves no GC drop). */
 export const activeUtteranceCount = () => activeUtterances.size;
 
 function later(fn: () => void, ms: number): number {
@@ -403,8 +483,6 @@ function clearTimers(): void {
   if (resumeTimer !== null) { window.clearInterval(resumeTimer); resumeTimer = null; }
 }
 
-/** Load/cache the voice list early; notify subscribers when it changes.
- * Safe to call repeatedly and outside a gesture (it speaks nothing). */
 export function primeVoices(): VoiceLike[] {
   if (!ttsSupported()) return [];
   try {
@@ -427,9 +505,8 @@ export function primeVoices(): VoiceLike[] {
   return voicesCache;
 }
 
-/** true = a Malayalam voice exists, false = voices loaded and none is
- * Malayalam (show the install hint), null = not loaded yet. Only
- * relevant in device-voice-only mode now — audio needs no local voice. */
+/** true = Malayalam device voice exists, false = loaded and none,
+ * null = not loaded yet. Dynamic replies need it; bank phrases don't. */
 export function hasMalayalamVoice(): boolean | null {
   const voices = primeVoices();
   if (!voices.length) return null;
@@ -442,13 +519,10 @@ export function subscribeVoices(cb: () => void): () => void {
   return () => { voiceSubscribers.delete(cb); };
 }
 
-/** Malayalam voice if present, else the device default voice, else any
- * voice — speaking with the wrong timbre beats silence. */
 export function pickVoiceForSpeech<T extends VoiceLike>(voices: T[]): T | null {
   return pickMalayalamVoice(voices) ?? voices.find((v) => v.default) ?? voices[0] ?? null;
 }
 
-/* Voice on/off preference: ON by default, persisted across sessions. */
 export const VOICE_PREF_KEY = "astromitra-voice-on";
 export function getVoiceOn(): boolean {
   try { return window.localStorage.getItem(VOICE_PREF_KEY) !== "0"; }
@@ -459,8 +533,8 @@ export function setVoiceOn(on: boolean): void {
   catch { /* private mode */ }
 }
 
-/* Device-voice-only preference: OFF by default (real audio primary).
- * ON = never send reply text to the TTS endpoint; speechSynthesis only. */
+/* Phone-voice-only preference: ON = skip the pre-recorded bank and use
+ * only the phone's Malayalam voice. OFF (default) = bank + device. */
 export const DEVICE_VOICE_PREF_KEY = "astromitra-voice-device-only";
 export function getDeviceVoiceOnly(): boolean {
   try { return window.localStorage.getItem(DEVICE_VOICE_PREF_KEY) === "1"; }
@@ -471,68 +545,10 @@ export function setDeviceVoiceOnly(on: boolean): void {
   catch { /* private mode */ }
 }
 
-/** Malayalam hint shown when every voice path failed — never silent. */
 export const VOICE_ERROR_ML =
-  "ശബ്ദം കേൾപ്പിക്കാൻ പറ്റിയില്ല മോനേ — ഇന്റർനെറ്റ് ഉണ്ടോ, ഫോണിന്റെ ശബ്ദം കൂട്ടിയിട്ടുണ്ടോ എന്ന് നോക്കി 🔊 കേൾക്കൂ വീണ്ടും അമർത്തൂ.";
-
-/* ---------------- Audio TTS chunks ---------------- */
-export const TTS_CHUNK_MAX = 180;
-export const AUDIO_PLAYBACK_RATE = 1; // Stage 3: provider pace, no playbackRate slowing/pitch shift
-
-/** Split spoken-form text into <=max-char chunks at sentence, then
- * clause (, ; : …), then word boundaries. Small pieces are merged up
- * to the cap (fewer requests); the first chunk is capped shorter so
- * Guruji starts talking sooner. */
-export function chunkForSpeech(text: string, max = TTS_CHUNK_MAX): string[] {
-  const spoken = shapeForSpeech(cleanForSpeech(text));
-  if (!spoken) return [];
-  const pieces: string[] = [];
-  for (const sentence of splitSentences(spoken)) {
-    if (sentence.length <= max) { pieces.push(sentence); continue; }
-    for (const clause of sentence.split(/(?<=[,;:…])\s+/).map((c) => c.trim()).filter(Boolean)) {
-      if (clause.length <= max) { pieces.push(clause); continue; }
-      let cur = "";
-      for (const word of clause.split(/\s+/).filter(Boolean)) {
-        if (word.length > max) {
-          if (cur) { pieces.push(cur); cur = ""; }
-          // Pathological long token: hard-split, never starting a chunk
-          // with a combining mark (Malayalam vowel signs).
-          let buf = "";
-          for (const ch of Array.from(word)) {
-            if (buf.length >= max && !/\p{M}/u.test(ch)) { pieces.push(buf); buf = ""; }
-            buf += ch;
-          }
-          if (buf) pieces.push(buf);
-          continue;
-        }
-        if (cur && cur.length + 1 + word.length > max) { pieces.push(cur); cur = word; }
-        else cur = cur ? `${cur} ${word}` : word;
-      }
-      if (cur) pieces.push(cur);
-    }
-  }
-  const chunks: string[] = [];
-  for (const piece of pieces) {
-    const cap = chunks.length === 0 ? Math.min(max, 120) : max;
-    const last = chunks[chunks.length - 1];
-    if (last && last.length + 1 + piece.length <= cap) chunks[chunks.length - 1] = `${last} ${piece}`;
-    else chunks.push(piece);
-  }
-  return chunks.filter(Boolean);
-}
-
-const chunkUrlCache = new Map<string, string>();
-/** Malayalam MP3 URL for one chunk (cached). */
-export function ttsChunkUrl(chunk: string): string {
-  let url = chunkUrlCache.get(chunk);
-  if (!url) {
-    url = `https://translate.google.com/translate_tts?ie=UTF-8&tl=ml&client=tw-ob&q=${encodeURIComponent(chunk)}`;
-    if (chunkUrlCache.size >= 200) chunkUrlCache.clear();
-    chunkUrlCache.set(chunk, url);
-  }
-  return url;
-}
-export const cachedChunkUrlCount = () => chunkUrlCache.size;
+  "ശബ്ദം കേൾപ്പിക്കാൻ പറ്റിയില്ല — ഫോണിന്റെ ശബ്ദം കൂട്ടിയിട്ടുണ്ടോ എന്ന് നോക്കി 🔊 കേൾക്കൂ വീണ്ടും അമർത്തൂ.";
+export const NO_ML_VOICE_ML =
+  "ഈ ഫോണിൽ മലയാളം ശബ്ദം ഇല്ലാത്തതിനാൽ ഈ മറുപടി ഉറക്കെ പറയാൻ പറ്റിയില്ല. മറുപടി എഴുത്തിൽ ഉണ്ട്. മലയാളം ശബ്ദം ഡൗൺലോഡ് ചെയ്യാൻ 🔊 ബട്ടണിന് അടുത്തുള്ള സഹായം നോക്കൂ.";
 
 interface AudioLike {
   src: string; preload: string; playbackRate: number; currentTime: number;
@@ -547,13 +563,9 @@ interface AudioLike {
 export const audioSupported = (): boolean =>
   typeof window !== "undefined" &&
   typeof (window as unknown as Record<string, unknown>).Audio === "function";
-
-/** Any way for Guruji to be heard on this device. */
 export const voiceSupported = (): boolean => audioSupported() || ttsSupported();
 
 let audioEl: AudioLike | null = null;
-const preloadEls = new Map<string, AudioLike>();
-
 function getAudioEl(): AudioLike | null {
   if (audioEl) return audioEl;
   if (!audioSupported()) return null;
@@ -561,48 +573,27 @@ function getAudioEl(): AudioLike | null {
     const Ctor = (window as unknown as Record<string, unknown>).Audio as new () => AudioLike;
     audioEl = new Ctor();
     audioEl.preload = "auto";
-    // Deliberately NO crossOrigin: plain media playback of the MP3
-    // needs no CORS, and asking for it would make the request fail.
     return audioEl;
   } catch { return null; }
 }
 
-/** Warm the next chunk's MP3 in a throwaway element (never played). */
-function preloadChunkUrl(url: string): void {
-  if (!audioSupported() || preloadEls.has(url)) return;
-  try {
-    const Ctor = (window as unknown as Record<string, unknown>).Audio as new (src?: string) => AudioLike;
-    const el = new Ctor();
-    el.preload = "auto";
-    el.src = url;
-    el.load?.();
-    if (preloadEls.size >= 24) {
-      const oldest = preloadEls.keys().next().value;
-      if (oldest) preloadEls.delete(oldest);
-    }
-    preloadEls.set(url, el);
-  } catch { /* guarded */ }
-}
-
-/** Preload a reply's first chunk (the greeting, on chat/call open) so
- * the first tap plays instantly. Never autoplays. */
+/** Warm the phrase bank (and the greeting clip if it matches) on
+ * chat/call open. Never autoplays. */
 export function preloadSpeech(text: string): boolean {
-  if (speaking || getDeviceVoiceOnly()) return false;
-  const chunks = chunkForSpeech(text);
-  if (!chunks.length) return false;
-  const el = getAudioEl();
-  if (!el) return false;
-  try {
-    const url = ttsChunkUrl(chunks[0]!);
-    el.preload = "auto";
-    if (el.src !== url) { el.src = url; el.load?.(); }
-    if (chunks[1]) preloadChunkUrl(ttsChunkUrl(chunks[1]));
-    return true;
-  } catch { return false; }
+  if (!audioSupported()) return false;
+  void loadVoiceBank().then((phrases) => {
+    if (speaking || getDeviceVoiceOnly()) return;
+    const first = segmentSpeech(text, phrases).find((s) => s.kind === "audio");
+    const el = getAudioEl();
+    if (!el || !first || first.kind !== "audio") return;
+    try {
+      el.preload = "auto";
+      if (el.src !== first.phrase.src) { el.src = first.phrase.src; el.load?.(); }
+    } catch { /* guarded */ }
+  });
+  return true;
 }
 
-/* 10ms of silence: priming clip played inside a tap so iOS unlocks
- * the shared element for later, gesture-less reply playback. */
 const SILENT_CLIP =
   "data:audio/wav;base64,UklGRsQAAABXQVZFZm10IBAAAAABAAEAQB8AAIA+AAACABAAZGF0YaAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAA";
 let primeToken = 0;
@@ -619,21 +610,20 @@ function primeAudioElement(): void {
     if (p && typeof p.then === "function") {
       p.then(() => {
         audioUnlocked = true;
-        // Only reset if nothing real started meanwhile.
         if (token === primeToken && !speaking) {
           try { el.pause(); el.currentTime = 0; } catch { /* guarded */ }
         }
-      }).catch(() => { /* not in a gesture: greeting waits for a tap */ });
+      }).catch(() => { /* not in a gesture */ });
     } else {
       audioUnlocked = true;
     }
   } catch { /* guarded */ }
 }
 
-/** Unlock voice. MUST be called synchronously inside a user-gesture
- * handler (tap/click): primes the audio element (primary path) and
- * the device synth (fallback). Idempotent. */
+/** Unlock voice inside a tap: primes audio element + device synth,
+ * and starts lazy-loading the phrase bank. Idempotent. */
 export function unlockVoice(): boolean {
+  void loadVoiceBank();
   primeAudioElement();
   if (!ttsSupported()) return audioSupported();
   primeVoices();
@@ -644,10 +634,10 @@ export function unlockVoice(): boolean {
     unlocked = true;
     const utter = new window.SpeechSynthesisUtterance("നമസ്കാരം");
     utter.lang = "ml-IN";
-    utter.volume = 0; // silent unlock; the real greeting follows it
+    utter.volume = 0;
     utter.rate = 1;
     utter.pitch = 1;
-    const voice = pickVoiceForSpeech(synth.getVoices() as unknown as VoiceLike[]);
+    const voice = pickMalayalamVoice(synth.getVoices() as unknown as VoiceLike[]);
     if (voice) utter.voice = voice as SpeechSynthesisVoice;
     unlockUtterance = utter;
     const release = () => { if (unlockUtterance === utter) unlockUtterance = null; };
@@ -686,147 +676,110 @@ export function stopSpeaking(): void {
 export interface SpeakOptions {
   onStart?: () => void;
   onEnd?: () => void;
-  /** Every voice path failed: show this Malayalam hint (toast). */
   onError?: (message: string) => void;
   rate?: number;
   pitch?: number;
-  /** Force the device-voice path (default: the persisted preference). */
   deviceOnly?: boolean;
-  /** No-onstart fallback per device burst (iOS silent drop). Default 3000ms. */
   startTimeoutMs?: number;
-  /** No-playing fallback per audio chunk. Default 9000ms. */
   audioStartTimeoutMs?: number;
-  /** Periodic synth.resume() while speaking. Default 4000ms. */
   resumeIntervalMs?: number;
-  /** Override the per-burst/chunk no-end timeout (tests). */
   burstTimeoutMs?: number;
 }
 
-function finalError(opts: SpeakOptions): void {
-  speaking = false;
-  clearTimers();
-  opts.onError?.(VOICE_ERROR_ML);
-  opts.onEnd?.();
-}
-
-/* Device speechSynthesis path (v0.11.1 engine): fallback, and the
- * only path in device-voice-only mode. Shares the caller's generation
- * so stopSpeaking/replacement cancels it too. onFail fires when it
- * never actually started (iOS silent drop / no voice at all). */
-function speakWithDeviceVoice(
-  text: string, opts: SpeakOptions, gen: number, onFail: () => void, wasSpeaking = false,
-): boolean {
-  const bursts = deliveryPlan(text);
-  if (!bursts.length || !ttsSupported()) return false;
+/* One dynamic sentence via the phone's Malayalam voice, crystal clear:
+ * rate ~0.97, pitch 1. Calls done(false) when there is no Malayalam
+ * voice or speech never starts — caller shows NO_ML_VOICE_ML. */
+function speakTextSegment(
+  text: string, opts: SpeakOptions, gen: number, done: (ok: boolean) => void,
+): void {
+  if (!ttsSupported()) { done(false); return; }
   primeVoices();
-  speaking = true;
-  let started = false;
   try {
     const synth = window.speechSynthesis;
+    const voices = (synth.getVoices() as unknown as VoiceLike[]).length
+      ? (synth.getVoices() as unknown as VoiceLike[]) : voicesCache;
+    const voice = pickMalayalamVoice(voices);
+    if (!voice && voices.length) { done(false); return; }
     synth.resume();
     if (resumeTimer !== null) window.clearInterval(resumeTimer);
     resumeTimer = window.setInterval(() => {
       if (gen !== generation) return;
       try { synth.resume(); } catch { /* guarded */ }
     }, opts.resumeIntervalMs ?? 4000);
-
-    const finish = () => {
-      if (gen !== generation) return;
-      speaking = false;
-      clearTimers();
-      if (started) opts.onEnd?.();
-      else onFail();
+    const utter = new window.SpeechSynthesisUtterance(shapeForSpeech(cleanForSpeech(text)));
+    utter.lang = "ml-IN";
+    if (voice) utter.voice = voice as SpeechSynthesisVoice;
+    utter.rate = Math.min(1.02, Math.max(0.92, opts.rate ?? GURUJI_RATE));
+    utter.pitch = Math.min(1.05, Math.max(0.95, opts.pitch ?? GURUJI_PITCH));
+    utter.volume = 1;
+    activeUtterances.add(utter);
+    let settled = false;
+    let started = false;
+    const finish = (ok: boolean) => {
+      if (settled) return;
+      settled = true;
+      activeUtterances.delete(utter);
+      if (gen === generation) done(ok);
     };
-    const speakFrom = (idx: number) => {
-      if (gen !== generation) return;
-      if (idx >= bursts.length) { finish(); return; }
-      const burst = bursts[idx]!;
-      const utter = new window.SpeechSynthesisUtterance(burst.text);
-      utter.lang = "ml-IN";
-      const voice = pickVoiceForSpeech(
-        (synth.getVoices() as unknown as VoiceLike[]).length
-          ? (synth.getVoices() as unknown as VoiceLike[])
-          : voicesCache,
-      );
-      if (voice) utter.voice = voice as SpeechSynthesisVoice;
-      utter.rate = Math.min(1.1, Math.max(0.6,
-        burst.rate * ((opts.rate ?? GURUJI_RATE) / GURUJI_RATE)));
-      utter.pitch = Math.min(1.1, Math.max(0.7,
-        burst.pitch * ((opts.pitch ?? GURUJI_PITCH) / GURUJI_PITCH)));
-      utter.volume = 1;
-      activeUtterances.add(utter); // retain until done — no GC drop
-      let advanced = false;
-      let burstStarted = false;
-      const advance = () => {
-        if (advanced) return;
-        advanced = true;
-        activeUtterances.delete(utter);
-        if (gen !== generation) return;
-        later(() => speakFrom(idx + 1), burst.pauseAfterMs);
-      };
-      utter.onstart = () => {
-        if (gen !== generation) return;
-        burstStarted = true;
-        unlocked = true;
-        speaking = true;
-        if (!started) { started = true; opts.onStart?.(); }
-      };
-      utter.onend = advance;
-      utter.onerror = () => {
-        // Error before ever starting = this path cannot speak: fail
-        // fast into the error hint instead of queueing silent bursts.
-        if (!started) { activeUtterances.delete(utter); finish(); return; }
-        advance();
-      };
-      later(() => {
-        if (burstStarted || advanced) return;
-        if (!started) { activeUtterances.delete(utter); finish(); }
-        else advance();
-      }, opts.startTimeoutMs ?? 3000);
-      const estMs = opts.burstTimeoutMs ?? Math.min(45000, 4000 + (burst.text.length * 230) / utter.rate);
-      later(advance, estMs);
-      synth.speak(utter);
-    };
-
-    if (wasSpeaking) {
-      // Replacing live speech: cancel, then a short beat before the
-      // new utterance (same-tick cancel+speak is dropped by iOS).
-      try { synth.cancel(); } catch { /* guarded */ }
-      later(() => speakFrom(0), 80);
-    } else {
-      speakFrom(0); // synchronously, inside the caller's gesture
-    }
-    return true;
+    utter.onstart = () => { started = true; unlocked = true; };
+    utter.onend = () => finish(true);
+    utter.onerror = () => finish(started);
+    later(() => { if (!started) finish(false); }, opts.startTimeoutMs ?? 3000);
+    later(() => finish(true), opts.burstTimeoutMs ?? Math.min(45000, 4000 + text.length * 230));
+    synth.speak(utter);
   } catch {
-    return false;
+    done(false);
   }
 }
 
-/** Speak Malayalam text aloud. Primary: real MP3 audio chunks played
- * sequentially; the first chunk's play() happens synchronously, so
- * calling this inside a tap handler satisfies iOS. Fallback: device
- * speechSynthesis, then onError(VOICE_ERROR_ML). Returns false only
- * when there is nothing to speak or no voice path exists at all. */
+function playAudioSegment(
+  phrase: VoicePhrase, opts: SpeakOptions, gen: number, done: (ok: boolean) => void,
+): void {
+  const el = getAudioEl();
+  if (!el) { done(false); return; }
+  let settled = false;
+  let started = false;
+  const finish = (ok: boolean) => {
+    if (settled) return;
+    settled = true;
+    if (gen === generation) done(ok);
+  };
+  try {
+    el.onplaying = () => { started = true; audioUnlocked = true; speaking = true; };
+    el.oncanplay = null;
+    el.onended = () => finish(true);
+    el.onerror = () => finish(false);
+    el.preload = "auto";
+    if (el.src !== phrase.src) el.src = phrase.src;
+    else { try { el.currentTime = 0; } catch { /* guarded */ } }
+    el.playbackRate = 1; // crystal clear: no slowing, no pitch shift
+    try {
+      if ("preservePitch" in el) el.preservePitch = true;
+      if ("webkitPreservesPitch" in el) el.webkitPreservesPitch = true;
+      if ("mozPreservesPitch" in el) el.mozPreservesPitch = true;
+    } catch { /* guarded */ }
+    later(() => { if (!started) finish(false); }, opts.audioStartTimeoutMs ?? 9000);
+    later(() => { if (started) finish(true); },
+      opts.burstTimeoutMs ?? Math.min(60000, 8000 + phrase.text.length * 400));
+    const p = el.play(); // synchronous when called from a tap handler
+    if (p && typeof p.catch === "function") p.catch(() => finish(false));
+  } catch {
+    finish(false);
+  }
+}
+
+/** Speak Malayalam aloud, crystal clear. Bank phrases play as neural
+ * audio; dynamic sentences use the phone's Malayalam voice. If a
+ * dynamic part cannot be spoken (no Malayalam voice), onError gets
+ * NO_ML_VOICE_ML after any bank phrases — never silent robot speech. */
 export function speakMalayalam(text: string, opts: SpeakOptions = {}): boolean {
-  const chunks = chunkForSpeech(text);
-  if (!chunks.length) return false;
-  const wasSpeaking = speaking;
+  if (!speechText(text)) return false;
   const gen = ++generation;
-  primeToken += 1; // a pending silent-prime must not pause real speech
+  primeToken += 1;
   clearTimers();
   activeUtterances.clear();
   speaking = true;
-  opts.onStart?.(); // indicator immediately — loading is speaking too
-
-  const deviceOnly = opts.deviceOnly ?? getDeviceVoiceOnly();
-  const el = deviceOnly ? null : getAudioEl();
-  if (!el) {
-    const ok = speakWithDeviceVoice(text, opts, gen, () => finalError(opts), wasSpeaking);
-    if (!ok) finalError(opts);
-    return ok;
-  }
-
-  // Stop any device speech still running from a previous queue.
+  opts.onStart?.();
   try {
     if (ttsSupported()) {
       const synth = window.speechSynthesis;
@@ -834,78 +787,46 @@ export function speakMalayalam(text: string, opts: SpeakOptions = {}): boolean {
     }
   } catch { /* guarded */ }
 
-  let anyStarted = false;
-  let fellBack = false;
-  const fallback = (fromIdx: number) => {
-    if (gen !== generation || fellBack) return;
-    fellBack = true;
-    try { el.pause(); } catch { /* guarded */ }
-    const remaining = chunks.slice(fromIdx).join(" ");
-    const ok = speakWithDeviceVoice(remaining, opts, gen, () => finalError(opts));
-    if (!ok) finalError(opts);
-  };
-
-  const playChunk = (idx: number) => {
+  const run = (phrases: VoicePhrase[]) => {
     if (gen !== generation) return;
-    if (idx >= chunks.length) {
+    const segments = segmentSpeech(text, phrases);
+    if (!segments.length) {
       speaking = false;
-      clearTimers();
+      opts.onError?.(VOICE_ERROR_ML);
       opts.onEnd?.();
       return;
     }
-    const url = ttsChunkUrl(chunks[idx]!);
-    if (chunks[idx + 1]) preloadChunkUrl(ttsChunkUrl(chunks[idx + 1]!));
-    let chunkStarted = false;
-    let settled = false;
-    const advance = () => {
-      if (settled || gen !== generation) return;
-      settled = true;
-      later(() => playChunk(idx + 1), 220); // 150-300ms sentence gap
-    };
-    const fail = () => {
-      if (settled || gen !== generation) return;
-      settled = true;
-      fallback(idx);
-    };
-    try {
-      el.onplaying = () => {
-        if (gen !== generation) return;
-        chunkStarted = true;
-        anyStarted = true;
-        audioUnlocked = true;
-        speaking = true;
+    let anyOk = false;
+    let dynamicFailed = false;
+    const step = (idx: number) => {
+      if (gen !== generation) return;
+      if (idx >= segments.length) {
+        speaking = false;
+        clearTimers();
+        if (dynamicFailed) opts.onError?.(NO_ML_VOICE_ML);
+        else if (!anyOk) opts.onError?.(VOICE_ERROR_ML);
+        opts.onEnd?.();
+        return;
+      }
+      const seg = segments[idx]!;
+      const next = (ok: boolean) => {
+        if (ok) anyOk = true;
+        else if (seg.kind === "text") dynamicFailed = true;
+        later(() => step(idx + 1), 220);
       };
-      el.oncanplay = null;
-      el.onended = advance;
-      el.onerror = fail;
-      el.preload = "auto";
-      if (el.src !== url) el.src = url; // same src = preloaded greeting
-      else { try { el.currentTime = 0; } catch { /* guarded */ } }
-      const rateScale = (opts.rate ?? GURUJI_RATE) / GURUJI_RATE;
-      el.playbackRate = Math.min(1.05, Math.max(0.7, AUDIO_PLAYBACK_RATE * rateScale));
-      // Slower AND deeper where the browser lets pitch follow rate.
-      try {
-        if ("preservePitch" in el) el.preservePitch = true;
-        if ("webkitPreservesPitch" in el) el.webkitPreservesPitch = true;
-        if ("mozPreservesPitch" in el) el.mozPreservesPitch = true;
-      } catch { /* guarded */ }
-      later(() => { if (!chunkStarted) fail(); }, opts.audioStartTimeoutMs ?? 9000);
-      const estMs = opts.burstTimeoutMs ??
-        Math.min(60000, 8000 + (chunks[idx]!.length * 220) / el.playbackRate);
-      later(() => { if (chunkStarted) advance(); }, estMs);
-      const p = el.play(); // SYNCHRONOUS: stays inside the tap gesture
-      if (p && typeof p.catch === "function") p.catch(() => fail());
-    } catch {
-      fail();
-    }
-    void anyStarted;
+      if (seg.kind === "audio") playAudioSegment(seg.phrase, opts, gen, next);
+      else speakTextSegment(seg.text, opts, gen, next);
+    };
+    step(0);
   };
 
-  playChunk(0);
+  const deviceOnly = opts.deviceOnly ?? getDeviceVoiceOnly();
+  if (deviceOnly) run([]);
+  else if (voicePhrases) run(voicePhrases); // sync: stays in the tap
+  else void loadVoiceBank().then(run);
   return true;
 }
 
-/** Test-only reset of engine state between mock scenarios. */
 export function __resetVoiceStateForTests(): void {
   generation += 1;
   primeToken += 1;
@@ -919,9 +840,10 @@ export function __resetVoiceStateForTests(): void {
   voicesPrimed = false;
   voiceSubscribers.clear();
   audioEl = null;
-  preloadEls.clear();
-  chunkUrlCache.clear();
+  voicePhrases = null;
+  voiceBankPromise = null;
 }
+
 
 primeVoices();
 

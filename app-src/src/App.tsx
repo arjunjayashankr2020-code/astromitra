@@ -1473,35 +1473,33 @@ function VoiceHelpSheet({ onClose }: { onClose: () => void }) {
         <h2 className="font-display text-lg font-extrabold">🔊 ഗുരുജിയെ കേൾക്കുന്നില്ലേ?</h2>
         <ol className="mt-3 list-decimal space-y-2.5 pl-5 text-sm leading-relaxed">
           <li>ഫോണിന്റെ ശബ്ദം കൂട്ടൂ. iPhone ആണെങ്കിൽ വശത്തെ silent switch ഓഫ് ആണെന്ന് ഉറപ്പാക്കൂ.</li>
-          <li>ഏതെങ്കിലും മറുപടിയുടെ താഴെയുള്ള <b>🔊 കേൾക്കൂ</b> ബട്ടൺ അമർത്തൂ — ഗുരുജി ആ മറുപടി ഉറക്കെ പറയും. ഗുരുജിയുടെ ശബ്ദം ഇപ്പോൾ യഥാർത്ഥ ഓഡിയോ ആയാണ് വരുന്നത്, ഫോണിൽ മലയാളം ശബ്ദം ഇല്ലെങ്കിലും കേൾക്കാം; ഇന്റർനെറ്റ് വേണം എന്ന് മാത്രം.</li>
-          <li>ശബ്ദം വന്നില്ലെങ്കിൽ ഇന്റർനെറ്റ് ഉണ്ടോ എന്ന് നോക്കി വീണ്ടും അമർത്തൂ. എന്നിട്ടും ഇല്ലെങ്കിൽ ഫോണിലെ ശബ്ദത്തിൽ പറയാൻ ഗുരുജി തന്നെ ശ്രമിക്കും.</li>
+          <li>ഏതെങ്കിലും മറുപടിയുടെ താഴെയുള്ള <b>🔊 കേൾക്കൂ</b> ബട്ടൺ അമർത്തൂ — ഗുരുജി ആ മറുപടി ഉറക്കെ പറയും. സ്ഥിരം വരികൾ വ്യക്തമായ റെക്കോർഡ് ചെയ്ത ശബ്ദത്തിലും, ബാക്കി മറുപടികൾ ഫോണിലെ മലയാളം ശബ്ദത്തിലുമാണ്.</li>
+          <li>ഫോണിൽ മലയാളം ശബ്ദം ഇല്ലെങ്കിൽ താഴെ പറയുന്ന പോലെ അത് ഡൗൺലോഡ് ചെയ്യൂ — അപ്പോൾ എല്ലാ മറുപടിയും വ്യക്തമായി കേൾക്കാം.</li>
         </ol>
         <div className="mt-4 rounded-2xl bg-[var(--surface2)] px-3.5 py-3 text-sm leading-relaxed">
           <h3 className="font-display font-extrabold">🔒 ശബ്ദവും സ്വകാര്യതയും</h3>
           <p className="mt-1">
-            ഗുരുജിയുടെ ശബ്ദം ഉണ്ടാക്കാൻ, അദ്ദേഹത്തിന്റെ മറുപടിയുടെ എഴുത്ത് മാത്രം Google-ന്റെ
-            ശബ്ദസേവനത്തിലേക്ക് (Google Translate TTS) അയക്കും. മറുപടിയിൽ ജാതകക്കാര്യങ്ങൾ
-            ഉണ്ടെങ്കിൽ അവയും ആ എഴുത്തിൽ ഉണ്ടാകും — ജനനവിവരങ്ങൾ പ്രത്യേകം അയക്കുന്നില്ല.
-            അത് വേണ്ടെങ്കിൽ താഴത്തെ ഓപ്ഷൻ ഓണാക്കൂ: അപ്പോൾ ഒന്നും പുറത്തേക്ക് പോകില്ല,
-            ഫോണിലെ ശബ്ദം മാത്രം ഉപയോഗിക്കും (ഫോണിൽ മലയാളം ശബ്ദം വേണം).
+            ഡെമോയിൽ ഗുരുജിയുടെ ശബ്ദത്തിന് ഒന്നും പുറത്തേക്ക് അയക്കുന്നില്ല: സ്ഥിരം
+            വരികൾ ആപ്പിൽ തന്നെയുള്ള വ്യക്തമായ റെക്കോർഡ് ചെയ്ത ശബ്ദവും, ബാക്കി
+            മറുപടികൾ ഫോണിലെ മലയാളം ശബ്ദവുമാണ്. Production-ൽ Sarvam ശബ്ദം
+            server വഴി വരും. താഴത്തെ ഓപ്ഷൻ ഓണാക്കിയാൽ റെക്കോർഡ് ചെയ്ത
+            വരികളും ഒഴിവാക്കി ഫോണിലെ ശബ്ദം മാത്രം ഉപയോഗിക്കും.
           </p>
           <button type="button" role="switch" aria-checked={deviceOnly}
             aria-label="ഫോണിലെ ശബ്ദം മാത്രം ഉപയോഗിക്കൂ"
             onClick={toggleDeviceOnly}
             className="mt-3 flex w-full items-center justify-between gap-3 rounded-2xl border border-[var(--border)] bg-[var(--surface)] px-3.5 py-3 text-left">
             <span className="font-bold">ഫോണിലെ ശബ്ദം മാത്രം
-              <span className="block text-xs font-semibold text-[var(--dim)]">മറുപടി എഴുത്ത് Google-ലേക്ക് അയക്കില്ല</span>
+              <span className="block text-xs font-semibold text-[var(--dim)]">റെക്കോർഡ് ചെയ്ത വരികൾ ഒഴിവാക്കും</span>
             </span>
             <span className={`relative h-8 w-14 shrink-0 rounded-full transition-colors ${deviceOnly ? "bg-emerald-600" : "bg-[var(--border)]"}`} aria-hidden>
               <span className={`absolute top-1 h-6 w-6 rounded-full bg-white shadow transition-all ${deviceOnly ? "left-7" : "left-1"}`} />
             </span>
           </button>
-          {deviceOnly && (
-            <p className="mt-2 text-[13px] leading-relaxed">
-              <b>iPhone:</b> Settings → Accessibility → Spoken Content → Voices → Malayalam → ഒരു ശബ്ദം ഡൗൺലോഡ് ചെയ്യൂ.
-              <span className="mt-1 block"><b>Android:</b> Settings → Text-to-speech → Google TTS → Install voice data → Malayalam (ml-IN) ഡൗൺലോഡ് ചെയ്യൂ.</span>
-            </p>
-          )}
+          <p className="mt-2 text-[13px] leading-relaxed">
+            <b>iPhone:</b> Settings → Accessibility → Spoken Content → Voices → Malayalam → ഒരു ശബ്ദം ഡൗൺലോഡ് ചെയ്യൂ.
+            <span className="mt-1 block"><b>Android:</b> Settings → Text-to-speech → Install voice data → Malayalam (ml-IN) ഡൗൺലോഡ് ചെയ്യൂ.</span>
+          </p>
         </div>
         <button type="button" onClick={onClose}
           className="btn-gold mt-5 w-full rounded-2xl py-3 font-display font-extrabold">
@@ -1513,9 +1511,9 @@ function VoiceHelpSheet({ onClose }: { onClose: () => void }) {
 }
 
 
-/** Hidden voice test page (?voicetest=1): same 5 Guruji lines in each
- * available voice so Arjun can choose by ear. Demo: device voices +
- * labelled Google demo fallback; Sarvam/Azure/ElevenLabs need keys. */
+/** Hidden voice test page (?voicetest=1): same 5 Guruji lines in the
+ * pre-recorded neural voice vs device Malayalam voices. No third-party
+ * TTS endpoint. Sarvam production voice arrives with keys. */
 function VoiceTestPage() {
   const lines = [
     "നമസ്കാരം, വരൂ ഇരിക്കൂ. പറയൂ, എന്താണ് കാര്യം?",
@@ -1541,14 +1539,14 @@ function VoiceTestPage() {
   return (
     <main className="mx-auto max-w-2xl p-5 text-[var(--text)]">
       <h1 className="font-display text-2xl font-extrabold">🔊 Guruji voice test (demo)</h1>
-      <p className="mt-2 text-sm text-[var(--dim)]">ഒരേ 5 വരികൾ ഓരോ ശബ്ദത്തിലും കേൾക്കൂ. Demo: ഫോണിലെ ശബ്ദങ്ങളും Google demo ശബ്ദവും മാത്രം. Sarvam Bulbul / Azure Midhun / ElevenLabs production-ൽ key വെച്ചാൽ ഇവിടെ വരും.</p>
+      <p className="mt-2 text-sm text-[var(--dim)]">ഒരേ 5 വരികൾ ഓരോ ശബ്ദത്തിലും കേൾക്കൂ. Demo: വ്യക്തമായ റെക്കോർഡ് ചെയ്ത ന്യൂറൽ ശബ്ദവും ഫോണിലെ മലയാളം ശബ്ദങ്ങളും. Sarvam ശബ്ദം production-ൽ key വെച്ചാൽ ഇവിടെ വരും.</p>
       {lines.map((line, i) => (
         <section key={i} className="card mt-4 p-4">
           <p className="font-semibold">{line}</p>
           <div className="mt-3 flex flex-wrap gap-2">
             <button type="button" className="btn-gold min-h-[44px] rounded-full px-4 font-bold"
               onClick={() => { unlockVoice(); setDeviceVoiceOnly(false); speakMalayalam(line); }}>
-              ▶ Google demo ശബ്ദം
+              ▶ ഗുരുജിയുടെ ന്യൂറൽ ശബ്ദം
             </button>
             <button type="button" className="min-h-[44px] rounded-full border border-[var(--border)] px-4 font-bold"
               onClick={() => playDevice(line)}>▶ ഫോണിലെ ശബ്ദം</button>
@@ -1714,7 +1712,7 @@ function ChatView({ session, lang, greeting, onEnd, showToast }: {
           <AlertTriangle size={13} /> {t(lang, "coverageLow")} ({mmss(burn.remaining)})
         </p>
       )}
-      {mlVoiceMissing && getDeviceVoiceOnly() && (
+      {mlVoiceMissing && (
         <button type="button" onClick={() => setVoiceHelp(true)}
           className="bg-amber-100 px-3 py-2 text-center text-[13px] font-bold text-amber-900">
           🔊 ഈ ഫോണിൽ മലയാളം ശബ്ദം ഇല്ല — ഗുരുജിയെ വ്യക്തമായി കേൾക്കാൻ ഇവിടെ അമർത്തൂ
@@ -1937,7 +1935,7 @@ function CallView({ session, lang, onEnd, showToast }: { session: SessionState; 
           🔊 കേൾക്കൂ — ഗുരുജി സംസാരിക്കട്ടെ
         </button>
       )}
-      {mlVoiceMissing && getDeviceVoiceOnly() && (
+      {mlVoiceMissing && (
         <button type="button" onClick={() => setVoiceHelp(true)}
           className="relative mt-2 rounded-full bg-amber-100 px-4 py-2 text-[13px] font-bold text-amber-900">
           🔊 ഈ ഫോണിൽ മലയാളം ശബ്ദം ഇല്ല — വ്യക്തമായി കേൾക്കാൻ ഇവിടെ അമർത്തൂ
@@ -3470,11 +3468,11 @@ function PrivacyView({ lang, state, astrologers, showToast, onWallet, onDeleted,
           <Volume2 size={19} className="text-[var(--accent)]" /> ഗുരുജിയുടെ ശബ്ദവും സ്വകാര്യതയും
         </h2>
         <p className="mt-1.5 text-sm leading-relaxed text-[var(--dim)]">
-          ഡെമോ: ഗുരുജിയുടെ തലച്ചോറ് ഇപ്പോൾ ആപ്പിനുള്ളിലെ ഡെമോ എഞ്ചിനാണ്, ശബ്ദം ഡെമോ ഓഡിയോയാണ്. Production-ൽ Sarvam ശബ്ദവും AI-യും server വഴി വരും. ഗുരുജിയുടെ ശബ്ദം യഥാർത്ഥ ഓഡിയോ ആയാണ് വരുന്നത്. ആ ശബ്ദം ഉണ്ടാക്കാൻ, അദ്ദേഹത്തിന്റെ
-          മറുപടിയുടെ എഴുത്ത് മാത്രം Google-ന്റെ ശബ്ദസേവനത്തിലേക്ക് (Google Translate TTS)
-          അയക്കും. മറുപടിയിൽ ജാതകക്കാര്യങ്ങൾ ഉണ്ടെങ്കിൽ അവയും ആ എഴുത്തിൽ ഉണ്ടാകും —
-          ജനനവിവരങ്ങൾ പ്രത്യേകം അയക്കുന്നില്ല. അത് വേണ്ടെങ്കിൽ ഫോണിലെ ശബ്ദം മാത്രം
-          ഉപയോഗിക്കാം; അപ്പോൾ ഒന്നും പുറത്തേക്ക് പോകില്ല (ഫോണിൽ മലയാളം ശബ്ദം വേണം).
+          ഡെമോ: ഗുരുജിയുടെ തലച്ചോറ് ഇപ്പോൾ ആപ്പിനുള്ളിലെ ഡെമോ എഞ്ചിനാണ്. ശബ്ദത്തിന്
+          ഒന്നും പുറത്തേക്ക് അയക്കുന്നില്ല — സ്ഥിരം വരികൾ ആപ്പിൽ തന്നെയുള്ള വ്യക്തമായ
+          റെക്കോർഡ് ചെയ്ത ന്യൂറൽ ശബ്ദവും, ബാക്കി മറുപടികൾ ഫോണിലെ മലയാളം
+          ശബ്ദവുമാണ്. Production-ൽ Sarvam ശബ്ദവും AI-യും server വഴി വരും.
+          ഫോണിലെ ശബ്ദം മാത്രം വേണമെങ്കിൽ താഴത്തെ ഓപ്ഷൻ ഓണാക്കാം.
         </p>
         <button type="button" role="switch" aria-checked={deviceVoiceOnly}
           aria-label="ഫോണിലെ ശബ്ദം മാത്രം ഉപയോഗിക്കൂ"
@@ -3487,7 +3485,7 @@ function PrivacyView({ lang, state, astrologers, showToast, onWallet, onDeleted,
           }}
           className="mt-3 flex w-full items-center justify-between gap-3 rounded-2xl border border-[var(--border)] bg-[var(--surface2)] px-3.5 py-3 text-left">
           <span className="font-bold">ഫോണിലെ ശബ്ദം മാത്രം
-            <span className="block text-xs font-semibold text-[var(--dim)]">മറുപടി എഴുത്ത് Google-ലേക്ക് അയക്കില്ല</span>
+            <span className="block text-xs font-semibold text-[var(--dim)]">റെക്കോർഡ് ചെയ്ത വരികൾ ഒഴിവാക്കും</span>
           </span>
           <span className={`relative h-8 w-14 shrink-0 rounded-full transition-colors ${deviceVoiceOnly ? "bg-emerald-600" : "bg-[var(--border)]"}`} aria-hidden>
             <span className={`absolute top-1 h-6 w-6 rounded-full bg-white shadow transition-all ${deviceVoiceOnly ? "left-7" : "left-1"}`} />

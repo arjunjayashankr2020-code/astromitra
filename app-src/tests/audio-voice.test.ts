@@ -1,16 +1,21 @@
-/* Guruji real-audio voice tests (v0.11.2) — mock HTMLAudioElement.
+/* Guruji crystal-clear voice tests (v0.13.1) — mock HTMLAudioElement.
  * Run: cd app-src && bun test tests/audio-voice.test.ts
  *
- * Primary path must be MP3 audio chunks (Google Translate TTS ml),
- * first play() synchronous inside the tap, sequential queue on ONE
- * reused element, fallback audio -> speechSynthesis -> Malayalam
- * error hint, never silent. */
+ * Bank phrases play as pre-recorded neural audio (data URI), dynamic
+ * sentences via device Malayalam voice, clear Malayalam message when
+ * no Malayalam voice. No third-party TTS endpoint anywhere. */
 import { beforeEach, describe, expect, test } from "bun:test";
 import {
-  VOICE_ERROR_ML, __resetVoiceStateForTests, cachedChunkUrlCount, chunkForSpeech,
-  getDeviceVoiceOnly, preloadSpeech, setDeviceVoiceOnly, speakMalayalam,
-  stopSpeaking, ttsChunkUrl, unlockVoice, voiceUnlocked,
+  NO_ML_VOICE_ML, VOICE_ERROR_ML, __resetVoiceStateForTests, chunkForSpeech,
+  getDeviceVoiceOnly, matchVoicePhrase, preloadSpeech, segmentSpeech,
+  setDeviceVoiceOnly, setVoicePhrasesForTests, speakMalayalam,
+  stopSpeaking, unlockVoice, voiceUnlocked,
 } from "../src/voice";
+
+const BANK = [
+  { id: "voice-here", text: "കേൾക്കൂ മോനേ, ഗുരുജി ഇവിടെയുണ്ട്.", src: "data:audio/mpeg;base64,AAAA" },
+  { id: "closing-1", text: "ശരി, പോയി വരൂ. നല്ല ദിവസം ആകട്ടെ.", src: "data:audio/mpeg;base64,BBBB" },
+];
 
 class MockAudio {
   static instances: MockAudio[] = [];
@@ -91,6 +96,7 @@ beforeEach(() => {
     setTimeout, clearTimeout, setInterval, clearInterval,
   };
   __resetVoiceStateForTests();
+  setVoicePhrasesForTests(BANK);
 });
 
 describe("chunking for audio TTS", () => {
@@ -118,12 +124,11 @@ describe("chunking for audio TTS", () => {
     expect(joined).not.toMatch(/\d/);
   });
 
-  test("chunk URL is the verified Malayalam MP3 endpoint, cached", () => {
-    const url = ttsChunkUrl("കേൾക്കൂ മോനേ.");
-    expect(url).toStartWith("https://translate.google.com/translate_tts?ie=UTF-8&tl=ml&client=tw-ob&q=");
-    expect(decodeURIComponent(url.split("q=")[1]!)).toBe("കേൾക്കൂ മോനേ.");
-    expect(ttsChunkUrl("കേൾക്കൂ മോനേ.")).toBe(url);
-    expect(cachedChunkUrlCount()).toBe(1);
+  test("phrase matching is exact after normalisation; segments split bank vs dynamic", () => {
+    expect(matchVoicePhrase("കേൾക്കൂ മോനേ, ഗുരുജി ഇവിടെയുണ്ട്")?.id).toBe("voice-here");
+    expect(matchVoicePhrase("ശനി തുലാം രാശിയിലാണ്.")).toBeNull();
+    const segs = segmentSpeech("കേൾക്കൂ മോനേ, ഗുരുജി ഇവിടെയുണ്ട്. ശനി തുലാം രാശിയിലാണ്.");
+    expect(segs.map((x) => x.kind)).toEqual(["audio", "text"]);
   });
 });
 
@@ -135,23 +140,37 @@ describe("audio queue", () => {
     expect(ok).toBe(true);
     expect(started).toBe(true); // speaking indicator immediately
     expect(shared().playCount).toBe(1);
-    expect(shared().src).toContain("translate_tts");
+    expect(shared().src).toStartWith("data:audio/mpeg");
     expect(shared().playbackRate).toBeCloseTo(1);
     expect(shared().preservePitch).toBe(true);
     expect(synth.spoken).toHaveLength(0); // device voice NOT primary
     await sleep(300);
   });
 
-  test("chunks play sequentially on the one reused element, in order", async () => {
-    const sentence = "കേൾക്കൂ മോനേ, ശനി തുലാം രാശിയിൽ പത്താം ഭാവത്തിൽ ഇരിക്കുന്നു, അതാണ് കണക്ക്, ചുമ്മാ പറയുന്നതല്ല.";
-    const text = Array(4).fill(sentence).join(" ");
-    const chunks = chunkForSpeech(text);
+  test("bank phrase then dynamic sentence: audio first, device voice second", async () => {
     let ended = false;
-    speakMalayalam(text, { onEnd: () => { ended = true; } });
-    await sleep(160 * chunks.length + 600);
+    speakMalayalam("കേൾക്കൂ മോനേ, ഗുരുജി ഇവിടെയുണ്ട്. ശനി തുലാം രാശിയിലാണ്.", { onEnd: () => { ended = true; } });
+    await sleep(900);
     expect(ended).toBe(true);
-    expect(shared().playedSrcs).toEqual(chunks.map((c) => ttsChunkUrl(c)));
-    expect(synth.spoken).toHaveLength(0);
+    expect(shared().playedSrcs).toEqual(["data:audio/mpeg;base64,AAAA"]);
+    expect(synth.spoken).toHaveLength(1);
+    expect(synth.spoken[0]!.rate).toBeGreaterThanOrEqual(0.92);
+    expect(synth.spoken[0]!.rate).toBeLessThanOrEqual(1.02);
+    expect(synth.spoken[0]!.pitch).toBe(1);
+  });
+
+  test("no Malayalam device voice: bank plays, dynamic gets clear Malayalam message", async () => {
+    synth.voices = [{ lang: "en-US", name: "English", default: true }];
+    let error = "";
+    let ended = false;
+    speakMalayalam("കേൾക്കൂ മോനേ, ഗുരുജി ഇവിടെയുണ്ട്. ശനി തുലാം രാശിയിലാണ്.", {
+      onError: (m) => { error = m; }, onEnd: () => { ended = true; },
+    });
+    await sleep(900);
+    expect(shared().playedSrcs).toEqual(["data:audio/mpeg;base64,AAAA"]);
+    expect(synth.spoken).toHaveLength(0); // never wrong-language robot
+    expect(error).toBe(NO_ML_VOICE_ML);
+    expect(ended).toBe(true);
   });
 
   test("stopSpeaking pauses and resets the element; queue does not advance", async () => {
@@ -174,9 +193,10 @@ describe("audio queue", () => {
     expect(ended).toBe(true);
   });
 
-  test("preloadSpeech warms the greeting MP3 without playing it", () => {
-    expect(preloadSpeech("നമസ്കാരം മോനേ, വരൂ ഇരിക്കൂ.")).toBe(true);
-    expect(shared().src).toContain("translate_tts");
+  test("preloadSpeech warms the greeting clip without playing it", async () => {
+    expect(preloadSpeech("കേൾക്കൂ മോനേ, ഗുരുജി ഇവിടെയുണ്ട്.")).toBe(true);
+    await sleep(20);
+    expect(shared().src).toStartWith("data:audio/mpeg");
     expect(shared().preload).toBe("auto");
     expect(shared().loadCount).toBeGreaterThan(0);
     expect(shared().playCount).toBe(0); // no autoplay attempt
@@ -189,52 +209,39 @@ describe("audio queue", () => {
     await sleep(20);
     expect(voiceUnlocked()).toBe(true);
     // A later reply reuses the same (now unlocked) element.
-    speakMalayalam("കേൾക്കൂ മോനേ.");
-    expect(shared().src).toContain("translate_tts");
+    speakMalayalam("കേൾക്കൂ മോനേ, ഗുരുജി ഇവിടെയുണ്ട്.");
+    expect(shared().src).toStartWith("data:audio/mpeg");
     await sleep(300);
   });
 });
 
 describe("fallback chain — never silent", () => {
-  test("audio error falls back to device speechSynthesis", async () => {
+  test("bank audio error: clear Malayalam error hint, no robot fallback", async () => {
     MockAudio.mode = "error";
     let error = "";
     let ended = false;
-    speakMalayalam("കേൾക്കൂ മോനേ.", {
+    speakMalayalam("കേൾക്കൂ മോനേ, ഗുരുജി ഇവിടെയുണ്ട്.", {
       onError: (m) => { error = m; }, onEnd: () => { ended = true; },
     });
-    await sleep(900);
-    expect(synth.spoken.length).toBeGreaterThan(0);
-    expect(error).toBe("");
-    expect(ended).toBe(true);
-  });
-
-  test("play() rejection (iOS gesture block) falls back to device voice", async () => {
-    MockAudio.mode = "reject";
-    speakMalayalam("കേൾക്കൂ മോനേ.");
-    await sleep(900);
-    expect(synth.spoken.length).toBeGreaterThan(0);
-  });
-
-  test("audio never starts (network hang): start timeout falls back", async () => {
-    MockAudio.mode = "hang";
-    speakMalayalam("കേൾക്കൂ മോനേ.", { audioStartTimeoutMs: 30 });
-    await sleep(900);
-    expect(synth.spoken.length).toBeGreaterThan(0);
-  });
-
-  test("both paths fail: Malayalam error hint + onEnd, not silence", async () => {
-    MockAudio.mode = "error";
-    synth.drop = true; // device voice silently drops too
-    let error = "";
-    let ended = false;
-    speakMalayalam("കേൾക്കൂ മോനേ.", {
-      startTimeoutMs: 30,
-      onError: (m) => { error = m; }, onEnd: () => { ended = true; },
-    });
-    await sleep(900);
+    await sleep(600);
     expect(error).toBe(VOICE_ERROR_ML);
     expect(ended).toBe(true);
+  });
+
+  test("dynamic sentence with Malayalam voice speaks clearly", async () => {
+    let ended = false;
+    speakMalayalam("ശനി തുലാം രാശിയിലാണ്.", { onEnd: () => { ended = true; } });
+    await sleep(600);
+    expect(synth.spoken).toHaveLength(1);
+    expect(ended).toBe(true);
+  });
+
+  test("device voice silently drops: NO_ML_VOICE message, not silence", async () => {
+    synth.drop = true;
+    let error = "";
+    speakMalayalam("ശനി തുലാം രാശിയിലാണ്.", { startTimeoutMs: 30, onError: (m) => { error = m; } });
+    await sleep(600);
+    expect(error).toBe(NO_ML_VOICE_ML);
   });
 });
 
@@ -244,7 +251,7 @@ describe("device-voice-only preference", () => {
     setDeviceVoiceOnly(true);
     expect(getDeviceVoiceOnly()).toBe(true);
     speakMalayalam("കേൾക്കൂ മോനേ.");
-    expect(MockAudio.instances).toHaveLength(0); // no TTS request at all
+    expect(MockAudio.instances).toHaveLength(0); // bank skipped entirely
     expect(synth.spoken.length).toBeGreaterThan(0);
     await sleep(700);
     setDeviceVoiceOnly(false);

@@ -9,7 +9,7 @@
 import { beforeEach, describe, expect, test } from "bun:test";
 import {
   __resetVoiceStateForTests, activeUtteranceCount, getVoiceOn, hasMalayalamVoice,
-  pickVoiceForSpeech, setVoiceOn, speakMalayalam, stopSpeaking, unlockVoice, voiceUnlocked,
+  pickVoiceForSpeech, setVoiceOn, setVoicePhrasesForTests, speakMalayalam, stopSpeaking, unlockVoice, voiceUnlocked,
 } from "../src/voice";
 
 class MockUtterance {
@@ -69,6 +69,8 @@ beforeEach(() => {
     setTimeout, clearTimeout, setInterval, clearInterval,
   };
   __resetVoiceStateForTests();
+  setVoicePhrasesForTests([]); // dynamic device-voice path under test
+  synth.voices = [{ lang: "ml-IN", name: "Malayalam", default: true }];
 });
 
 describe("iOS gesture unlock", () => {
@@ -108,15 +110,15 @@ describe("voice selection + fallback", () => {
     expect(pickVoiceForSpeech([en, ml])).toBe(ml);
   });
 
-  test("no Malayalam voice: still speaks with default voice, lang ml-IN", async () => {
+  test("no Malayalam voice: never wrong-language robot, clear message instead", async () => {
     synth.voices = [{ lang: "en-US", name: "Samantha", default: true }];
     synth.gesture = true;
     expect(hasMalayalamVoice()).toBe(false); // UI shows install hint
-    speakMalayalam("കേൾക്കൂ മോനേ.");
-    const u = synth.spoken[synth.spoken.length - 1]!;
-    expect(u.lang).toBe("ml-IN");
-    expect((u.voice as MockVoice).name).toBe("Samantha");
+    let error = "";
+    speakMalayalam("കേൾക്കൂ മോനേ.", { onError: (m) => { error = m; } });
     await sleep(600);
+    expect(synth.spoken).toHaveLength(0);
+    expect(error).toContain("മലയാളം ശബ്ദം ഇല്ല");
   });
 
   test("hasMalayalamVoice: null while loading, true when present", () => {
@@ -131,7 +133,7 @@ describe("voice selection + fallback", () => {
     synth.gesture = true;
     speakMalayalam("തള്ളല്ലേ മോനേ.", { pitch: 0.1 });
     const u = synth.spoken[synth.spoken.length - 1]!;
-    expect(u.pitch).toBeGreaterThanOrEqual(0.7);
+    expect(u.pitch).toBeGreaterThanOrEqual(0.95); // crystal clear: near-natural pitch
     await sleep(600);
   });
 });
@@ -180,7 +182,7 @@ describe("queue robustness", () => {
     const first = synth.spoken[0]!;
     speakMalayalam("ജാതകം നോക്കാം.");
     expect(synth.cancelCount).toBe(1);
-    await sleep(200); // 80ms beat, then new utterance
+    await sleep(200);
     expect(synth.spoken.length).toBeGreaterThanOrEqual(2);
     first.onend?.(); // stale: must not advance/kill the new queue
     await sleep(50);
